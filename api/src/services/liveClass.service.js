@@ -30,17 +30,22 @@ const out = (r) => ({
 async function setMeetLink(id, teacherId, body) {
   await get(id, teacherId);
   const link = String((body && body.meetLink) || '').trim();
-  if (!meet.isMeetLink(link)) throw badRequest('Enter a Google Meet link like https://meet.google.com/abc-defg-hij', 'INVALID_MEET_LINK');
-  await query('UPDATE dbo.live_classes SET meet_link = @l WHERE live_class_id = @id', { l: T.varchar(link, 300), id: T.int(Number(id)) });
+  if (!meet.isLiveLink(link)) throw badRequest('Enter a Google Meet link like https://meet.google.com/abc-defg-hij or a Zoom link like https://zoom.us/j/81234567890', 'INVALID_MEET_LINK');
+  await query('UPDATE dbo.live_classes SET meet_link = @l WHERE live_class_id = @id',{ l: T.varchar(link, 300), id: T.int(Number(id)) });
   return out(await get(id));
 }
 
 // Asks Google for a Meet link where the teacher is co-host (joins directly, admits students). Conflict errors tell the teacher what to do.
 async function makeLink({ title, start, durationMin }, teacherId) {
   if (!meet.createsRealLinks()) throw conflict('Automatic Meet links are not set up. Paste a link instead.', 'MEET_GENERATE_UNAVAILABLE');
-  const host = await one('SELECT email FROM dbo.users WHERE user_id = @u', { u: T.int(teacherId) });
-  if (!host || !host.email) throw conflict('Add your Google email in your profile first, or paste a link.', 'MEET_TEACHER_EMAIL_MISSING');
-  const link = await meet.createLink({ title, start, durationMin, hostEmail: host.email });
+  // Google makes the teacher a co-host by email; Zoom does not need the teacher's email.
+  let hostEmail;
+  if (process.env.MEET_PROVIDER !== 'zoom') {
+    const host = await one('SELECT email FROM dbo.users WHERE user_id = @u', { u: T.int(teacherId) });
+    if (!host || !host.email) throw conflict('Add your Google email in your profile first, or paste a link.', 'MEET_TEACHER_EMAIL_MISSING');
+    hostEmail = host.email;
+  }
+  const link = await meet.createLink({ title, start, durationMin, hostEmail });
   if (!link) throw conflict('Could not create a Meet link. Try again or paste one.', 'MEET_GENERATE_FAILED');
   return link;
 }
@@ -99,7 +104,7 @@ async function parse(teacherId, b) {
   const durationMin = b.durationMin ? Number(b.durationMin) : 60;
   if (!Number.isInteger(durationMin) || durationMin < 5 || durationMin > 600) throw badRequest('durationMin: 5 to 600 minutes');
   let meetLink = b.meetLink ? String(b.meetLink).trim() : null;
-  if (meetLink && !meet.isMeetLink(meetLink)) throw badRequest('Enter a Google Meet link like https://meet.google.com/abc-defg-hij', 'INVALID_MEET_LINK');
+  if (meetLink && !meet.isLiveLink(meetLink)) throw badRequest('Enter a Google Meet link like https://meet.google.com/abc-defg-hij or a Zoom link like https://zoom.us/j/81234567890', 'INVALID_MEET_LINK');
   const topic = text(b.topic, 'topic', { max: 200 });
   // The link is optional. Saving never creates one: the teacher pastes it or uses "Generate link", now or later.
   return { courseId: course.id, batchId, topic, startsAt, durationMin, meetLink, status: b.status || 'scheduled' };

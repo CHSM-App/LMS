@@ -326,3 +326,40 @@ describe('Google Meet via the Meet API (teacher is co-host, only invited people 
     await expect(require('../../src/providers/meet').createLink(opts)).resolves.toBeNull();
   });
 });
+
+describe('Live-class links: Meet and Zoom', () => {
+  test('isLiveLink accepts meet and zoom links, with or without a passcode', () => {
+    const meet = require('../../src/providers/meet');
+    expect(meet.isLiveLink('https://meet.google.com/abc-defg-hij')).toBe(true);
+    expect(meet.isLiveLink('https://us05web.zoom.us/j/81234567890?pwd=abc.DEF-1_2')).toBe(true);
+    expect(meet.isLiveLink('https://zoom.us/j/81234567890')).toBe(true);
+  });
+
+  test('isLiveLink rejects look-alike zoom domains and short numbers', () => {
+    const meet = require('../../src/providers/meet');
+    expect(meet.isLiveLink('https://evilzoom.us/j/81234567890')).toBe(false);
+    expect(meet.isLiveLink('https://zoom.us.evil.com/j/81234567890')).toBe(false);
+    expect(meet.isLiveLink('http://zoom.us/j/81234567890')).toBe(false);
+    expect(meet.isLiveLink('https://zoom.us/j/1')).toBe(false);
+  });
+
+  test('isMeetLink stays Meet-only (demo requests) and isZoomLink is Zoom-only', () => {
+    const meet = require('../../src/providers/meet');
+    expect(meet.isMeetLink('https://zoom.us/j/81234567890')).toBe(false);
+    expect(meet.isZoomLink('https://zoom.us/j/81234567890')).toBe(true);
+    expect(meet.isZoomLink('https://meet.google.com/abc-defg-hij')).toBe(false);
+  });
+
+  test('MEET_PROVIDER=zoom makes real links through zoom.createMeeting and ignores hostEmail', async () => {
+    process.env.MEET_PROVIDER = 'zoom';
+    process.env.ZOOM_ACCOUNT_ID = 'acc-1';
+    process.env.ZOOM_CLIENT_ID = 'cid';
+    process.env.ZOOM_CLIENT_SECRET = 'csecret';
+    http.reply('https://zoom.us/oauth/token', 200, { access_token: 'z-tok', expires_in: 3600 });
+    http.reply('https://api.zoom.us/v2/users/me/meetings', 201, { join_url: 'https://zoom.us/j/81234567890?pwd=abc' });
+    const meet = require('../../src/providers/meet');
+    expect(meet.createsRealLinks()).toBe(true);
+    const link = await meet.createLink({ title: 'Algebra', start: new Date('2026-06-15T03:30:00Z'), durationMin: 60, hostEmail: 'teacher@example.com' });
+    expect(link).toBe('https://zoom.us/j/81234567890?pwd=abc');
+  });
+});

@@ -210,3 +210,32 @@ test('the reminder asks the teacher to add a missing link, and only then', async
   expect(asked.n).toBe(1);
   expect(asked.message).toContain('No link');
 });
+
+describe('Zoom provider', () => {
+  const ZOOM = 'https://us05web.zoom.us/j/81234567890?pwd=abc';
+
+  test('generate works for a teacher with no email on the profile (Zoom needs none)', async () => {
+    const { t, courseId } = await setup();
+    const lc = (await schedule(t, courseId)).body.data;
+    process.env.MEET_PROVIDER = 'zoom';
+    const spy = jest.spyOn(meet, 'createLink').mockResolvedValue(ZOOM);
+    const r = await t.post(`/api/v1/teacher/live-classes/${lc.id}/meet-link/generate`);
+    expect(r.status).toBe(200);
+    expect(r.body.data).toMatchObject({ meetLink: ZOOM, needsMeetLink: false });
+    expect(spy).toHaveBeenCalledWith(expect.objectContaining({ title: 'Algebra', durationMin: 60, hostEmail: undefined }));
+  });
+
+  test('a pasted Zoom link is accepted and kept as is', async () => {
+    const { t, courseId } = await setup();
+    const r = await schedule(t, courseId, { meetLink: ZOOM });
+    expect(r.status).toBe(201);
+    expect(r.body.data).toMatchObject({ meetLink: ZOOM, needsMeetLink: false });
+  });
+
+  test('a look-alike zoom domain is rejected', async () => {
+    const { t, courseId } = await setup();
+    const r = await schedule(t, courseId, { meetLink: 'https://zoom.us.evil.com/j/81234567890' });
+    expect(r.status).toBe(400);
+    expect(r.body.code).toBe('INVALID_MEET_LINK');
+  });
+});

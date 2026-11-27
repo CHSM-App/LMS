@@ -1,5 +1,6 @@
 const crypto = require('crypto');
 const logger = require('../../utils/logger');
+const zoom = require('../zoom');
 
 // Google Meet links. MEET_PROVIDER:
 //   console - dev: a well-formed fake meet.google.com link
@@ -12,6 +13,7 @@ const logger = require('../../utils/logger');
 //           teacher joins directly and admits students. That needs the OAuth token to carry the meetings.space.created scope.
 // createLink() returns null whenever a link can't be made, so the teacher is asked to paste one.
 const MEET_RE = /^https:\/\/meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}$/;
+const ZOOM_RE = /^https:\/\/([a-z0-9-]+\.)?zoom\.us\/j\/\d{9,11}(\?pwd=[A-Za-z0-9._-]+)?$/;
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const SCOPE = 'https://www.googleapis.com/auth/calendar.events';
 
@@ -120,10 +122,16 @@ const google = {
   },
 };
 
+// Zoom: the Meeting SDK app lets students join inside the LMS page. The teacher's Google email is not needed.
+const zoomProvider = {
+  createLink: ({ title, start, durationMin }) => zoom.createMeeting({ topic: title, start, durationMin }),
+};
+
 const providers = {
   console: { async createLink() { return `https://meet.google.com/${letters(3)}-${letters(4)}-${letters(3)}`; } },
   manual: { async createLink() { return null; } },
   google,
+  zoom: zoomProvider,
 };
 
 function provider() {
@@ -132,7 +140,11 @@ function provider() {
 
 module.exports = {
   createLink: (opts) => provider().createLink(opts),
-  // Only the Google provider makes real links. Live classes never get a console (fake) link.
-  createsRealLinks: () => process.env.MEET_PROVIDER === 'google',
+  // Only the Google and Zoom providers make real links. Live classes never get a console (fake) link.
+  createsRealLinks: () => ['google', 'zoom'].includes(process.env.MEET_PROVIDER),
+  // Meet-only: demo requests are still Google Meet.
   isMeetLink: (url) => MEET_RE.test(String(url || '').trim()),
+  isZoomLink: (url) => ZOOM_RE.test(String(url || '').trim()),
+  // Live classes and live lessons accept either.
+  isLiveLink: (url) => MEET_RE.test(String(url || '').trim()) || ZOOM_RE.test(String(url || '').trim()),
 };
