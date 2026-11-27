@@ -9,6 +9,10 @@ const { accessStatus } = require('./enrollment.service');
 const { courseAccess, requireWritable, contentWithAccess, loadContent, isVisible, visibleSql, countedSql, placeholderFlagSql } = require('./studentAccess');
 const { forBatchSql, heldForSql } = require('./liveSlots');
 const { liveStage } = require('../domain/liveLesson');
+const logger = require('../utils/logger');
+const meet = require('../providers/meet');
+const { parseJoinUrl } = require('../providers/zoom');
+const { signature } = require('../providers/zoom/signature');
 const { sanitize } = require('../utils/sanitize');
 const { clock } = require('../utils/clock');
 const { text, requiredEmail } = require('../utils/validate');
@@ -187,7 +191,30 @@ async function joinLiveClass(studentId, liveClassId) {
     );
     if (!updated.length) await query('INSERT INTO dbo.attendance (live_class_id, student_id, present, marked_at) VALUES (@l, @s, 1, @now)', p, tx);
   });
-  return { meetLink: c.meetLink, present: true };
+  const out = { meetLink: c.meetLink, present: true };
+  if (meet.isZoomLink(c.meetLink)) {
+    // A missing SDK setup must never block a student: without the block the page opens the link instead.
+    try {
+      out.zoom = await zoomJoin(studentId, c.meetLink);
+    } catch (err) {
+      logger.warn({ event: 'zoom_join_unavailable', err: err.message });
+    }
+  }
+  return out;
+}
+
+// What the web page needs to embed a Zoom meeting as a participant. The signature is made here; the SDK secret never leaves the server.
+async function zoomJoin(studentId, link) {
+  const { meetingNumber, passcode } = parseJoinUrl(link);
+  const me = await one('SELECT name FROM dbo.users WHERE user_id = @u', { u: T.int(studentId) });
+  return {
+    sdkKey: process.env.ZOOM_SDK_KEY,
+    meetingNumber,
+    passcode,
+    signature: signature({ meetingNumber, role: 0 }),
+    role: 0,
+    userName: (me && me.name) || 'Student',
+  };
 }
 
 // The newest published exam across my usable (access on, teacher not blocked) courses, with my state on it.

@@ -63,4 +63,10 @@ async function getStartUrl(meetingNumber) {
   }
 }
 
-module.exports = { createMeeting, getStartUrl };
+// "https://us05web.zoom.us/j/81234567890?pwd=abc" -> { meetingNumber: '81234567890', passcode: 'abc' }
+function parseJoinUrl(url) {
+  const m = /\/j\/(\d+)(?:\?pwd=([^&]+))?/.exec(String(url || ''));
+  return { meetingNumber: m ? m[1] : '', passcode: m && m[2] ? m[2] : '' };
+}
+
+module.exports = { createMeeting, getStartUrl, parseJoinUrl };

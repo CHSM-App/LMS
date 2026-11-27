@@ -224,6 +224,44 @@ describe('doubts, live classes, progress, profile, privacy', () => {
     expect(p.body.data.courses[0]).toMatchObject({ attendancePct: 100, classesHeld: 1 });
   });
 
+  test('joining a Zoom class returns the meeting sdk block as a participant and never the secret', async () => {
+    process.env.ZOOM_SDK_KEY = 'zoom-key-1';
+    process.env.ZOOM_SDK_SECRET = 'zoom-secret-value-xyz';
+    try {
+      clock.set(new Date('2026-06-15T03:00:00Z'));
+      const w = await world();
+      const link = 'https://us05web.zoom.us/j/81234567890?pwd=abc';
+      const lc = (await w.t.post('/api/v1/teacher/live-classes', { courseId: w.courseId, topic: 'Algebra', startsAt: '2026-06-15T04:00:00Z', meetLink: link })).body.data;
+      // Outside the join window: still refused, and no credentials leak.
+      const early = await w.s.post(`/api/v1/student/live-classes/${lc.id}/join`, {});
+      expect(early.status).toBe(409);
+      expect(JSON.stringify(early.body)).not.toContain('signature');
+      clock.set(new Date('2026-06-15T04:05:00Z'));
+      const res = await w.s.post(`/api/v1/student/live-classes/${lc.id}/join`, {});
+      expect(res.status).toBe(200);
+      expect(res.body.data).toMatchObject({ meetLink: link, present: true });
+      expect(res.body.data.zoom).toMatchObject({ sdkKey: 'zoom-key-1', meetingNumber: '81234567890', passcode: 'abc', role: 0, userName: expect.any(String) });
+      expect(res.body.data.zoom.userName.length).toBeGreaterThan(0);
+      expect(res.body.data.zoom.signature.split('.')).toHaveLength(3);
+      expect(JSON.stringify(res.body)).not.toContain('zoom-secret-value-xyz');
+    } finally {
+      delete process.env.ZOOM_SDK_KEY;
+      delete process.env.ZOOM_SDK_SECRET;
+    }
+  });
+
+  test('a Zoom class still joins (link only, no zoom block) when the SDK is not configured', async () => {
+    delete process.env.ZOOM_SDK_KEY;
+    delete process.env.ZOOM_SDK_SECRET;
+    clock.set(new Date('2026-06-15T04:05:00Z'));
+    const w = await world();
+    const link = 'https://us05web.zoom.us/j/81234567890?pwd=abc';
+    const lc = (await w.t.post('/api/v1/teacher/live-classes', { courseId: w.courseId, topic: 'Algebra', startsAt: '2026-06-15T04:00:00Z', meetLink: link })).body.data;
+    const res = await w.s.post(`/api/v1/student/live-classes/${lc.id}/join`, {});
+    expect(res.status).toBe(200);
+    expect(res.body.data).toEqual({ meetLink: link, present: true });
+  });
+
   test('profile update; no student endpoint exposes another student\'s mobile', async () => {
     const w = await world();
     const res = await w.s.put('/api/v1/student/profile', { name: 'Meera K', education: 'B.Sc', classStandard: 'FY', city: 'Nashik', preferredLang: 'mr' });

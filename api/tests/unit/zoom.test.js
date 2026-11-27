@@ -69,3 +69,15 @@ describe('Zoom meetings via Server-to-Server OAuth', () => {
     await expect(zoom.getStartUrl('81234567890')).resolves.toBe('https://zoom.us/s/81234567890?zak=x');
   });
 });
+
+describe('Zoom join URL', () => {
+  test('parseJoinUrl reads the meeting number and the passcode', () => {
+    const { parseJoinUrl } = require('../../src/providers/zoom');
+    expect(parseJoinUrl('https://us05web.zoom.us/j/81234567890?pwd=abc.DEF-1')).toEqual({ meetingNumber: '81234567890', passcode: 'abc.DEF-1' });
+  });
+
+  test('the passcode is an empty string without pwd', () => {
+    const { parseJoinUrl } = require('../../src/providers/zoom');
+    expect(parseJoinUrl('https://zoom.us/j/81234567890')).toEqual({ meetingNumber: '81234567890', passcode: '' });
+  });
+});
