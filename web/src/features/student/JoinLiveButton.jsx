@@ -4,6 +4,8 @@ import { api } from '../../api/client';
 import { Modal } from '../../components';
 import { ZoomMeeting } from './ZoomMeeting';
 import { isZoomLink } from '../../utils/zoom';
+import { isLiveKitLink } from '../../utils/livekit';
+import { LiveKitDialog } from '../live/LiveKitDialog';
 
 // The Join button of a live class or live lesson. Clicking it marks attendance (POST /student/live-classes/:id/join).
 // Meet: the link opens in a new tab as before. Zoom: the class opens inside this page; if that is not possible
@@ -13,6 +15,28 @@ export function JoinLiveButton({ liveClassId, meetLink, className, label, title 
   const [zoom, setZoom] = useState(null);
   // Set when the class cannot open here. The dialog then offers a real link: a tab opened later from code would be blocked by the browser.
   const [fallback, setFallback] = useState(false);
+  const [livekit, setLivekit] = useState(null);
+  const [roomFailed, setRoomFailed] = useState(false);
+
+  // LiveKit: the class always opens inside this page. There is no outside link, so a problem is only a message.
+  if (isLiveKitLink(meetLink) && liveClassId) {
+    const joinRoom = async () => {
+      try {
+        const res = await api.post(`/student/live-classes/${liveClassId}/join`, {});
+        if (res && res.data && res.data.livekit) setLivekit(res.data.livekit);
+        else setRoomFailed(true);
+      } catch (_) {
+        setRoomFailed(true);
+      }
+    };
+    return (
+      <>
+        <button type="button" className={className} onClick={joinRoom}><span className="btn__label">{label}</span></button>
+        <LiveKitDialog livekit={livekit} failed={roomFailed} title={title} onClose={() => { setLivekit(null); setRoomFailed(false); }}
+          onFailed={() => { setLivekit(null); setRoomFailed(true); }} />
+      </>
+    );
+  }
 
   async function onClick(e) {
     if (!isZoomLink(meetLink) || !liveClassId) {

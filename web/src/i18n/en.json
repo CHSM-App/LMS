@@ -670,7 +670,8 @@
     "waitingForLink": "The teacher will share the link soon",
     "noLink": "No link yet",
     "generateLink": "Generate link",
-    "meetHint": "Optional. Paste a link, or press Generate link. You can also generate it later from this list."
+    "meetHint": "Optional. Paste a link, or press Generate link. You can also generate it later from this list.",
+    "roomFailed": "Could not open the class here. Please try again."
   },
   "attendance": {
     "title": "Attendance: {{topic}}",

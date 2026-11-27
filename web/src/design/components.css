@@ -132,6 +132,9 @@
 .modal__panel--xl { max-width: 920px; }
 .modal__body--flush { padding: 0; }
 .zoom-root { min-height: 70vh; width: 100%; }
+/* LiveKit class: its stylesheet variables are mapped to the design tokens only (light theme, brand colours). */
+.livekit-root { height: 70vh; width: 100%; --lk-bg: var(--color-nav-bg); --lk-bg2: var(--color-nav-bg); --lk-bg3: var(--color-nav-active-bg); --lk-fg: var(--color-nav-text); --lk-fg2: var(--color-nav-text); --lk-fg3: var(--color-nav-text-muted); --lk-control-bg: var(--color-nav-active-bg); --lk-control-hover-bg: var(--color-nav-active); --lk-control-active-bg: var(--color-nav-active); --lk-control-active-hover-bg: var(--color-nav-active); --lk-accent-bg: var(--color-action-primary); --lk-accent-fg: var(--color-action-primary-text); --lk-danger: var(--color-error); --lk-danger-fg: var(--color-text-on-error); --lk-success-bg: var(--color-success); --lk-success-fg: var(--color-success-text); --lk-border-color: var(--color-border); --lk-focus-ring: var(--color-focus); }
+.livekit-root .lk-video-conference { height: 100%; }
 .modal__header { display: flex; justify-content: space-between; align-items: center; padding: var(--space-4) var(--space-5); border-bottom: 1px solid var(--color-divider); }
 .modal__title { font-size: var(--text-md); font-weight: var(--font-weight-semibold); margin: 0; }
 .modal__body { padding: var(--space-5); }

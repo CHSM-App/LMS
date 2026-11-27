@@ -4,13 +4,15 @@ import { useTranslation } from 'react-i18next';
 import { api } from '../../../api/client';
 import { Button, Input, Modal } from '../../../components';
 import { isZoomLink } from '../../../utils/zoom';
+import { isLiveKitLink } from '../../../utils/livekit';
+import { LiveKitDialog } from '../../live/LiveKitDialog';
 
 // Teacher side of a class's Meet link: "Join" opens Meet when the link exists;
 // "Add Meet link" asks for one when it doesn't. The teacher can open Meet any time (host).
 export function MeetLinkAction({ liveClass: r, onSaved, size = 'sm' }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  if (r.meetLink && isZoomLink(r.meetLink)) return <StartClassButton id={r.id} size={size} meetLink={r.meetLink} />;
+  if (r.meetLink && (isZoomLink(r.meetLink) || isLiveKitLink(r.meetLink))) return <StartClassButton id={r.id} size={size} meetLink={r.meetLink} title={r.topic} />;
   if (r.meetLink) {
     return (
       <a className={`btn btn--compact btn--${size}`} href={r.meetLink} target="_blank" rel="noopener noreferrer">
@@ -29,20 +31,32 @@ export function MeetLinkAction({ liveClass: r, onSaved, size = 'sm' }) {
 }
 
 // Zoom: the teacher starts the class as host. The start link expires, so the API fetches a fresh one on every click.
-export function StartClassButton({ id, size = 'sm', meetLink }) {
+// LiveKit: the teacher joins as host inside this page (a dialog), so there is no outside link.
+export function StartClassButton({ id, size = 'sm', meetLink, title }) {
   const { t } = useTranslation();
   const [error, setError] = useState('');
+  const [room, setRoom] = useState(null);
+  const [roomFailed, setRoomFailed] = useState(false);
+  const livekitClass = isLiveKitLink(meetLink);
   const m = useMutation({
     mutationFn: () => api.post(`/teacher/live-classes/${id}/start`),
-    onSuccess: (res) => { setError(''); window.open(res.data.startUrl, '_blank', 'noopener'); },
+    onSuccess: (res) => {
+      setError('');
+      if (res.data.livekit) setRoom(res.data.livekit);
+      else window.open(res.data.startUrl, '_blank', 'noopener');
+    },
     onError: (e) => setError(e.message),
   });
   return (
     <>
       <Button size={size} loading={m.isPending} onClick={() => m.mutate()}>{t('liveClasses.startClass')}</Button>
       {error && <p className="field__error" role="alert">{error}</p>}
+      {livekitClass && (
+        <LiveKitDialog livekit={room} failed={roomFailed} host title={title || t('liveClasses.startClass')}
+          onClose={() => { setRoom(null); setRoomFailed(false); }} onFailed={() => { setRoom(null); setRoomFailed(true); }} />
+      )}
       {/* Start failed (Zoom down, or a meeting from another Zoom account): the plain link still lets the teacher in. */}
-      {error && meetLink && (
+      {error && meetLink && !livekitClass && (
         <a className={`btn btn--compact btn--${size}`} href={meetLink} target="_blank" rel="noopener noreferrer"><span className="btn__label">{t('liveClasses.join')}</span></a>
       )}
     </>
