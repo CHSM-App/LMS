@@ -1,6 +1,7 @@
 const crypto = require('crypto');
 const logger = require('../../utils/logger');
 const zoom = require('../zoom');
+const livekit = require('../livekit');
 
 // Google Meet links. MEET_PROVIDER:
 //   console - dev: a well-formed fake meet.google.com link
@@ -127,11 +128,17 @@ const zoomProvider = {
   createLink: ({ title, start, durationMin }) => zoom.createMeeting({ topic: title, start, durationMin }),
 };
 
+// LiveKit: one room per class, shown inside the LMS page. No network call; null if the LIVEKIT_* values are missing.
+const livekitProvider = {
+  async createLink() { return livekit.isConfigured() ? livekit.newRoomLink() : null; },
+};
+
 const providers = {
   console: { async createLink() { return `https://meet.google.com/${letters(3)}-${letters(4)}-${letters(3)}`; } },
   manual: { async createLink() { return null; } },
   google,
   zoom: zoomProvider,
+  livekit: livekitProvider,
 };
 
 function provider() {
@@ -140,11 +147,12 @@ function provider() {
 
 module.exports = {
   createLink: (opts) => provider().createLink(opts),
-  // Only the Google and Zoom providers make real links. Live classes never get a console (fake) link.
-  createsRealLinks: () => ['google', 'zoom'].includes(process.env.MEET_PROVIDER),
+  // Only the Google, Zoom and LiveKit providers make real links. Live classes never get a console (fake) link.
+  createsRealLinks: () => ['google', 'zoom', 'livekit'].includes(process.env.MEET_PROVIDER),
   // Meet-only: demo requests are still Google Meet.
   isMeetLink: (url) => MEET_RE.test(String(url || '').trim()),
   isZoomLink: (url) => ZOOM_RE.test(String(url || '').trim()),
-  // Live classes and live lessons accept either.
-  isLiveLink: (url) => MEET_RE.test(String(url || '').trim()) || ZOOM_RE.test(String(url || '').trim()),
+  isLiveKitLink: livekit.isLiveKitLink,
+  // Live classes and live lessons accept Meet, Zoom or a LiveKit room.
+  isLiveLink: (url) => MEET_RE.test(String(url || '').trim()) || ZOOM_RE.test(String(url || '').trim()) || livekit.isLiveKitLink(url),
 };

@@ -363,3 +363,36 @@ describe('Live-class links: Meet and Zoom', () => {
     expect(link).toBe('https://zoom.us/j/81234567890?pwd=abc');
   });
 });
+
+describe('Live-class links: LiveKit', () => {
+  const setLiveKit = () => {
+    process.env.MEET_PROVIDER = 'livekit';
+    process.env.LIVEKIT_URL = 'wss://lms-test.livekit.cloud';
+    process.env.LIVEKIT_API_KEY = 'APIkey1';
+    process.env.LIVEKIT_API_SECRET = 'secret-one-secret-one-secret-one-1234';
+  };
+
+  test('MEET_PROVIDER=livekit makes a room link without any network call and ignores hostEmail', async () => {
+    setLiveKit();
+    const meet = require('../../src/providers/meet');
+    expect(meet.createsRealLinks()).toBe(true);
+    const link = await meet.createLink({ title: 'Algebra', start: new Date('2026-06-15T03:30:00Z'), durationMin: 60, hostEmail: 'teacher@example.com' });
+    expect(link).toMatch(/^livekit:lms-[a-f0-9]{16}$/);
+  });
+
+  test('without the three LIVEKIT_* values no link is made', async () => {
+    setLiveKit();
+    delete process.env.LIVEKIT_API_KEY;
+    const meet = require('../../src/providers/meet');
+    await expect(meet.createLink({ title: 'Algebra', start: new Date(), durationMin: 60 })).resolves.toBeNull();
+  });
+
+  test('isLiveLink accepts a livekit room; isMeetLink and isZoomLink do not', () => {
+    const meet = require('../../src/providers/meet');
+    expect(meet.isLiveLink('livekit:lms-0123456789abcdef')).toBe(true);
+    expect(meet.isLiveKitLink('livekit:lms-0123456789abcdef')).toBe(true);
+    expect(meet.isMeetLink('livekit:lms-0123456789abcdef')).toBe(false);
+    expect(meet.isZoomLink('livekit:lms-0123456789abcdef')).toBe(false);
+    expect(meet.isLiveLink('livekit:lms-xyz')).toBe(false);
+  });
+});
