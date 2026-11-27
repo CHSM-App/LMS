@@ -2,15 +2,7 @@ import { useState } from 'react';
 import { api } from '../../api/client';
 import { Modal } from '../../components';
 import { ZoomMeeting } from './ZoomMeeting';
-
-const isZoomLink = (url) => {
-  try {
-    const u = new URL(url);
-    return u.protocol === 'https:' && (u.hostname === 'zoom.us' || u.hostname.endsWith('.zoom.us'));
-  } catch (_) {
-    return false;
-  }
-};
+import { isZoomLink } from '../../utils/zoom';
 
 // The Join button of a live class or live lesson. Clicking it marks attendance (POST /student/live-classes/:id/join).
 // Meet: the link opens in a new tab as before. Zoom: the class opens inside this page; if that is not possible

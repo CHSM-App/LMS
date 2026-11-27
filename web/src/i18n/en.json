@@ -656,6 +656,7 @@
     "duration": "Duration (minutes)",
     "allBatches": "All batches",
     "join": "Join",
+    "startClass": "Start class",
     "joinSoon": "Join opens 10 min before",
     "cancel": "Cancel class",
     "empty": "No live classes yet",

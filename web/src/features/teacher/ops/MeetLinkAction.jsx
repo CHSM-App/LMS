@@ -3,12 +3,14 @@ import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../../api/client';
 import { Button, Input, Modal } from '../../../components';
+import { isZoomLink } from '../../../utils/zoom';
 
 // Teacher side of a class's Meet link: "Join" opens Meet when the link exists;
 // "Add Meet link" asks for one when it doesn't. The teacher can open Meet any time (host).
 export function MeetLinkAction({ liveClass: r, onSaved, size = 'sm' }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  if (r.meetLink && isZoomLink(r.meetLink)) return <StartClassButton id={r.id} size={size} />;
   if (r.meetLink) {
     return (
       <a className={`btn btn--compact btn--${size}`} href={r.meetLink} target="_blank" rel="noopener noreferrer">
@@ -22,6 +24,23 @@ export function MeetLinkAction({ liveClass: r, onSaved, size = 'sm' }) {
       <GenerateButton id={r.id} size={size} onSaved={onSaved} />{' '}
       <Button variant="secondary" size={size} onClick={() => setOpen(true)}>{t('liveClasses.addLink')}</Button>
       {open && <AddLinkDialog id={r.id} onClose={() => setOpen(false)} onSaved={() => { setOpen(false); onSaved?.(); }} />}
+    </>
+  );
+}
+
+// Zoom: the teacher starts the class as host. The start link expires, so the API fetches a fresh one on every click.
+export function StartClassButton({ id, size = 'sm' }) {
+  const { t } = useTranslation();
+  const [error, setError] = useState('');
+  const m = useMutation({
+    mutationFn: () => api.post(`/teacher/live-classes/${id}/start`),
+    onSuccess: (res) => { setError(''); window.open(res.data.startUrl, '_blank', 'noopener'); },
+    onError: (e) => setError(e.message),
+  });
+  return (
+    <>
+      <Button size={size} loading={m.isPending} onClick={() => m.mutate()}>{t('liveClasses.startClass')}</Button>
+      {error && <p className="field__error" role="alert">{error}</p>}
     </>
   );
 }

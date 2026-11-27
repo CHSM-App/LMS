@@ -6,6 +6,8 @@ import { Card, EmptyState, PageHeader, Spinner } from '../../../components';
 import { Icon } from '../../../components/Icon';
 import { formatLongDay, formatTime } from '../../../utils/format';
 import { useAuth } from '../../../app/AuthProvider';
+import { isZoomLink } from '../../../utils/zoom';
+import { StartClassButton } from './MeetLinkAction';
 
 const SHORTCUTS = [
   { to: '/teacher/question-bank', label: 'teacherDash.shortcutQuestions', icon: 'list' },
@@ -66,7 +68,9 @@ export default function TeacherDashboard() {
                     <span className="agenda__title">{c.topic}</span>
                     <span className="agenda__meta">{c.course}{c.batch ? ` · ${c.batch}` : ''}</span>
                   </span>
-                  {c.meetLink ? (
+                  {c.meetLink && isZoomLink(c.meetLink) ? (
+                    <StartClassButton id={c.id} />
+                  ) : c.meetLink ? (
                     <a className="btn btn--compact btn--sm" href={c.meetLink} target="_blank" rel="noopener noreferrer"><span className="btn__label">{t('liveClasses.join')}</span></a>
                   ) : (
                     <Link className="btn btn--secondary btn--sm" to="/teacher/live-classes"><span className="btn__label">{t('liveClasses.addLink')}</span></Link>

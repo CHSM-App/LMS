@@ -150,3 +150,43 @@ test('live demo schedule: Generate link fills the Meet link field once the date 
   await waitFor(() => expect(post).toHaveBeenCalledWith('/teacher/live-classes/meet-link/generate', expect.objectContaining({ topic: expect.stringContaining('Demo'), durationMin: 30 })));
   await waitFor(() => expect(within(dialog).getByLabelText(/Meet link/)).toHaveValue('https://meet.google.com/xyz-abcd-efg'));
 });
+
+describe('live classes: Zoom classes', () => {
+  const ZOOM = 'https://us05web.zoom.us/j/81234567890?pwd=abc';
+  const mockZoomList = () => vi.spyOn(client.api, 'get').mockImplementation(async (path) => (
+    path === '/teacher/live-classes'
+      ? { data: [liveRow({ id: 4, topic: 'Zoom class', meetLink: ZOOM, needsMeetLink: false }), liveRow({ id: 1, topic: 'Meet class', meetLink: 'https://meet.google.com/abc-defg-hij', needsMeetLink: false })] }
+      : { data: [] }
+  ));
+
+  test('a Zoom class shows Start class; clicking it asks the API and opens the start url', async () => {
+    mockZoomList();
+    const post = vi.spyOn(client.api, 'post').mockResolvedValue({ data: { startUrl: 'https://zoom.us/s/81234567890?zak=x' } });
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    wrap(<LiveClassesPage />);
+    const row = (await screen.findByText('Zoom class')).closest('tr');
+    expect(within(row).queryByRole('link', { name: 'Join' })).not.toBeInTheDocument();
+    await userEvent.click(within(row).getByRole('button', { name: 'Start class' }));
+    await waitFor(() => expect(post).toHaveBeenCalledWith('/teacher/live-classes/4/start'));
+    await waitFor(() => expect(open).toHaveBeenCalledWith('https://zoom.us/s/81234567890?zak=x', '_blank', 'noopener'));
+  });
+
+  test('a Meet class keeps its Join link and has no Start class button', async () => {
+    mockZoomList();
+    wrap(<LiveClassesPage />);
+    const row = (await screen.findByText('Meet class')).closest('tr');
+    expect(within(row).getByRole('link', { name: 'Join' })).toHaveAttribute('href', 'https://meet.google.com/abc-defg-hij');
+    expect(within(row).queryByRole('button', { name: 'Start class' })).not.toBeInTheDocument();
+  });
+
+  test('when Zoom gives no start url the teacher sees the reason and nothing opens', async () => {
+    mockZoomList();
+    vi.spyOn(client.api, 'post').mockRejectedValue(new Error('Could not get the start link from Zoom. Try again.'));
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    wrap(<LiveClassesPage />);
+    const row = (await screen.findByText('Zoom class')).closest('tr');
+    await userEvent.click(within(row).getByRole('button', { name: 'Start class' }));
+    expect(await screen.findByText('Could not get the start link from Zoom. Try again.')).toBeInTheDocument();
+    expect(open).not.toHaveBeenCalled();
+  });
+});
