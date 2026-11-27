@@ -76,4 +76,44 @@ describe('LiveKit provider', () => {
     expect(c.url).toBe('wss://lms-test.livekit.cloud');
     expect(JSON.stringify(c)).not.toContain(process.env.LIVEKIT_API_SECRET);
   });
+
+  test('token ttlSec shortens the lifetime of the token', async () => {
+    const lk = require('../../src/providers/livekit');
+    const jwt = await lk.token({ link: lk.newRoomLink(), identity: 's', name: 'x', role: 'student', ttlSec: 1800 });
+    const claims = decode(jwt.split('.')[1]);
+    expect(claims.exp - claims.nbf).toBe(1800);
+  });
+
+  test('token ttlSec never goes above 4 hours and never below one minute', async () => {
+    const lk = require('../../src/providers/livekit');
+    const long = decode((await lk.token({ link: lk.newRoomLink(), identity: 's', name: 'x', role: 'student', ttlSec: 99 * 3600 })).split('.')[1]);
+    expect(long.exp - long.nbf).toBe(4 * 3600);
+    const short = decode((await lk.token({ link: lk.newRoomLink(), identity: 's', name: 'x', role: 'student', ttlSec: 5 })).split('.')[1]);
+    expect(short.exp - short.nbf).toBe(60);
+  });
+
+  test('endRoom closes that room on the LiveKit server and says so', async () => {
+    const sdk = require('livekit-server-sdk');
+    const spy = jest.spyOn(sdk.RoomServiceClient.prototype, 'deleteRoom').mockResolvedValue(undefined);
+    const lk = require('../../src/providers/livekit');
+    const link = lk.newRoomLink();
+    await expect(lk.endRoom(link)).resolves.toBe(true);
+    expect(spy).toHaveBeenCalledWith(lk.roomOf(link));
+  });
+
+  test('endRoom treats a room that no longer exists as already ended', async () => {
+    const sdk = require('livekit-server-sdk');
+    jest.spyOn(sdk.RoomServiceClient.prototype, 'deleteRoom').mockRejectedValue(Object.assign(new Error('requested room does not exist'), { status: 404 }));
+    const lk = require('../../src/providers/livekit');
+    await expect(lk.endRoom(lk.newRoomLink())).resolves.toBe(true);
+  });
+
+  test('endRoom reports a LiveKit outage by throwing, and refuses when not configured', async () => {
+    const sdk = require('livekit-server-sdk');
+    jest.spyOn(sdk.RoomServiceClient.prototype, 'deleteRoom').mockRejectedValue(Object.assign(new Error('unavailable'), { status: 503 }));
+    const lk = require('../../src/providers/livekit');
+    await expect(lk.endRoom(lk.newRoomLink())).rejects.toThrow('unavailable');
+    delete process.env.LIVEKIT_API_SECRET;
+    await expect(lk.endRoom('livekit:lms-0123456789abcdef')).rejects.toThrow('LiveKit is not configured');
+  });
 });

@@ -13,6 +13,11 @@ const jobs = [
     run: () => require('../services/liveClass.service').runLiveClassReminders(),
   },
   {
+    name: 'livekit-auto-end',
+    schedule: '*/5 * * * *',
+    run: () => require('../services/liveClass.service').endExpiredLiveKitRooms(),
+  },
+  {
     name: 'exam-auto-submit',
     schedule: '* * * * *',
     run: () => require('../services/attempt.service').runAutoSubmit(),

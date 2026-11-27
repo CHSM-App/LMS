@@ -1247,11 +1247,22 @@ paths:
       tags: [teacher-ops]
       security: [{ bearerAuth: [] }]
       summary: Start a Zoom or LiveKit class (the "Start class" button)
-      description: Zoom class - the host start URL is fetched from Zoom each time because it expires; it is never stored. LiveKit class - a host (room admin) token for that one room, to open the class inside the page. Not available for a Meet link.
+      description: Zoom class - the host start URL is fetched from Zoom each time because it expires; it is never stored. LiveKit class - a host (room admin) token for that one room, to open the class inside the page; it stops working 15 minutes after the class end time. Not available for a Meet link.
       responses:
         '200': { description: '{ startUrl } for Zoom, or { livekit: { url, token } } for LiveKit' }
         '404': { description: Not your class }
         '409': { description: 'NOT_A_ZOOM_CLASS (the class link is not a Zoom or LiveKit link) or START_UNAVAILABLE (Zoom gave no start URL, or LiveKit is not set up; try again)' }
+  /teacher/live-classes/{id}/end:
+    parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+    post:
+      tags: [teacher-ops]
+      security: [{ bearerAuth: [] }]
+      summary: End a LiveKit class for everyone (the "End class" button)
+      description: Closes the LiveKit room, so everyone in it is disconnected, and sets the class status to completed (nobody can join again). Idempotent. Only for a class whose link is a LiveKit room. A scheduled job does the same 15 minutes after the class end time.
+      responses:
+        '200': { description: 'The class, with status completed' }
+        '404': { description: Not your class }
+        '409': { description: "NOT_A_LIVEKIT_CLASS (the class link is not a LiveKit room) or END_UNAVAILABLE (LiveKit could not close the room, try again)" }
   /teacher/live-classes/{id}/attendance:
     parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
     get:

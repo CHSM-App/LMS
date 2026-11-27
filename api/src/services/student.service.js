@@ -8,7 +8,7 @@ const storage = require('../providers/storage');
 const { accessStatus } = require('./enrollment.service');
 const { courseAccess, requireWritable, contentWithAccess, loadContent, isVisible, visibleSql, countedSql, placeholderFlagSql } = require('./studentAccess');
 const { forBatchSql, heldForSql } = require('./liveSlots');
-const { liveStage } = require('../domain/liveLesson');
+const { liveStage, tokenTtlSec } = require('../domain/liveLesson');
 const logger = require('../utils/logger');
 const meet = require('../providers/meet');
 const zoom = require('../providers/zoom');
@@ -204,7 +204,7 @@ async function joinLiveClass(studentId, liveClassId) {
     // Same rule: a LiveKit setup problem must never block a student, the page shows a message instead.
     try {
       const me = await one('SELECT name FROM dbo.users WHERE user_id = @u', { u: T.int(studentId) });
-      out.livekit = await livekit.connection({ link: c.meetLink, identity: `student-${studentId}`, name: (me && me.name) || 'Student', role: 'student' });
+      out.livekit = await livekit.connection({ link: c.meetLink, identity: `student-${studentId}`, name: (me && me.name) || 'Student', role: 'student', ttlSec: tokenTtlSec({ startsAt: c.startsAt, durationMin: c.durationMin }, clock.now()) });
     } catch (err) {
       logger.warn({ event: 'livekit_join_unavailable', err: err.message });
     }

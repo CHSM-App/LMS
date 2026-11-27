@@ -321,6 +321,18 @@ describe('doubts, live classes, progress, profile, privacy', () => {
       expect(JSON.stringify(res.body)).not.toContain(SECRET);
     });
 
+    test('the token stops working 15 minutes after the class end time', async () => {
+      configure();
+      clock.set(new Date('2026-06-15T03:00:00Z'));
+      const w = await world();
+      const lc = (await w.t.post('/api/v1/teacher/live-classes', { courseId: w.courseId, topic: 'Algebra', startsAt: '2026-06-15T04:00:00Z', durationMin: 60, meetLink: LINK })).body.data;
+      clock.set(new Date('2026-06-15T04:05:00Z'));
+      const res = await w.s.post(`/api/v1/student/live-classes/${lc.id}/join`, {});
+      const claims = decode(res.body.data.livekit.token);
+      // 04:05 now, class ends 05:00, plus 15 minutes: 70 minutes of life.
+      expect(claims.exp - claims.nbf).toBe(70 * 60);
+    });
+
     test('a student of another batch gets 404 and no token', async () => {
       configure();
       clock.set(new Date('2026-06-15T03:00:00Z'));

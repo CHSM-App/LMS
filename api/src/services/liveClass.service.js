@@ -9,6 +9,7 @@ const { notify, notifyMany } = require('./notification.service');
 const { owned } = require('./ownership');
 const { forBatchSql } = require('./liveSlots');
 const { clock } = require('../utils/clock');
+const { tokenTtlSec, END_GRACE_MIN } = require('../domain/liveLesson');
 const { text } = require('../utils/validate');
 const { badRequest, notFound, conflict } = require('../utils/APIError');
 
@@ -81,7 +82,7 @@ async function startUrl(id, teacherId) {
   if (livekit.isLiveKitLink(lc.meet_link)) {
     try {
       const me = await one('SELECT name FROM dbo.users WHERE user_id = @u', { u: T.int(teacherId) });
-      return { livekit: await livekit.connection({ link: lc.meet_link, identity: `teacher-${teacherId}`, name: (me && me.name) || 'Teacher', role: 'teacher' }) };
+      return { livekit: await livekit.connection({ link: lc.meet_link, identity: `teacher-${teacherId}`, name: (me && me.name) || 'Teacher', role: 'teacher', ttlSec: tokenTtlSec({ startsAt: lc.starts_at, durationMin: lc.duration_min }, clock.now()) }) };
     } catch (err) {
       logger.warn({ event: 'livekit_start_unavailable', err: err.message });
       throw conflict('LiveKit is not set up. Try again later.', 'START_UNAVAILABLE');
@@ -91,6 +92,44 @@ async function startUrl(id, teacherId) {
   const url = await zoom.getStartUrl(zoom.parseJoinUrl(lc.meet_link).meetingNumber);
   if (!url) throw conflict('Could not get the start link from Zoom. Try again.', 'START_UNAVAILABLE');
   return { startUrl: url };
+}
+
+// "End class": closes the LiveKit room (everyone is disconnected) and completes the class, so nobody can join again.
+// If LiveKit cannot close the room the class stays as it is and the teacher can try again.
+async function end(id, teacherId) {
+  const lc = await get(id, teacherId);
+  if (!livekit.isLiveKitLink(lc.meet_link)) throw conflict('This class is not a LiveKit class', 'NOT_A_LIVEKIT_CLASS');
+  try {
+    await livekit.endRoom(lc.meet_link);
+  } catch (err) {
+    logger.warn({ event: 'livekit_end_unavailable', err: err.message });
+    throw conflict('Could not end the class. Try again.', 'END_UNAVAILABLE');
+  }
+  await query("UPDATE dbo.live_classes SET status = 'completed' WHERE live_class_id = @id AND status <> 'cancelled'", { id: T.int(Number(id)) });
+  return out(await get(id));
+}
+
+// Scheduled job: closes the room of every LiveKit class that ended more than the grace ago and completes it.
+// A LiveKit outage leaves the class as it is, so the next run tries again. Returns how many classes were closed.
+async function endExpiredLiveKitRooms() {
+  const due = await query(
+    `SELECT live_class_id, meet_link FROM dbo.live_classes
+     WHERE meet_link LIKE 'livekit:%' AND status IN ('scheduled', 'live')
+       AND DATEADD(MINUTE, duration_min + @grace, starts_at) < @now`,
+    { grace: T.int(END_GRACE_MIN), now: T.datetime(clock.now()) },
+  );
+  let closed = 0;
+  for (const lc of due) {
+    try {
+      await livekit.endRoom(lc.meet_link);
+    } catch (err) {
+      logger.warn({ event: 'livekit_auto_end_failed', err: err.message });
+      continue;
+    }
+    await query("UPDATE dbo.live_classes SET status = 'completed' WHERE live_class_id = @id AND status IN ('scheduled', 'live')", { id: T.int(lc.live_class_id) });
+    closed += 1;
+  }
+  return closed;
 }
 
 const SELECT = `SELECT l.*, c.title AS course_title, c.teacher_id, b.name AS batch_name FROM dbo.live_classes l
@@ -293,6 +332,6 @@ async function runLiveClassReminders() {
 }
 
 module.exports = {
-  create, update, cancel, list, get, out, setMeetLink, generateMeetLink, generateLinkPreview, startUrl, attendanceSheet, saveAttendance, runLiveClassReminders, targetStudents,
+  create, update, cancel, list, get, out, setMeetLink, generateMeetLink, generateLinkPreview, startUrl, end, endExpiredLiveKitRooms, attendanceSheet, saveAttendance, runLiveClassReminders, targetStudents,
   parse, insertLiveClass, notifyNewClass, lessonLink,
 };

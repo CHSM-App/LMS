@@ -367,6 +367,108 @@ describe('LiveKit provider (teacher side)', () => {
   });
 });
 
+describe('End a LiveKit class', () => {
+  const LK = 'livekit:lms-0123456789abcdef';
+  const livekit = require('../../../src/providers/livekit');
+  const end = (t, id) => t.post(`/api/v1/teacher/live-classes/${id}/end`);
+  const statusOf = async (id) => (await one('SELECT status FROM dbo.live_classes WHERE live_class_id = @id', { id: T.int(id) })).status;
+
+  test('the owner ends it: the room is closed and the class is completed', async () => {
+    const { t, courseId } = await setup();
+    const lc = (await schedule(t, courseId, { meetLink: LK })).body.data;
+    const spy = jest.spyOn(livekit, 'endRoom').mockResolvedValue(true);
+    const r = await end(t, lc.id);
+    expect(r.status).toBe(200);
+    expect(r.body.data.status).toBe('completed');
+    expect(spy).toHaveBeenCalledWith(LK);
+    expect(await statusOf(lc.id)).toBe('completed');
+  });
+
+  test('ending again is fine', async () => {
+    const { t, courseId } = await setup();
+    const lc = (await schedule(t, courseId, { meetLink: LK })).body.data;
+    jest.spyOn(livekit, 'endRoom').mockResolvedValue(true);
+    await end(t, lc.id);
+    expect((await end(t, lc.id)).status).toBe(200);
+  });
+
+  test('another teacher cannot end it and the room stays open', async () => {
+    const { t, courseId } = await setup();
+    const lc = (await schedule(t, courseId, { meetLink: LK })).body.data;
+    const spy = jest.spyOn(livekit, 'endRoom').mockResolvedValue(true);
+    expect((await end(await teacher({ name: 'Other' }), lc.id)).status).toBe(404);
+    expect(spy).not.toHaveBeenCalled();
+    expect(await statusOf(lc.id)).toBe('scheduled');
+  });
+
+  test('a Meet class answers NOT_A_LIVEKIT_CLASS', async () => {
+    const { t, courseId } = await setup();
+    const lc = (await schedule(t, courseId, { meetLink: MEET })).body.data;
+    const r = await end(t, lc.id);
+    expect(r.status).toBe(409);
+    expect(r.body.code).toBe('NOT_A_LIVEKIT_CLASS');
+  });
+
+  test('a LiveKit outage answers END_UNAVAILABLE and the class is not completed', async () => {
+    const { t, courseId } = await setup();
+    const lc = (await schedule(t, courseId, { meetLink: LK })).body.data;
+    jest.spyOn(livekit, 'endRoom').mockRejectedValue(new Error('unavailable'));
+    const r = await end(t, lc.id);
+    expect(r.status).toBe(409);
+    expect(r.body.code).toBe('END_UNAVAILABLE');
+    expect(await statusOf(lc.id)).toBe('scheduled');
+  });
+});
+
+describe('Auto end of LiveKit classes', () => {
+  const { endExpiredLiveKitRooms } = require('../../../src/services/liveClass.service');
+  const livekit = require('../../../src/providers/livekit');
+  const LK = 'livekit:lms-0123456789abcdef';
+  const statusOf = async (id) => (await one('SELECT status FROM dbo.live_classes WHERE live_class_id = @id', { id: T.int(id) })).status;
+
+  // The class is 12:30 to 13:30 UTC; the grace after the end time is 15 minutes.
+  test('closes the room and completes a class 15 minutes after it ended', async () => {
+    const { t, courseId } = await setup();
+    const lc = (await schedule(t, courseId, { meetLink: LK })).body.data;
+    const spy = jest.spyOn(livekit, 'endRoom').mockResolvedValue(true);
+    clock.set(new Date('2026-06-15T13:46:00Z'));
+    expect(await endExpiredLiveKitRooms()).toBe(1);
+    expect(spy).toHaveBeenCalledWith(LK);
+    expect(await statusOf(lc.id)).toBe('completed');
+  });
+
+  test('leaves a class alone while it runs and inside the 15 minutes after it', async () => {
+    const { t, courseId } = await setup();
+    await schedule(t, courseId, { meetLink: LK });
+    const spy = jest.spyOn(livekit, 'endRoom').mockResolvedValue(true);
+    clock.set(new Date('2026-06-15T13:00:00Z'));
+    expect(await endExpiredLiveKitRooms()).toBe(0);
+    clock.set(new Date('2026-06-15T13:44:00Z'));
+    expect(await endExpiredLiveKitRooms()).toBe(0);
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  test('ignores Meet classes and cancelled classes', async () => {
+    const { t, courseId } = await setup();
+    await schedule(t, courseId, { meetLink: MEET });
+    const cancelled = (await schedule(t, courseId, { meetLink: LK })).body.data;
+    await query("UPDATE dbo.live_classes SET status = 'cancelled' WHERE live_class_id = @id", { id: T.int(cancelled.id) });
+    const spy = jest.spyOn(livekit, 'endRoom').mockResolvedValue(true);
+    clock.set(new Date('2026-06-15T15:00:00Z'));
+    expect(await endExpiredLiveKitRooms()).toBe(0);
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  test('a LiveKit outage leaves the class open for the next run', async () => {
+    const { t, courseId } = await setup();
+    const lc = (await schedule(t, courseId, { meetLink: LK })).body.data;
+    jest.spyOn(livekit, 'endRoom').mockRejectedValue(new Error('unavailable'));
+    clock.set(new Date('2026-06-15T14:00:00Z'));
+    expect(await endExpiredLiveKitRooms()).toBe(0);
+    expect(await statusOf(lc.id)).toBe('scheduled');
+  });
+});
+
 describe('Demo requests stay Meet-only', () => {
   test('Generate link for a demo answers MEET_GENERATE_UNAVAILABLE when the provider is zoom and creates no meeting', async () => {
     const { t } = await setup();
