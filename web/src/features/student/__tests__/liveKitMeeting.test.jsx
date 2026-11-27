@@ -1,29 +1,41 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import * as client from '../../../api/client';
 import { JoinLiveButton } from '../JoinLiveButton';
 import { StartClassButton } from '../../teacher/ops/MeetLinkAction';
 import { isLiveKitLink } from '../../../utils/livekit';
 
-const room = vi.hoisted(() => ({ props: null }));
+// A tiny stand-in for the LiveKit Room: an event emitter with a state.
+const room = vi.hoisted(() => ({
+  props: null,
+  fake: {
+    state: 'connected',
+    h: {},
+    on(e, f) { (this.h[e] = this.h[e] || []).push(f); },
+    off(e, f) { this.h[e] = (this.h[e] || []).filter((x) => x !== f); },
+    emit(e) { (this.h[e] || []).forEach((f) => f()); },
+  },
+}));
 vi.mock('@livekit/components-react', () => ({
   LiveKitRoom: (props) => {
     room.props = props;
     return (
       <div data-testid="lk-room" data-server-url={props.serverUrl} data-token={props.token}>
         <button type="button" onClick={() => props.onError && props.onError(new Error('rtc down'))}>break</button>
+        <button type="button" onClick={() => props.onError && props.onError(new Error('Client initiated disconnect'))}>remount</button>
         {props.children}
       </div>
     );
   },
   VideoConference: () => <div data-testid="lk-conference" />,
+  useRoomContext: () => room.fake,
 }));
 vi.mock('@livekit/components-styles', () => ({}));
 
 const LK = 'livekit:lms-0123456789abcdef';
 const block = { url: 'wss://lms-test.livekit.cloud', token: 'a.b.c' };
 
-beforeEach(() => { room.props = null; });
+beforeEach(() => { room.props = null; room.fake.state = 'connected'; room.fake.h = {}; });
 afterEach(() => vi.restoreAllMocks());
 
 const joinButton = (props) => render(<JoinLiveButton liveClassId={2} className="btn" label="Join" title="Algebra" {...props} />);
@@ -109,4 +121,33 @@ test('Start class that fails shows the error and no room', async () => {
   expect(await screen.findByRole('alert')).toHaveTextContent('LiveKit is not set up');
   expect(screen.queryByTestId('lk-room')).not.toBeInTheDocument();
   expect(screen.queryByRole('link')).not.toBeInTheDocument();
+});
+
+test('a Client initiated disconnect error (the room restarting itself) is not a failure', async () => {
+  vi.spyOn(client.api, 'post').mockResolvedValue({ data: { present: true, meetLink: LK, livekit: block } });
+  joinButton({ meetLink: LK });
+  await userEvent.click(screen.getByRole('button', { name: 'Join' }));
+  await userEvent.click(await screen.findByRole('button', { name: 'remount' }));
+  expect(screen.getByTestId('lk-room')).toBeInTheDocument();
+  expect(screen.getByRole('dialog')).not.toHaveTextContent('Could not open the class here');
+});
+
+test('leaving the room (Leave button) closes the dialog', async () => {
+  vi.spyOn(client.api, 'post').mockResolvedValue({ data: { present: true, meetLink: LK, livekit: block } });
+  joinButton({ meetLink: LK });
+  await userEvent.click(screen.getByRole('button', { name: 'Join' }));
+  await screen.findByTestId('lk-room');
+  act(() => { room.fake.state = 'disconnected'; room.fake.emit('disconnected'); });
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+});
+
+test('a disconnect that reconnects at once (React restarting the room) keeps the class open', async () => {
+  vi.spyOn(client.api, 'post').mockResolvedValue({ data: { present: true, meetLink: LK, livekit: block } });
+  joinButton({ meetLink: LK });
+  await userEvent.click(screen.getByRole('button', { name: 'Join' }));
+  await screen.findByTestId('lk-room');
+  act(() => { room.fake.state = 'disconnected'; room.fake.emit('disconnected'); });
+  act(() => { room.fake.state = 'connected'; room.fake.emit('connected'); });
+  await new Promise((r) => setTimeout(r, 800));
+  expect(screen.getByTestId('lk-room')).toBeInTheDocument();
 });
