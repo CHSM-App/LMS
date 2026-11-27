@@ -147,7 +147,7 @@ test('live demo schedule: Generate link fills the Meet link field once the date 
   expect(within(dialog).getByRole('button', { name: 'Generate link' })).toBeDisabled();
   await userEvent.type(within(dialog).getByLabelText(/Date and time/), '2099-06-15T18:00');
   await userEvent.click(within(dialog).getByRole('button', { name: 'Generate link' }));
-  await waitFor(() => expect(post).toHaveBeenCalledWith('/teacher/live-classes/meet-link/generate', expect.objectContaining({ topic: expect.stringContaining('Demo'), durationMin: 30 })));
+  await waitFor(() => expect(post).toHaveBeenCalledWith('/teacher/live-classes/meet-link/generate', expect.objectContaining({ topic: expect.stringContaining('Demo'), durationMin: 30, purpose: 'demo' })));
   await waitFor(() => expect(within(dialog).getByLabelText(/Meet link/)).toHaveValue('https://meet.google.com/xyz-abcd-efg'));
 });
 
@@ -179,7 +179,7 @@ describe('live classes: Zoom classes', () => {
     expect(within(row).queryByRole('button', { name: 'Start class' })).not.toBeInTheDocument();
   });
 
-  test('when Zoom gives no start url the teacher sees the reason and nothing opens', async () => {
+  test('when Zoom gives no start url the teacher sees the reason, nothing opens, and the plain Join link is still there', async () => {
     mockZoomList();
     vi.spyOn(client.api, 'post').mockRejectedValue(new Error('Could not get the start link from Zoom. Try again.'));
     const open = vi.spyOn(window, 'open').mockReturnValue(null);
@@ -188,5 +188,6 @@ describe('live classes: Zoom classes', () => {
     await userEvent.click(within(row).getByRole('button', { name: 'Start class' }));
     expect(await screen.findByText('Could not get the start link from Zoom. Try again.')).toBeInTheDocument();
     expect(open).not.toHaveBeenCalled();
+    expect(within(row).getByRole('link', { name: 'Join' })).toHaveAttribute('href', ZOOM);
   });
 });

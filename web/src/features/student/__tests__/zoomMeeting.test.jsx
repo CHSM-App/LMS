@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import * as client from '../../../api/client';
 import { JoinLiveButton } from '../JoinLiveButton';
@@ -7,8 +7,9 @@ const sdk = vi.hoisted(() => ({
   init: vi.fn(),
   join: vi.fn(),
   leaveMeeting: vi.fn(),
+  destroy: vi.fn(),
 }));
-vi.mock('@zoom/meetingsdk/embedded', () => ({ default: { createClient: () => sdk } }));
+vi.mock('@zoom/meetingsdk/embedded', () => ({ default: { createClient: () => sdk, destroyClient: () => sdk.destroy() } }));
 
 const ZOOM = 'https://us05web.zoom.us/j/81234567890?pwd=abc';
 const MEET = 'https://meet.google.com/abc-defg-hij';
@@ -18,6 +19,7 @@ beforeEach(() => {
   sdk.init.mockReset().mockResolvedValue(undefined);
   sdk.join.mockReset().mockResolvedValue(undefined);
   sdk.leaveMeeting.mockReset().mockResolvedValue(undefined);
+  sdk.destroy.mockReset();
 });
 afterEach(() => vi.restoreAllMocks());
 
@@ -46,31 +48,38 @@ test('Join on a Meet class keeps opening the link and marks attendance', async (
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
 
-test('when the Zoom SDK cannot start, the link opens in a new tab instead', async () => {
+const expectFallbackDialog = async (open) => {
+  const dialog = await screen.findByRole('dialog');
+  expect(dialog).toHaveTextContent('Could not open the class here');
+  // A real link the student clicks: a tab opened later from code would be blocked by the browser.
+  expect(within(dialog).getByRole('link', { name: 'Open in Zoom' })).toHaveAttribute('href', ZOOM);
+  expect(open).not.toHaveBeenCalled();
+};
+
+test('when the Zoom SDK cannot start, the dialog stays with a message and an Open in Zoom link', async () => {
   vi.spyOn(client.api, 'post').mockResolvedValue({ data: { present: true, meetLink: ZOOM, zoom: zoomBlock } });
   sdk.join.mockRejectedValue(new Error('sdk down'));
   const open = vi.spyOn(window, 'open').mockReturnValue(null);
   button({ meetLink: ZOOM });
   await userEvent.click(screen.getByRole('link', { name: 'Join' }));
-  await waitFor(() => expect(open).toHaveBeenCalledWith(ZOOM, '_blank', 'noopener'));
-  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  await expectFallbackDialog(open);
 });
 
-test('a Zoom class whose join answer has no zoom block opens the link in a new tab', async () => {
+test('a Zoom class whose join answer has no zoom block shows the same fallback', async () => {
   vi.spyOn(client.api, 'post').mockResolvedValue({ data: { present: true, meetLink: ZOOM } });
   const open = vi.spyOn(window, 'open').mockReturnValue(null);
   button({ meetLink: ZOOM });
   await userEvent.click(screen.getByRole('link', { name: 'Join' }));
-  await waitFor(() => expect(open).toHaveBeenCalledWith(ZOOM, '_blank', 'noopener'));
+  await expectFallbackDialog(open);
   expect(sdk.join).not.toHaveBeenCalled();
 });
 
-test('a failed /join call still opens the link (a student is never blocked)', async () => {
+test('a failed /join call shows the fallback too (a student is never blocked)', async () => {
   vi.spyOn(client.api, 'post').mockRejectedValue(new Error('offline'));
   const open = vi.spyOn(window, 'open').mockReturnValue(null);
   button({ meetLink: ZOOM });
   await userEvent.click(screen.getByRole('link', { name: 'Join' }));
-  await waitFor(() => expect(open).toHaveBeenCalledWith(ZOOM, '_blank', 'noopener'));
+  await expectFallbackDialog(open);
 });
 
 test('closing the dialog leaves the meeting', async () => {
@@ -82,4 +91,6 @@ test('closing the dialog leaves the meeting', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Close' }));
   await waitFor(() => expect(sdk.leaveMeeting).toHaveBeenCalled());
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  // The SDK client is destroyed, so joining again in the same page starts clean.
+  expect(sdk.destroy).toHaveBeenCalled();
 });

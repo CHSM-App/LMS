@@ -6,7 +6,8 @@ import { Button } from '../../../components';
 
 // "Generate link" in a schedule form: asks the API for a Meet link and hands it to the Meet link field.
 // Nothing is saved here; the link is saved with the class. startsAt is a datetime-local value.
-export function GenerateLinkButton({ topic, startsAt, durationMin = 60, onLink }) {
+// purpose="demo": demo links are Google Meet only, so the API refuses to make a Zoom one.
+export function GenerateLinkButton({ topic, startsAt, durationMin = 60, onLink, purpose }) {
   const { t } = useTranslation();
   const [error, setError] = useState('');
   const m = useMutation({
@@ -14,6 +15,7 @@ export function GenerateLinkButton({ topic, startsAt, durationMin = 60, onLink }
       topic: topic.trim(),
       startsAt: new Date(startsAt).toISOString(),
       durationMin: Number(durationMin) || 60,
+      ...(purpose ? { purpose } : {}),
     }),
     onSuccess: (res) => { setError(''); onLink(res.data.meetLink); },
     onError: (e) => setError(e.message),

@@ -10,7 +10,7 @@ import { isZoomLink } from '../../../utils/zoom';
 export function MeetLinkAction({ liveClass: r, onSaved, size = 'sm' }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  if (r.meetLink && isZoomLink(r.meetLink)) return <StartClassButton id={r.id} size={size} />;
+  if (r.meetLink && isZoomLink(r.meetLink)) return <StartClassButton id={r.id} size={size} meetLink={r.meetLink} />;
   if (r.meetLink) {
     return (
       <a className={`btn btn--compact btn--${size}`} href={r.meetLink} target="_blank" rel="noopener noreferrer">
@@ -29,7 +29,7 @@ export function MeetLinkAction({ liveClass: r, onSaved, size = 'sm' }) {
 }
 
 // Zoom: the teacher starts the class as host. The start link expires, so the API fetches a fresh one on every click.
-export function StartClassButton({ id, size = 'sm' }) {
+export function StartClassButton({ id, size = 'sm', meetLink }) {
   const { t } = useTranslation();
   const [error, setError] = useState('');
   const m = useMutation({
@@ -41,6 +41,10 @@ export function StartClassButton({ id, size = 'sm' }) {
     <>
       <Button size={size} loading={m.isPending} onClick={() => m.mutate()}>{t('liveClasses.startClass')}</Button>
       {error && <p className="field__error" role="alert">{error}</p>}
+      {/* Start failed (Zoom down, or a meeting from another Zoom account): the plain link still lets the teacher in. */}
+      {error && meetLink && (
+        <a className={`btn btn--compact btn--${size}`} href={meetLink} target="_blank" rel="noopener noreferrer"><span className="btn__label">{t('liveClasses.join')}</span></a>
+      )}
     </>
   );
 }

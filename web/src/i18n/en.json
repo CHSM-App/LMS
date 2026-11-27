@@ -657,6 +657,8 @@
     "allBatches": "All batches",
     "join": "Join",
     "startClass": "Start class",
+    "zoomFailed": "Could not open the class here. Open it in Zoom instead.",
+    "openInZoom": "Open in Zoom",
     "joinSoon": "Join opens 10 min before",
     "cancel": "Cancel class",
     "empty": "No live classes yet",

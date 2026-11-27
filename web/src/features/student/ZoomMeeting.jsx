@@ -11,12 +11,14 @@ export function ZoomMeeting({ zoom, onFailed }) {
   useEffect(() => {
     let cancelled = false;
     let client = null;
+    let sdk = null;
     let joined = false;
     (async () => {
       try {
         // Loaded only when a class is joined, so the SDK stays out of the main bundle.
         const { default: ZoomMtgEmbedded } = await import('@zoom/meetingsdk/embedded');
         if (cancelled) return;
+        sdk = ZoomMtgEmbedded;
         client = ZoomMtgEmbedded.createClient();
         await client.init({ zoomAppRoot: rootRef.current, language: 'en-US' });
         if (cancelled) return;
@@ -35,7 +37,8 @@ export function ZoomMeeting({ zoom, onFailed }) {
     })();
     return () => {
       cancelled = true;
-      if (client && joined) Promise.resolve(client.leaveMeeting()).catch(() => {});
+      // Leave, then destroy the client: the SDK hands out one shared client, so a later Join in this page must start clean.
+      if (sdk) Promise.resolve(joined ? client.leaveMeeting() : null).catch(() => {}).finally(() => { try { sdk.destroyClient(); } catch (_) { /* nothing to destroy */ } });
     };
   }, [zoom]);
 

@@ -69,7 +69,7 @@ export default function TeacherDashboard() {
                     <span className="agenda__meta">{c.course}{c.batch ? ` · ${c.batch}` : ''}</span>
                   </span>
                   {c.meetLink && isZoomLink(c.meetLink) ? (
-                    <StartClassButton id={c.id} />
+                    <StartClassButton id={c.id} meetLink={c.meetLink} />
                   ) : c.meetLink ? (
                     <a className="btn btn--compact btn--sm" href={c.meetLink} target="_blank" rel="noopener noreferrer"><span className="btn__label">{t('liveClasses.join')}</span></a>
                   ) : (
