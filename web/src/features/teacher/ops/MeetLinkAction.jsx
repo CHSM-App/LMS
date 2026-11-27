@@ -53,7 +53,7 @@ export function StartClassButton({ id, size = 'sm', meetLink, title }) {
       {error && <p className="field__error" role="alert">{error}</p>}
       {livekitClass && (
         <LiveKitDialog livekit={room} failed={roomFailed} host title={title || t('liveClasses.startClass')}
-          onClose={() => { setRoom(null); setRoomFailed(false); }} onFailed={() => { setRoom(null); setRoomFailed(true); }} />
+          onClose={() => { setRoom(null); setRoomFailed(false); }} onFailed={(err) => { setRoom(null); setRoomFailed((err && err.message) || true); }} />
       )}
       {/* Start failed (Zoom down, or a meeting from another Zoom account): the plain link still lets the teacher in. */}
       {error && meetLink && !livekitClass && (

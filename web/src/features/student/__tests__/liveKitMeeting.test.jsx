@@ -64,7 +64,10 @@ test('a failed /join call shows the same message', async () => {
   vi.spyOn(client.api, 'post').mockRejectedValue(new Error('offline'));
   joinButton({ meetLink: LK });
   await userEvent.click(screen.getByRole('button', { name: 'Join' }));
-  expect(await screen.findByRole('dialog')).toHaveTextContent('Could not open the class here');
+  const dialog = await screen.findByRole('dialog');
+  expect(dialog).toHaveTextContent('Could not open the class here');
+  // The real reason is shown, so a blocked join (outside the window, not enrolled) is not a mystery.
+  expect(dialog).toHaveTextContent('offline');
 });
 
 test('a room error replaces the room with the message', async () => {
@@ -73,6 +76,7 @@ test('a room error replaces the room with the message', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Join' }));
   await userEvent.click(await screen.findByRole('button', { name: 'break' }));
   await waitFor(() => expect(screen.getByRole('dialog')).toHaveTextContent('Could not open the class here'));
+  expect(screen.getByRole('dialog')).toHaveTextContent('rtc down');
   expect(screen.queryByTestId('lk-room')).not.toBeInTheDocument();
 });
 

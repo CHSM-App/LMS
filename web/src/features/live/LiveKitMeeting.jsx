@@ -7,7 +7,7 @@ import { LiveKitRoom, VideoConference } from '@livekit/components-react';
 export default function LiveKitMeeting({ livekit, host, onLeave, onFailed }) {
   return (
     <div className="livekit-root" data-lk-theme="default">
-      <LiveKitRoom serverUrl={livekit.url} token={livekit.token} connect audio={!!host} video={!!host} onDisconnected={onLeave} onError={onFailed}>
+      <LiveKitRoom serverUrl={livekit.url} token={livekit.token} connect audio={!!host} video={!!host} onDisconnected={onLeave} onError={(err) => { console.error('LiveKit room error', err); onFailed(err); }}>
         <VideoConference />
       </LiveKitRoom>
     </div>

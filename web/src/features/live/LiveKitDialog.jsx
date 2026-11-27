@@ -5,7 +5,8 @@ import { Modal, Spinner } from '../../components';
 // The room code and its stylesheet are loaded only when a class is opened, so they stay out of the main bundle.
 const LiveKitMeeting = lazy(() => import('./LiveKitMeeting'));
 
-// The dialog that shows a LiveKit class. Open while `livekit` ({ url, token }) is set or `failed` is true.
+// The dialog that shows a LiveKit class. Open while `livekit` ({ url, token }) is set or `failed` is set.
+// `failed` is true or the reason text (shown under the message, so a blocked join is not a mystery).
 export function LiveKitDialog({ livekit, failed, title, host, onClose, onFailed }) {
   const { t } = useTranslation();
   const showRoom = !!livekit && !failed;
@@ -16,7 +17,12 @@ export function LiveKitDialog({ livekit, failed, title, host, onClose, onFailed 
           <LiveKitMeeting livekit={livekit} host={host} onLeave={onClose} onFailed={onFailed} />
         </Suspense>
       )}
-      {failed && <p>{t('liveClasses.roomFailed')}</p>}
+      {failed && (
+        <div className="stack">
+          <p>{t('liveClasses.roomFailed')}</p>
+          {typeof failed === 'string' && <p className="muted">{failed}</p>}
+        </div>
+      )}
     </Modal>
   );
 }

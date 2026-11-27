@@ -25,15 +25,15 @@ export function JoinLiveButton({ liveClassId, meetLink, className, label, title 
         const res = await api.post(`/student/live-classes/${liveClassId}/join`, {});
         if (res && res.data && res.data.livekit) setLivekit(res.data.livekit);
         else setRoomFailed(true);
-      } catch (_) {
-        setRoomFailed(true);
+      } catch (err) {
+        setRoomFailed((err && err.message) || true);
       }
     };
     return (
       <>
         <button type="button" className={className} onClick={joinRoom}><span className="btn__label">{label}</span></button>
         <LiveKitDialog livekit={livekit} failed={roomFailed} title={title} onClose={() => { setLivekit(null); setRoomFailed(false); }}
-          onFailed={() => { setLivekit(null); setRoomFailed(true); }} />
+          onFailed={(err) => { setLivekit(null); setRoomFailed((err && err.message) || true); }} />
       </>
     );
   }
