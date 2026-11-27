@@ -37,8 +37,10 @@ async function setMeetLink(id, teacherId, body) {
 }
 
 // Asks Google for a Meet link where the teacher is co-host (joins directly, admits students). Conflict errors tell the teacher what to do.
-async function makeLink({ title, start, durationMin }, teacherId) {
+async function makeLink({ title, start, durationMin }, teacherId, { meetOnly = false } = {}) {
   if (!meet.createsRealLinks()) throw conflict('Automatic Meet links are not set up. Paste a link instead.', 'MEET_GENERATE_UNAVAILABLE');
+  // Demo requests only accept Google Meet links, so a Zoom meeting would be refused on save and left unused.
+  if (meetOnly && process.env.MEET_PROVIDER === 'zoom') throw conflict('Demo links are Google Meet links. Paste one instead.', 'MEET_GENERATE_UNAVAILABLE');
   // Google makes the teacher a co-host by email; Zoom does not need the teacher's email.
   let hostEmail;
   if (process.env.MEET_PROVIDER !== 'zoom') {
@@ -58,7 +60,7 @@ async function generateLinkPreview(b, teacherId) {
   if (!b || !b.startsAt || Number.isNaN(start.getTime())) throw badRequest('startsAt: choose a date and time');
   const durationMin = b.durationMin ? Number(b.durationMin) : 60;
   if (!Number.isInteger(durationMin) || durationMin < 5 || durationMin > 600) throw badRequest('durationMin: 5 to 600 minutes');
-  return { meetLink: await makeLink({ title: topic, start, durationMin }, teacherId) };
+  return { meetLink: await makeLink({ title: topic, start, durationMin }, teacherId, { meetOnly: b.purpose === 'demo' }) };
 }
 
 // "Generate link" on a saved class that has no link yet.

@@ -63,10 +63,22 @@ async function getStartUrl(meetingNumber) {
   }
 }
 
+// The Meeting SDK wants the plain passcode; the pwd in a join URL is the encrypted one. Null when Zoom cannot say.
+async function getPasscode(meetingNumber) {
+  if (!configured()) return null;
+  try {
+    const m = await api('GET', `/meetings/${encodeURIComponent(meetingNumber)}`);
+    return m.password || null;
+  } catch (err) {
+    logger.warn({ event: 'zoom_passcode_failed', err: err.message });
+    return null;
+  }
+}
+
 // "https://us05web.zoom.us/j/81234567890?pwd=abc" -> { meetingNumber: '81234567890', passcode: 'abc' }
 function parseJoinUrl(url) {
   const m = /\/j\/(\d+)(?:\?pwd=([^&]+))?/.exec(String(url || ''));
   return { meetingNumber: m ? m[1] : '', passcode: m && m[2] ? m[2] : '' };
 }
 
-module.exports = { createMeeting, getStartUrl, parseJoinUrl };
+module.exports = { createMeeting, getStartUrl, getPasscode, parseJoinUrl };

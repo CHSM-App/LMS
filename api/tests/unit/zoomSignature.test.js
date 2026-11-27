@@ -19,8 +19,9 @@ describe('Zoom Meeting SDK signature', () => {
     const token = signature({ meetingNumber: '81234567890', role: 0 }, now);
     const [h, p, s] = token.split('.');
     expect(decode(h)).toEqual({ alg: 'HS256', typ: 'JWT' });
-    const iat = Math.floor(now.getTime() / 1000);
-    expect(decode(p)).toMatchObject({ appKey: 'k1', sdkKey: 'k1', mnum: '81234567890', role: 0, iat, exp: iat + 7200, tokenExp: iat + 7200 });
+    const nowSec = Math.floor(now.getTime() / 1000);
+    const iat = nowSec - 30; // backdated 30 s so a slightly slow server clock is not rejected
+    expect(decode(p)).toMatchObject({ appKey: 'k1', sdkKey: 'k1', mn: '81234567890', role: 0, iat, exp: nowSec + 7200, tokenExp: nowSec + 7200 });
     expect(s).toBe(crypto.createHmac('sha256', 's1').update(`${h}.${p}`).digest('base64url'));
   });
 

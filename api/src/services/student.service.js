@@ -11,7 +11,7 @@ const { forBatchSql, heldForSql } = require('./liveSlots');
 const { liveStage } = require('../domain/liveLesson');
 const logger = require('../utils/logger');
 const meet = require('../providers/meet');
-const { parseJoinUrl } = require('../providers/zoom');
+const zoom = require('../providers/zoom');
 const { signature } = require('../providers/zoom/signature');
 const { sanitize } = require('../utils/sanitize');
 const { clock } = require('../utils/clock');
@@ -205,8 +205,10 @@ async function joinLiveClass(studentId, liveClassId) {
 
 // What the web page needs to embed a Zoom meeting as a participant. The signature is made here; the SDK secret never leaves the server.
 async function zoomJoin(studentId, link) {
-  const { meetingNumber, passcode } = parseJoinUrl(link);
+  const { meetingNumber, passcode: encrypted } = zoom.parseJoinUrl(link);
   const me = await one('SELECT name FROM dbo.users WHERE user_id = @u', { u: T.int(studentId) });
+  // The SDK wants the plain passcode; the join url only has the encrypted one, so it is the fallback.
+  const passcode = (await zoom.getPasscode(meetingNumber)) || encrypted;
   return {
     sdkKey: process.env.ZOOM_SDK_KEY,
     meetingNumber,

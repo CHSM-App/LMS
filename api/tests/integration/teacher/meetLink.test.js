@@ -279,3 +279,15 @@ describe('Start a Zoom class as host', () => {
     expect(r.body.code).toBe('START_UNAVAILABLE');
   });
 });
+
+describe('Demo requests stay Meet-only', () => {
+  test('Generate link for a demo answers MEET_GENERATE_UNAVAILABLE when the provider is zoom and creates no meeting', async () => {
+    const { t } = await setup();
+    process.env.MEET_PROVIDER = 'zoom';
+    const spy = jest.spyOn(meet, 'createLink').mockResolvedValue('https://zoom.us/j/81234567890');
+    const r = await t.post('/api/v1/teacher/live-classes/meet-link/generate', { topic: 'Demo: Maths', startsAt: START, durationMin: 30, purpose: 'demo' });
+    expect(r.status).toBe(409);
+    expect(r.body.code).toBe('MEET_GENERATE_UNAVAILABLE');
+    expect(spy).not.toHaveBeenCalled();
+  });
+});

@@ -81,3 +81,19 @@ describe('Zoom join URL', () => {
     expect(parseJoinUrl('https://zoom.us/j/81234567890')).toEqual({ meetingNumber: '81234567890', passcode: '' });
   });
 });
+
+describe('Zoom plain passcode', () => {
+  test('getPasscode returns the plain password of the meeting (the join url only carries the encrypted one)', async () => {
+    http.reply(TOKEN, 200, { access_token: 'z-tok', expires_in: 3600 });
+    http.reply('https://api.zoom.us/v2/meetings/81234567890', 200, { password: 'a1B2c3', encrypted_password: 'enc.xyz' });
+    const zoom = require('../../src/providers/zoom');
+    await expect(zoom.getPasscode('81234567890')).resolves.toBe('a1B2c3');
+  });
+
+  test('getPasscode returns null when Zoom fails', async () => {
+    http.reply(TOKEN, 200, { access_token: 'z-tok', expires_in: 3600 });
+    http.reply('https://api.zoom.us/v2/meetings/81234567890', 404, {});
+    const zoom = require('../../src/providers/zoom');
+    await expect(zoom.getPasscode('81234567890')).resolves.toBeNull();
+  });
+});

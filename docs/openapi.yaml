@@ -1225,6 +1225,7 @@ paths:
                 topic: { type: string }
                 startsAt: { type: string, format: date-time }
                 durationMin: { type: integer, minimum: 5, maximum: 600, default: 60 }
+                purpose: { type: string, enum: [demo], description: 'Send "demo" from the demo-request dialog: demo links are Google Meet only, so with MEET_PROVIDER=zoom the answer is 409 MEET_GENERATE_UNAVAILABLE' }
       responses:
         '200': { description: 'data: { meetLink }' }
         '400': { description: Topic or start time missing or invalid }

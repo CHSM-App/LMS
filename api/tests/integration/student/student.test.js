@@ -250,6 +250,27 @@ describe('doubts, live classes, progress, profile, privacy', () => {
     }
   });
 
+  test('the Zoom block carries the plain passcode from Zoom, not the encrypted pwd of the join url', async () => {
+    process.env.ZOOM_SDK_KEY = 'zoom-key-1';
+    process.env.ZOOM_SDK_SECRET = 'zoom-secret-value-xyz';
+    const zoomProvider = require('../../../src/providers/zoom');
+    const spy = jest.spyOn(zoomProvider, 'getPasscode').mockResolvedValue('a1B2c3');
+    try {
+      clock.set(new Date('2026-06-15T03:00:00Z'));
+      const w = await world();
+      const link = 'https://us05web.zoom.us/j/81234567890?pwd=encrypted.abc';
+      const lc = (await w.t.post('/api/v1/teacher/live-classes', { courseId: w.courseId, topic: 'Algebra', startsAt: '2026-06-15T04:00:00Z', meetLink: link })).body.data;
+      clock.set(new Date('2026-06-15T04:05:00Z'));
+      const res = await w.s.post(`/api/v1/student/live-classes/${lc.id}/join`, {});
+      expect(res.body.data.zoom.passcode).toBe('a1B2c3');
+      expect(spy).toHaveBeenCalledWith('81234567890');
+    } finally {
+      spy.mockRestore();
+      delete process.env.ZOOM_SDK_KEY;
+      delete process.env.ZOOM_SDK_SECRET;
+    }
+  });
+
   test('a Zoom class still joins (link only, no zoom block) when the SDK is not configured', async () => {
     delete process.env.ZOOM_SDK_KEY;
     delete process.env.ZOOM_SDK_SECRET;
