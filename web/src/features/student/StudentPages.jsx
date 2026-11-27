@@ -10,23 +10,14 @@ import { LiveStageBadge } from '../../components/LiveStageBadge';
 import { markLanguageChosen } from '../../i18n/preference';
 import { Icon } from '../../components/Icon';
 import { CourseCard } from '../public/CourseCard';
-
-// Marks the student present when they click Join (POST /student/live-classes/:id/join).
-function markJoined(liveClassId) {
-  if (!liveClassId) return;
-  api.post(`/student/live-classes/${liveClassId}/join`, {}).catch(() => {});
-}
+import { JoinLiveButton } from './JoinLiveButton';
 
 // Join is shown only in the join window (10 min before start until the end); the API sends meetLink only then.
 function JoinOrWait({ c, className }) {
   const { t } = useTranslation();
   if (c.canJoin && c.meetLink) {
-    // Clicking Join marks attendance automatically; Meet still opens even if that call fails.
-    return (
-      <a className={className} href={c.meetLink} target="_blank" rel="noopener noreferrer" onClick={() => markJoined(c.id)}>
-        <span className="btn__label">{t('liveClasses.join')}</span>
-      </a>
-    );
+    // Clicking Join marks attendance automatically; the class opens even if that call fails (Zoom inside the page, Meet in a new tab).
+    return <JoinLiveButton liveClassId={c.id} meetLink={c.meetLink} className={className} label={t('liveClasses.join')} title={c.topic} />;
   }
   return <span className="muted">{t(c.waitingForLink ? 'liveClasses.waitingForLink' : 'liveClasses.joinSoon')}</span>;
 }

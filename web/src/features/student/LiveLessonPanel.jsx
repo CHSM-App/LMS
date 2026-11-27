@@ -1,13 +1,8 @@
 import { useTranslation } from 'react-i18next';
-import { api, fileUrl } from '../../api/client';
-
-// Clicking Join marks attendance automatically; Meet still opens even if that call fails.
-function markJoined(liveClassId) {
-  if (!liveClassId) return;
-  api.post(`/student/live-classes/${liveClassId}/join`, {}).catch(() => {});
-}
+import { fileUrl } from '../../api/client';
 import { LiveStageBadge, VideoFrame } from '../../components';
 import { formatDateTime } from '../../utils/format';
+import { JoinLiveButton } from './JoinLiveButton';
 
 // A live lesson in the player: Upcoming → Live now (Join) → Ended ("Recording coming soon") → Recorded (plays).
 export function LiveLessonPanel({ content: c, onTimeUpdate, onEnded }) {
@@ -31,9 +26,7 @@ export function LiveLessonPanel({ content: c, onTimeUpdate, onEnded }) {
       {stage === 'upcoming' && <p className="field__hint">{t('content.live.joinOpens')}</p>}
       {stage === 'live' && meetLink && (
         <p>
-          <a className="btn btn--primary" href={meetLink} target="_blank" rel="noopener noreferrer" onClick={() => markJoined(c.live.liveClassId)}>
-            <span className="btn__label">{t('content.live.join')}</span>
-          </a>
+          <JoinLiveButton liveClassId={c.live.liveClassId} meetLink={meetLink} className="btn btn--primary" label={t('content.live.join')} title={c.title} />
         </p>
       )}
       {stage === 'live' && !meetLink && <p className="field__hint">{t('content.live.waitingForLink')}</p>}
