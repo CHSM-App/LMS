@@ -151,3 +151,44 @@ test('a disconnect that reconnects at once (React restarting the room) keeps the
   await new Promise((r) => setTimeout(r, 800));
   expect(screen.getByTestId('lk-room')).toBeInTheDocument();
 });
+
+const hostDialog = async () => {
+  const { QueryClient, QueryClientProvider } = await import('@tanstack/react-query');
+  vi.spyOn(client.api, 'post').mockImplementation((url) => Promise.resolve(url.endsWith('/start') ? { data: { livekit: block } } : { data: { status: 'completed' } }));
+  render(<QueryClientProvider client={new QueryClient()}><StartClassButton id={5} meetLink={LK} title="Algebra" /></QueryClientProvider>);
+  await userEvent.click(screen.getByRole('button', { name: 'Start class' }));
+  await screen.findByTestId('lk-room');
+};
+
+test('the host can end the class for everyone: confirms, posts /end and closes the dialog', async () => {
+  await hostDialog();
+  vi.spyOn(window, 'confirm').mockReturnValue(true);
+  await userEvent.click(screen.getByRole('button', { name: 'End class for everyone' }));
+  expect(client.api.post).toHaveBeenCalledWith('/teacher/live-classes/5/end');
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+});
+
+test('declining the confirmation does not end the class', async () => {
+  await hostDialog();
+  vi.spyOn(window, 'confirm').mockReturnValue(false);
+  await userEvent.click(screen.getByRole('button', { name: 'End class for everyone' }));
+  expect(client.api.post).not.toHaveBeenCalledWith('/teacher/live-classes/5/end');
+  expect(screen.getByTestId('lk-room')).toBeInTheDocument();
+});
+
+test('when ending fails the reason is shown and the class stays open', async () => {
+  await hostDialog();
+  client.api.post.mockImplementation((url) => (url.endsWith('/end') ? Promise.reject(new Error('Could not end the class. Try again.')) : Promise.resolve({ data: { livekit: block } })));
+  vi.spyOn(window, 'confirm').mockReturnValue(true);
+  await userEvent.click(screen.getByRole('button', { name: 'End class for everyone' }));
+  expect(await screen.findByText('Could not end the class. Try again.')).toBeInTheDocument();
+  expect(screen.getByTestId('lk-room')).toBeInTheDocument();
+});
+
+test('a student never sees the End class button', async () => {
+  vi.spyOn(client.api, 'post').mockResolvedValue({ data: { present: true, meetLink: LK, livekit: block } });
+  joinButton({ meetLink: LK });
+  await userEvent.click(screen.getByRole('button', { name: 'Join' }));
+  await screen.findByTestId('lk-room');
+  expect(screen.queryByRole('button', { name: 'End class for everyone' })).not.toBeInTheDocument();
+});

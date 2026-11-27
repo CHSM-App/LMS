@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../../api/client';
 import { Button, Input, Modal } from '../../../components';
@@ -37,6 +37,8 @@ export function StartClassButton({ id, size = 'sm', meetLink, title }) {
   const [error, setError] = useState('');
   const [room, setRoom] = useState(null);
   const [roomFailed, setRoomFailed] = useState(false);
+  const [endError, setEndError] = useState('');
+  const qc = useQueryClient();
   const livekitClass = isLiveKitLink(meetLink);
   const m = useMutation({
     mutationFn: () => api.post(`/teacher/live-classes/${id}/start`),
@@ -47,13 +49,20 @@ export function StartClassButton({ id, size = 'sm', meetLink, title }) {
     },
     onError: (e) => setError(e.message),
   });
+  // Ends the class for everyone: the room is closed and the class is completed. Asks first, it cannot be undone.
+  const endM = useMutation({
+    mutationFn: () => api.post(`/teacher/live-classes/${id}/end`),
+    onSuccess: () => { setEndError(''); setRoom(null); qc.invalidateQueries(); },
+    onError: (e) => setEndError(e.message),
+  });
+  const endClass = () => { if (window.confirm(t('liveClasses.endConfirm'))) endM.mutate(); };
   return (
     <>
       <Button size={size} loading={m.isPending} onClick={() => m.mutate()}>{t('liveClasses.startClass')}</Button>
       {error && <p className="field__error" role="alert">{error}</p>}
       {livekitClass && (
-        <LiveKitDialog livekit={room} failed={roomFailed} host title={title || t('liveClasses.startClass')}
-          onClose={() => { setRoom(null); setRoomFailed(false); }} onFailed={(err) => { setRoom(null); setRoomFailed((err && err.message) || true); }} />
+        <LiveKitDialog livekit={room} failed={roomFailed} host title={title || t('liveClasses.startClass')} onEnd={endClass} endError={endError} ending={endM.isPending}
+          onClose={() => { setRoom(null); setRoomFailed(false); setEndError(''); }} onFailed={(err) => { setRoom(null); setRoomFailed((err && err.message) || true); }} />
       )}
       {/* Start failed (Zoom down, or a meeting from another Zoom account): the plain link still lets the teacher in. */}
       {error && meetLink && !livekitClass && (
