@@ -2,6 +2,8 @@ const { query, one, T } = require('../db/query');
 const { withTransaction } = require('../db/tx');
 const meet = require('../providers/meet');
 const zoom = require('../providers/zoom');
+const livekit = require('../providers/livekit');
+const logger = require('../utils/logger');
 const { config } = require('../config/env');
 const { notify, notifyMany } = require('./notification.service');
 const { owned } = require('./ownership');
@@ -39,11 +41,11 @@ async function setMeetLink(id, teacherId, body) {
 // Asks Google for a Meet link where the teacher is co-host (joins directly, admits students). Conflict errors tell the teacher what to do.
 async function makeLink({ title, start, durationMin }, teacherId, { meetOnly = false } = {}) {
   if (!meet.createsRealLinks()) throw conflict('Automatic Meet links are not set up. Paste a link instead.', 'MEET_GENERATE_UNAVAILABLE');
-  // Demo requests only accept Google Meet links, so a Zoom meeting would be refused on save and left unused.
-  if (meetOnly && process.env.MEET_PROVIDER === 'zoom') throw conflict('Demo links are Google Meet links. Paste one instead.', 'MEET_GENERATE_UNAVAILABLE');
-  // Google makes the teacher a co-host by email; Zoom does not need the teacher's email.
+  // Demo requests only accept Google Meet links, so a Zoom meeting or LiveKit room would be refused on save and left unused.
+  if (meetOnly && process.env.MEET_PROVIDER !== 'google') throw conflict('Demo links are Google Meet links. Paste one instead.', 'MEET_GENERATE_UNAVAILABLE');
+  // Google makes the teacher a co-host by email; Zoom and LiveKit do not need the teacher's email.
   let hostEmail;
-  if (process.env.MEET_PROVIDER !== 'zoom') {
+  if (process.env.MEET_PROVIDER === 'google') {
     const host = await one('SELECT email FROM dbo.users WHERE user_id = @u', { u: T.int(teacherId) });
     if (!host || !host.email) throw conflict('Add your Google email in your profile first, or paste a link.', 'MEET_TEACHER_EMAIL_MISSING');
     hostEmail = host.email;
@@ -72,10 +74,20 @@ async function generateMeetLink(id, teacherId) {
   return out(await get(id));
 }
 
-// "Start class": the host start URL of a Zoom class. It expires, so it is fetched on every call and never stored.
+// "Start class". Zoom: the host start URL, which expires, so it is fetched on every call and never stored.
+// LiveKit: a host (room admin) token for this class's room, to open the class inside the page.
 async function startUrl(id, teacherId) {
   const lc = await get(id, teacherId);
-  if (!meet.isZoomLink(lc.meet_link)) throw conflict('This class is not a Zoom class', 'NOT_A_ZOOM_CLASS');
+  if (livekit.isLiveKitLink(lc.meet_link)) {
+    try {
+      const me = await one('SELECT name FROM dbo.users WHERE user_id = @u', { u: T.int(teacherId) });
+      return { livekit: await livekit.connection({ link: lc.meet_link, identity: `teacher-${teacherId}`, name: (me && me.name) || 'Teacher', role: 'teacher' }) };
+    } catch (err) {
+      logger.warn({ event: 'livekit_start_unavailable', err: err.message });
+      throw conflict('LiveKit is not set up. Try again later.', 'START_UNAVAILABLE');
+    }
+  }
+  if (!meet.isZoomLink(lc.meet_link)) throw conflict('This class is not a Zoom or LiveKit class', 'NOT_A_ZOOM_CLASS');
   const url = await zoom.getStartUrl(zoom.parseJoinUrl(lc.meet_link).meetingNumber);
   if (!url) throw conflict('Could not get the start link from Zoom. Try again.', 'START_UNAVAILABLE');
   return { startUrl: url };

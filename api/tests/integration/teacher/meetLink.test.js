@@ -280,6 +280,93 @@ describe('Start a Zoom class as host', () => {
   });
 });
 
+describe('LiveKit provider (teacher side)', () => {
+  const LK = 'livekit:lms-0123456789abcdef';
+  const start = (t, id) => t.post(`/api/v1/teacher/live-classes/${id}/start`);
+  const decode = (jwt) => JSON.parse(Buffer.from(jwt.split('.')[1], 'base64url').toString());
+  const configure = () => {
+    process.env.LIVEKIT_URL = 'wss://lms-test.livekit.cloud';
+    process.env.LIVEKIT_API_KEY = 'APIkeyLK';
+    process.env.LIVEKIT_API_SECRET = 'lk-secret-lk-secret-lk-secret-lk-secret-1';
+  };
+  afterEach(() => {
+    delete process.env.LIVEKIT_URL;
+    delete process.env.LIVEKIT_API_KEY;
+    delete process.env.LIVEKIT_API_SECRET;
+  });
+
+  test('a pasted livekit room link is accepted', async () => {
+    const { t, courseId } = await setup();
+    const r = await schedule(t, courseId, { meetLink: LK });
+    expect(r.status).toBe(201);
+    expect(r.body.data).toMatchObject({ meetLink: LK, needsMeetLink: false });
+  });
+
+  test('generate works for a teacher with no email on the profile and saves a room link', async () => {
+    configure();
+    const { t, courseId } = await setup();
+    const lc = (await schedule(t, courseId)).body.data;
+    process.env.MEET_PROVIDER = 'livekit';
+    const r = await t.post(`/api/v1/teacher/live-classes/${lc.id}/meet-link/generate`);
+    expect(r.status).toBe(200);
+    expect(r.body.data.meetLink).toMatch(/^livekit:lms-[a-f0-9]{16}$/);
+  });
+
+  test('two same-time classes of two teachers get two different rooms', async () => {
+    configure();
+    process.env.MEET_PROVIDER = 'livekit';
+    const a = await setup();
+    const b = await setup();
+    const la = (await schedule(a.t, a.courseId)).body.data;
+    const lb = (await schedule(b.t, b.courseId)).body.data;
+    const ra = (await a.t.post(`/api/v1/teacher/live-classes/${la.id}/meet-link/generate`)).body.data.meetLink;
+    const rb = (await b.t.post(`/api/v1/teacher/live-classes/${lb.id}/meet-link/generate`)).body.data.meetLink;
+    expect(ra).not.toBe(rb);
+  });
+
+  test('start gives the owner a host (room admin) token for the class room', async () => {
+    configure();
+    const { t, courseId } = await setup();
+    const lc = (await schedule(t, courseId, { meetLink: LK })).body.data;
+    const r = await start(t, lc.id);
+    expect(r.status).toBe(200);
+    expect(Object.keys(r.body.data)).toEqual(['livekit']);
+    expect(r.body.data.livekit.url).toBe('wss://lms-test.livekit.cloud');
+    const claims = decode(r.body.data.livekit.token);
+    expect(claims.video).toMatchObject({ room: 'lms-0123456789abcdef', roomJoin: true, roomAdmin: true });
+    expect(claims.sub).toBe(`teacher-${t.user.user_id}`);
+    expect(JSON.stringify(r.body)).not.toContain(process.env.LIVEKIT_API_SECRET);
+  });
+
+  test('another teacher cannot start it and gets no token', async () => {
+    configure();
+    const { t, courseId } = await setup();
+    const lc = (await schedule(t, courseId, { meetLink: LK })).body.data;
+    const r = await start(await teacher({ name: 'Other' }), lc.id);
+    expect(r.status).toBe(404);
+    expect(JSON.stringify(r.body)).not.toContain('token');
+  });
+
+  test('start answers START_UNAVAILABLE when LiveKit is not configured', async () => {
+    const { t, courseId } = await setup();
+    const lc = (await schedule(t, courseId, { meetLink: LK })).body.data;
+    const r = await start(t, lc.id);
+    expect(r.status).toBe(409);
+    expect(r.body.code).toBe('START_UNAVAILABLE');
+  });
+
+  test('Generate link for a demo stays Meet-only when the provider is livekit', async () => {
+    configure();
+    const { t } = await setup();
+    process.env.MEET_PROVIDER = 'livekit';
+    const spy = jest.spyOn(meet, 'createLink');
+    const r = await t.post('/api/v1/teacher/live-classes/meet-link/generate', { topic: 'Demo: Maths', startsAt: START, durationMin: 30, purpose: 'demo' });
+    expect(r.status).toBe(409);
+    expect(r.body.code).toBe('MEET_GENERATE_UNAVAILABLE');
+    expect(spy).not.toHaveBeenCalled();
+  });
+});
+
 describe('Demo requests stay Meet-only', () => {
   test('Generate link for a demo answers MEET_GENERATE_UNAVAILABLE when the provider is zoom and creates no meeting', async () => {
     const { t } = await setup();

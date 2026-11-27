@@ -284,6 +284,66 @@ describe('doubts, live classes, progress, profile, privacy', () => {
     expect(res.body.data).toEqual({ meetLink: link, present: true });
   });
 
+  describe('LiveKit class', () => {
+    const SECRET = 'lk-secret-lk-secret-lk-secret-lk-secret-1';
+    const LINK = 'livekit:lms-0123456789abcdef';
+    const configure = () => {
+      process.env.LIVEKIT_URL = 'wss://lms-test.livekit.cloud';
+      process.env.LIVEKIT_API_KEY = 'APIkeyLK';
+      process.env.LIVEKIT_API_SECRET = SECRET;
+    };
+    afterEach(() => {
+      delete process.env.LIVEKIT_URL;
+      delete process.env.LIVEKIT_API_KEY;
+      delete process.env.LIVEKIT_API_SECRET;
+    });
+    const decode = (jwt) => JSON.parse(Buffer.from(jwt.split('.')[1], 'base64url').toString());
+
+    test('joining returns a participant token for that one room and never the secret', async () => {
+      configure();
+      clock.set(new Date('2026-06-15T03:00:00Z'));
+      const w = await world();
+      const lc = (await w.t.post('/api/v1/teacher/live-classes', { courseId: w.courseId, topic: 'Algebra', startsAt: '2026-06-15T04:00:00Z', meetLink: LINK })).body.data;
+      // Outside the join window: refused, and no token leaks.
+      const early = await w.s.post(`/api/v1/student/live-classes/${lc.id}/join`, {});
+      expect(early.status).toBe(409);
+      expect(JSON.stringify(early.body)).not.toContain('token');
+      clock.set(new Date('2026-06-15T04:05:00Z'));
+      const res = await w.s.post(`/api/v1/student/live-classes/${lc.id}/join`, {});
+      expect(res.status).toBe(200);
+      expect(res.body.data).toMatchObject({ meetLink: LINK, present: true });
+      expect(res.body.data.livekit.url).toBe('wss://lms-test.livekit.cloud');
+      const claims = decode(res.body.data.livekit.token);
+      expect(claims.video).toMatchObject({ room: 'lms-0123456789abcdef', roomJoin: true, canPublish: true });
+      expect(claims.video.roomAdmin).toBeFalsy();
+      expect(claims.sub).toBe(`student-${w.s.user.user_id}`);
+      expect(claims.name.length).toBeGreaterThan(0);
+      expect(JSON.stringify(res.body)).not.toContain(SECRET);
+    });
+
+    test('a student of another batch gets 404 and no token', async () => {
+      configure();
+      clock.set(new Date('2026-06-15T03:00:00Z'));
+      const w = await world();
+      const other = (await w.t.post(`/api/v1/teacher/courses/${w.courseId}/batches`, { name: 'Evening', startDate: '2026-01-01' })).body.data;
+      const lc = (await w.t.post('/api/v1/teacher/live-classes', { courseId: w.courseId, batchId: other.id, topic: 'Algebra', startsAt: '2026-06-15T04:00:00Z', meetLink: LINK })).body.data;
+      clock.set(new Date('2026-06-15T04:05:00Z'));
+      const res = await w.s.post(`/api/v1/student/live-classes/${lc.id}/join`, {});
+      expect(res.status).toBe(404);
+      expect(JSON.stringify(res.body)).not.toContain('token');
+    });
+
+    test('still joins (link only, no livekit block) when LiveKit is not configured', async () => {
+      clock.set(new Date('2026-06-15T03:00:00Z'));
+      const w = await world();
+      const lc = (await w.t.post('/api/v1/teacher/live-classes', { courseId: w.courseId, topic: 'Algebra', startsAt: '2026-06-15T04:00:00Z', meetLink: LINK })).body.data;
+      clock.set(new Date('2026-06-15T04:05:00Z'));
+      const res = await w.s.post(`/api/v1/student/live-classes/${lc.id}/join`, {});
+      expect(res.status).toBe(200);
+      expect(res.body.data).toEqual({ meetLink: LINK, present: true });
+    });
+  });
+
   test('profile update; no student endpoint exposes another student\'s mobile', async () => {
     const w = await world();
     const res = await w.s.put('/api/v1/student/profile', { name: 'Meera K', education: 'B.Sc', classStandard: 'FY', city: 'Nashik', preferredLang: 'mr' });

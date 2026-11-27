@@ -12,6 +12,7 @@ const { liveStage } = require('../domain/liveLesson');
 const logger = require('../utils/logger');
 const meet = require('../providers/meet');
 const zoom = require('../providers/zoom');
+const livekit = require('../providers/livekit');
 const { signature } = require('../providers/zoom/signature');
 const { sanitize } = require('../utils/sanitize');
 const { clock } = require('../utils/clock');
@@ -198,6 +199,14 @@ async function joinLiveClass(studentId, liveClassId) {
       out.zoom = await zoomJoin(studentId, c.meetLink);
     } catch (err) {
       logger.warn({ event: 'zoom_join_unavailable', err: err.message });
+    }
+  } else if (livekit.isLiveKitLink(c.meetLink)) {
+    // Same rule: a LiveKit setup problem must never block a student, the page shows a message instead.
+    try {
+      const me = await one('SELECT name FROM dbo.users WHERE user_id = @u', { u: T.int(studentId) });
+      out.livekit = await livekit.connection({ link: c.meetLink, identity: `student-${studentId}`, name: (me && me.name) || 'Student', role: 'student' });
+    } catch (err) {
+      logger.warn({ event: 'livekit_join_unavailable', err: err.message });
     }
   }
   return out;

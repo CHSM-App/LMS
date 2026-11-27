@@ -1246,12 +1246,12 @@ paths:
     post:
       tags: [teacher-ops]
       security: [{ bearerAuth: [] }]
-      summary: Get the host start URL of a Zoom class (the "Start class" button)
-      description: Only for a class whose link is a Zoom link. The start URL is fetched from Zoom each time because it expires; it is never stored.
+      summary: Start a Zoom or LiveKit class (the "Start class" button)
+      description: Zoom class - the host start URL is fetched from Zoom each time because it expires; it is never stored. LiveKit class - a host (room admin) token for that one room, to open the class inside the page. Not available for a Meet link.
       responses:
-        '200': { description: '{ startUrl }' }
+        '200': { description: '{ startUrl } for Zoom, or { livekit: { url, token } } for LiveKit' }
         '404': { description: Not your class }
-        '409': { description: 'NOT_A_ZOOM_CLASS (the class link is not a Zoom link) or START_UNAVAILABLE (Zoom gave no start URL, try again)' }
+        '409': { description: 'NOT_A_ZOOM_CLASS (the class link is not a Zoom or LiveKit link) or START_UNAVAILABLE (Zoom gave no start URL, or LiveKit is not set up; try again)' }
   /teacher/live-classes/{id}/attendance:
     parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
     get:
@@ -1550,6 +1550,12 @@ paths:
                           signature: { type: string }
                           role: { type: integer, enum: [0] }
                           userName: { type: string }
+                      livekit:
+                        type: object
+                        description: Present only when meetLink is a LiveKit room ("livekit:lms-...") and LiveKit is set up. The token lets this student into that one room for 4 hours; the API secret is never returned.
+                        properties:
+                          url: { type: string, description: 'LiveKit websocket url, wss://...' }
+                          token: { type: string }
         '404': { description: 'Not a class for my course and batch' }
         '409': { description: 'NOT_JOINABLE: outside the join window, cancelled, or no Meet link yet' }
   /student/progress:
