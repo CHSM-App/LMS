@@ -1,6 +1,7 @@
 const { query, one, T } = require('../db/query');
 const { withTransaction } = require('../db/tx');
 const meet = require('../providers/meet');
+const zoom = require('../providers/zoom');
 const { config } = require('../config/env');
 const { notify, notifyMany } = require('./notification.service');
 const { owned } = require('./ownership');
@@ -67,6 +68,15 @@ async function generateMeetLink(id, teacherId) {
   const link = await makeLink({ title: lc.topic, start: lc.starts_at, durationMin: lc.duration_min }, teacherId);
   await query('UPDATE dbo.live_classes SET meet_link = @l WHERE live_class_id = @id AND meet_link IS NULL', { l: T.varchar(link, 300), id: T.int(Number(id)) });
   return out(await get(id));
+}
+
+// "Start class": the host start URL of a Zoom class. It expires, so it is fetched on every call and never stored.
+async function startUrl(id, teacherId) {
+  const lc = await get(id, teacherId);
+  if (!meet.isZoomLink(lc.meet_link)) throw conflict('This class is not a Zoom class', 'NOT_A_ZOOM_CLASS');
+  const url = await zoom.getStartUrl(zoom.parseJoinUrl(lc.meet_link).meetingNumber);
+  if (!url) throw conflict('Could not get the start link from Zoom. Try again.', 'START_UNAVAILABLE');
+  return { startUrl: url };
 }
 
 const SELECT = `SELECT l.*, c.title AS course_title, c.teacher_id, b.name AS batch_name FROM dbo.live_classes l
@@ -269,6 +279,6 @@ async function runLiveClassReminders() {
 }
 
 module.exports = {
-  create, update, cancel, list, get, out, setMeetLink, generateMeetLink, generateLinkPreview, attendanceSheet, saveAttendance, runLiveClassReminders, targetStudents,
+  create, update, cancel, list, get, out, setMeetLink, generateMeetLink, generateLinkPreview, startUrl, attendanceSheet, saveAttendance, runLiveClassReminders, targetStudents,
   parse, insertLiveClass, notifyNewClass, lessonLink,
 };

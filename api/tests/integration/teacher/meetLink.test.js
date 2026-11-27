@@ -239,3 +239,43 @@ describe('Zoom provider', () => {
     expect(r.body.code).toBe('INVALID_MEET_LINK');
   });
 });
+
+describe('Start a Zoom class as host', () => {
+  const ZOOM = 'https://us05web.zoom.us/j/81234567890?pwd=abc';
+  const zoom = require('../../../src/providers/zoom');
+  const start = (t, id) => t.post(`/api/v1/teacher/live-classes/${id}/start`);
+
+  test('the owner gets a fresh start url for the meeting number in the link', async () => {
+    const { t, courseId } = await setup();
+    const lc = (await schedule(t, courseId, { meetLink: ZOOM })).body.data;
+    const spy = jest.spyOn(zoom, 'getStartUrl').mockResolvedValue('https://zoom.us/s/81234567890?zak=x');
+    const r = await start(t, lc.id);
+    expect(r.status).toBe(200);
+    expect(r.body.data).toEqual({ startUrl: 'https://zoom.us/s/81234567890?zak=x' });
+    expect(spy).toHaveBeenCalledWith('81234567890');
+  });
+
+  test('another teacher cannot start it', async () => {
+    const { t, courseId } = await setup();
+    const lc = (await schedule(t, courseId, { meetLink: ZOOM })).body.data;
+    jest.spyOn(zoom, 'getStartUrl').mockResolvedValue('https://zoom.us/s/81234567890?zak=x');
+    expect((await start(await teacher({ name: 'Other' }), lc.id)).status).toBe(404);
+  });
+
+  test('a Meet class answers NOT_A_ZOOM_CLASS', async () => {
+    const { t, courseId } = await setup();
+    const lc = (await schedule(t, courseId, { meetLink: MEET })).body.data;
+    const r = await start(t, lc.id);
+    expect(r.status).toBe(409);
+    expect(r.body.code).toBe('NOT_A_ZOOM_CLASS');
+  });
+
+  test('a Zoom outage answers START_UNAVAILABLE', async () => {
+    const { t, courseId } = await setup();
+    const lc = (await schedule(t, courseId, { meetLink: ZOOM })).body.data;
+    jest.spyOn(zoom, 'getStartUrl').mockResolvedValue(null);
+    const r = await start(t, lc.id);
+    expect(r.status).toBe(409);
+    expect(r.body.code).toBe('START_UNAVAILABLE');
+  });
+});
