@@ -673,7 +673,11 @@
     "meetHint": "Optional. Paste a link, or press Generate link. You can also generate it later from this list.",
     "roomFailed": "Could not open the class here. Please try again.",
     "endClass": "End class for everyone",
-    "endConfirm": "End the class for everyone? Everyone will be removed and nobody can join again."
+    "endConfirm": "End the class for everyone? Everyone will be removed and nobody can join again.",
+    "recordingDownload": "Download recording",
+    "recordingPreparing": "The recording is still being prepared. Try again in a few minutes.",
+    "recordingNone": "No recording for this class.",
+    "recordingFailed": "The recording did not work for this class."
   },
   "attendance": {
     "title": "Attendance: {{topic}}",

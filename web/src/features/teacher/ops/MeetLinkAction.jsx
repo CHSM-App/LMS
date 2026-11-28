@@ -12,6 +12,8 @@ import { LiveKitDialog } from '../../live/LiveKitDialog';
 export function MeetLinkAction({ liveClass: r, onSaved, size = 'sm' }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  // A finished LiveKit class can no longer be started; its recording (if any) can be downloaded.
+  if (r.meetLink && isLiveKitLink(r.meetLink) && r.status === 'completed') return <RecordingButton id={r.id} size={size} />;
   if (r.meetLink && (isZoomLink(r.meetLink) || isLiveKitLink(r.meetLink))) return <StartClassButton id={r.id} size={size} meetLink={r.meetLink} title={r.topic} />;
   if (r.meetLink) {
     return (
@@ -26,6 +28,27 @@ export function MeetLinkAction({ liveClass: r, onSaved, size = 'sm' }) {
       <GenerateButton id={r.id} size={size} onSaved={onSaved} />{' '}
       <Button variant="secondary" size={size} onClick={() => setOpen(true)}>{t('liveClasses.addLink')}</Button>
       {open && <AddLinkDialog id={r.id} onClose={() => setOpen(false)} onSaved={() => { setOpen(false); onSaved?.(); }} />}
+    </>
+  );
+}
+
+// Download of a class recording. The API checks that the class is mine and signs a fresh link on every click (valid for an hour).
+export function RecordingButton({ id, size = 'sm' }) {
+  const { t } = useTranslation();
+  const [note, setNote] = useState('');
+  const m = useMutation({
+    mutationFn: () => api.get(`/teacher/live-classes/${id}/recording`),
+    onSuccess: (res) => {
+      const rec = res.data;
+      if (rec.status === 'ready' && rec.url) { setNote(''); window.open(rec.url, '_blank', 'noopener'); return; }
+      setNote(t({ none: 'liveClasses.recordingNone', failed: 'liveClasses.recordingFailed' }[rec.status] || 'liveClasses.recordingPreparing'));
+    },
+    onError: (e) => setNote(e.message),
+  });
+  return (
+    <>
+      <Button size={size} variant="secondary" loading={m.isPending} onClick={() => m.mutate()}>{t('liveClasses.recordingDownload')}</Button>
+      {note && <p className="muted" role="status">{note}</p>}
     </>
   );
 }
@@ -55,13 +78,15 @@ export function StartClassButton({ id, size = 'sm', meetLink, title }) {
     onSuccess: () => { setEndError(''); setRoom(null); qc.invalidateQueries(); },
     onError: (e) => setEndError(e.message),
   });
+  // The teacher is in the room: start recording it. A recording problem is silent, it must never disturb the class.
+  const startRecording = () => { api.post(`/teacher/live-classes/${id}/recording/start`).catch(() => {}); };
   const endClass = () => { if (window.confirm(t('liveClasses.endConfirm'))) endM.mutate(); };
   return (
     <>
       <Button size={size} loading={m.isPending} onClick={() => m.mutate()}>{t('liveClasses.startClass')}</Button>
       {error && <p className="field__error" role="alert">{error}</p>}
       {livekitClass && (
-        <LiveKitDialog livekit={room} failed={roomFailed} host title={title || t('liveClasses.startClass')} onEnd={endClass} endError={endError} ending={endM.isPending}
+        <LiveKitDialog livekit={room} failed={roomFailed} host title={title || t('liveClasses.startClass')} onEnd={endClass} endError={endError} ending={endM.isPending} onConnected={startRecording}
           onClose={() => { setRoom(null); setRoomFailed(false); setEndError(''); }} onFailed={(err) => { setRoom(null); setRoomFailed((err && err.message) || true); }} />
       )}
       {/* Start failed (Zoom down, or a meeting from another Zoom account): the plain link still lets the teacher in. */}

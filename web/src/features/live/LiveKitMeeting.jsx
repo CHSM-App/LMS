@@ -27,7 +27,7 @@ function LeaveWatcher({ onLeave }) {
 // A LiveKit class inside the page. `livekit` is the block the API returns: { url, token }.
 // The teacher (host) joins with mic and camera on; a student joins muted and turns them on when needed.
 // Leaving (the Leave button) calls onLeave; a connection problem calls onFailed.
-export default function LiveKitMeeting({ livekit, host, onLeave, onFailed }) {
+export default function LiveKitMeeting({ livekit, host, onLeave, onFailed, onConnected }) {
   const failed = (err) => {
     if (err && SELF_DISCONNECT.test(err.message || '')) return;
     console.error('LiveKit room error', err);
@@ -35,7 +35,7 @@ export default function LiveKitMeeting({ livekit, host, onLeave, onFailed }) {
   };
   return (
     <div className="livekit-root" data-lk-theme="default">
-      <LiveKitRoom serverUrl={livekit.url} token={livekit.token} connect audio={!!host} video={!!host} onError={failed}>
+      <LiveKitRoom serverUrl={livekit.url} token={livekit.token} connect audio={!!host} video={!!host} onError={failed} onConnected={onConnected}>
         <LeaveWatcher onLeave={onLeave} />
         <VideoConference />
       </LiveKitRoom>

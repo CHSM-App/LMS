@@ -2,10 +2,12 @@ import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import * as client from '../../../api/client';
 import { JoinLiveButton } from '../JoinLiveButton';
-import { StartClassButton } from '../../teacher/ops/MeetLinkAction';
+import { MeetLinkAction, StartClassButton } from '../../teacher/ops/MeetLinkAction';
 import { isLiveKitLink } from '../../../utils/livekit';
 
 // A tiny stand-in for the LiveKit Room: an event emitter with a state.
+import { useEffect } from 'react';
+
 const room = vi.hoisted(() => ({
   props: null,
   fake: {
@@ -19,6 +21,7 @@ const room = vi.hoisted(() => ({
 vi.mock('@livekit/components-react', () => ({
   LiveKitRoom: (props) => {
     room.props = props;
+    useEffect(() => { if (props.onConnected) props.onConnected(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
     return (
       <div data-testid="lk-room" data-server-url={props.serverUrl} data-token={props.token}>
         <button type="button" onClick={() => props.onError && props.onError(new Error('rtc down'))}>break</button>
@@ -191,4 +194,69 @@ test('a student never sees the End class button', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Join' }));
   await screen.findByTestId('lk-room');
   expect(screen.queryByRole('button', { name: 'End class for everyone' })).not.toBeInTheDocument();
+});
+
+test('the host page starts the recording once the teacher is in the room', async () => {
+  await hostDialog();
+  expect(client.api.post).toHaveBeenCalledWith('/teacher/live-classes/5/recording/start');
+});
+
+test('a recording that cannot start does not break the class', async () => {
+  const { QueryClient, QueryClientProvider } = await import('@tanstack/react-query');
+  vi.spyOn(client.api, 'post').mockImplementation((url) => (url.endsWith('/start') ? Promise.resolve({ data: { livekit: block } }) : Promise.reject(new Error('recording down'))));
+  render(<QueryClientProvider client={new QueryClient()}><StartClassButton id={5} meetLink={LK} title="Algebra" /></QueryClientProvider>);
+  await userEvent.click(screen.getByRole('button', { name: 'Start class' }));
+  expect(await screen.findByTestId('lk-room')).toBeInTheDocument();
+  expect(screen.getByRole('dialog')).not.toHaveTextContent('Could not open the class here');
+});
+
+test('a student joining does not start any recording', async () => {
+  const post = vi.spyOn(client.api, 'post').mockResolvedValue({ data: { present: true, meetLink: LK, livekit: block } });
+  joinButton({ meetLink: LK });
+  await userEvent.click(screen.getByRole('button', { name: 'Join' }));
+  await screen.findByTestId('lk-room');
+  expect(post).not.toHaveBeenCalledWith(expect.stringContaining('/recording/start'));
+});
+
+describe('recording download (teacher list)', () => {
+  const finished = async (answer) => {
+    const { QueryClient, QueryClientProvider } = await import('@tanstack/react-query');
+    const get = vi.spyOn(client.api, 'get').mockResolvedValue({ data: answer });
+    render(<QueryClientProvider client={new QueryClient()}><MeetLinkAction liveClass={{ id: 5, topic: 'Algebra', meetLink: LK, status: 'completed' }} /></QueryClientProvider>);
+    return get;
+  };
+
+  test('a finished LiveKit class shows Download recording instead of Start class', async () => {
+    await finished({ status: 'ready', url: 'https://bucket.example/signed' });
+    expect(screen.getByRole('button', { name: 'Download recording' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Start class' })).not.toBeInTheDocument();
+  });
+
+  test('ready: asks for a fresh link and opens it', async () => {
+    const get = await finished({ status: 'ready', url: 'https://bucket.example/signed' });
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    await userEvent.click(screen.getByRole('button', { name: 'Download recording' }));
+    expect(get).toHaveBeenCalledWith('/teacher/live-classes/5/recording');
+    await waitFor(() => expect(open).toHaveBeenCalledWith('https://bucket.example/signed', '_blank', 'noopener'));
+  });
+
+  test('still being prepared: says so and opens nothing', async () => {
+    await finished({ status: 'processing' });
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    await userEvent.click(screen.getByRole('button', { name: 'Download recording' }));
+    expect(await screen.findByRole('status')).toHaveTextContent('still being prepared');
+    expect(open).not.toHaveBeenCalled();
+  });
+
+  test('no recording and a failed recording each say so', async () => {
+    await finished({ status: 'none' });
+    await userEvent.click(screen.getByRole('button', { name: 'Download recording' }));
+    expect(await screen.findByRole('status')).toHaveTextContent('No recording');
+  });
+
+  test('a failed recording says so', async () => {
+    await finished({ status: 'failed' });
+    await userEvent.click(screen.getByRole('button', { name: 'Download recording' }));
+    expect(await screen.findByRole('status')).toHaveTextContent('did not work');
+  });
 });

@@ -8,7 +8,7 @@ const LiveKitMeeting = lazy(() => import('./LiveKitMeeting'));
 // The dialog that shows a LiveKit class. Open while `livekit` ({ url, token }) is set or `failed` is set.
 // `failed` is true or the reason text (shown under the message, so a blocked join is not a mystery).
 // The host (teacher) also gets an End class button: onEnd() ends the class for everyone; endError is why it failed.
-export function LiveKitDialog({ livekit, failed, title, host, onClose, onFailed, onEnd, endError, ending }) {
+export function LiveKitDialog({ livekit, failed, title, host, onClose, onFailed, onEnd, endError, ending, onConnected }) {
   const { t } = useTranslation();
   const showRoom = !!livekit && !failed;
   return (
@@ -21,7 +21,7 @@ export function LiveKitDialog({ livekit, failed, title, host, onClose, onFailed,
       ) : undefined}>
       {showRoom && (
         <Suspense fallback={<Spinner label={t('common.loading')} />}>
-          <LiveKitMeeting livekit={livekit} host={host} onLeave={onClose} onFailed={onFailed} />
+          <LiveKitMeeting livekit={livekit} host={host} onLeave={onClose} onFailed={onFailed} onConnected={onConnected} />
         </Suspense>
       )}
       {failed && (
