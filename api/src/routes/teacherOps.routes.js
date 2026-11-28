@@ -37,6 +37,8 @@ router.post('/teacher/live-classes/meet-link/generate', h((req) => live.generate
 router.post('/teacher/live-classes/:id/meet-link/generate', h((req) => live.generateMeetLink(req.params.id, req.user.id)));
 router.post('/teacher/live-classes/:id/start', h((req) => live.startUrl(req.params.id, req.user.id)));
 router.post('/teacher/live-classes/:id/end', h((req) => live.end(req.params.id, req.user.id)));
+router.post('/teacher/live-classes/:id/recording/start', h((req) => live.startRecording(req.params.id, req.user.id)));
+router.get('/teacher/live-classes/:id/recording', h((req) => live.recordingInfo(req.params.id, req.user.id)));
 router.get('/teacher/live-classes/:id/attendance', h((req) => live.attendanceSheet(req.params.id, req.user.id)));
 router.put('/teacher/live-classes/:id/attendance', h((req) => live.saveAttendance(req.params.id, req.user.id, req.body.records)));
 

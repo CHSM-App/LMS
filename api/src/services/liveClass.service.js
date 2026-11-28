@@ -3,6 +3,7 @@ const { withTransaction } = require('../db/tx');
 const meet = require('../providers/meet');
 const zoom = require('../providers/zoom');
 const livekit = require('../providers/livekit');
+const recording = require('../providers/recording');
 const logger = require('../utils/logger');
 const { config } = require('../config/env');
 const { notify, notifyMany } = require('./notification.service');
@@ -94,11 +95,55 @@ async function startUrl(id, teacherId) {
   return { startUrl: url };
 }
 
+// Stops the recording of a class so the file is finished before the room closes. A failure is only logged: the class must still end.
+async function stopRecordingQuietly(lc) {
+  if (!lc.recording_egress_id) return;
+  try {
+    await recording.stop(lc.recording_egress_id);
+  } catch (err) {
+    logger.warn({ event: 'recording_stop_failed', err: err.message });
+  }
+}
+
+// Called by the page once the teacher is in the room: starts recording it. One recording per class (a failed one is retried).
+// It never blocks the class: when recording is not set up or fails to start the answer is still "unavailable", not an error.
+async function startRecording(id, teacherId) {
+  const lc = await get(id, teacherId);
+  if (!livekit.isLiveKitLink(lc.meet_link)) throw conflict('This class is not a LiveKit class', 'NOT_A_LIVEKIT_CLASS');
+  if (!recording.isConfigured()) return { status: 'unavailable' };
+  try {
+    if (lc.recording_egress_id && (await recording.status(lc.recording_egress_id)) !== 'failed') return { status: 'recording' };
+    const key = recording.keyFor({ teacherId, classId: Number(id), now: clock.now() });
+    const egressId = await recording.start({ link: lc.meet_link, key });
+    await query('UPDATE dbo.live_classes SET recording_egress_id = @e, recording_key = @k WHERE live_class_id = @id', { e: T.varchar(egressId, 100), k: T.varchar(key, 300), id: T.int(Number(id)) });
+    return { status: 'recording' };
+  } catch (err) {
+    logger.warn({ event: 'recording_start_failed', err: err.message });
+    return { status: 'unavailable' };
+  }
+}
+
+// The state of my class's recording, and a signed download link once it is ready. Only the owning teacher can ask.
+async function recordingInfo(id, teacherId) {
+  const lc = await get(id, teacherId);
+  if (!lc.recording_egress_id || !recording.isConfigured()) return { status: 'none' };
+  let status;
+  try {
+    status = await recording.status(lc.recording_egress_id);
+  } catch (err) {
+    logger.warn({ event: 'recording_status_failed', err: err.message });
+    return { status: 'processing' };
+  }
+  if (status !== 'ready') return { status };
+  return { status, url: await recording.downloadUrl(lc.recording_key) };
+}
+
 // "End class": closes the LiveKit room (everyone is disconnected) and completes the class, so nobody can join again.
 // If LiveKit cannot close the room the class stays as it is and the teacher can try again.
 async function end(id, teacherId) {
   const lc = await get(id, teacherId);
   if (!livekit.isLiveKitLink(lc.meet_link)) throw conflict('This class is not a LiveKit class', 'NOT_A_LIVEKIT_CLASS');
+  await stopRecordingQuietly(lc);
   try {
     await livekit.endRoom(lc.meet_link);
   } catch (err) {
@@ -113,13 +158,14 @@ async function end(id, teacherId) {
 // A LiveKit outage leaves the class as it is, so the next run tries again. Returns how many classes were closed.
 async function endExpiredLiveKitRooms() {
   const due = await query(
-    `SELECT live_class_id, meet_link FROM dbo.live_classes
+    `SELECT live_class_id, meet_link, recording_egress_id FROM dbo.live_classes
      WHERE meet_link LIKE 'livekit:%' AND status IN ('scheduled', 'live')
        AND DATEADD(MINUTE, duration_min + @grace, starts_at) < @now`,
     { grace: T.int(END_GRACE_MIN), now: T.datetime(clock.now()) },
   );
   let closed = 0;
   for (const lc of due) {
+    await stopRecordingQuietly(lc);
     try {
       await livekit.endRoom(lc.meet_link);
     } catch (err) {
@@ -332,6 +378,6 @@ async function runLiveClassReminders() {
 }
 
 module.exports = {
-  create, update, cancel, list, get, out, setMeetLink, generateMeetLink, generateLinkPreview, startUrl, end, endExpiredLiveKitRooms, attendanceSheet, saveAttendance, runLiveClassReminders, targetStudents,
+  create, update, cancel, list, get, out, setMeetLink, generateMeetLink, generateLinkPreview, startUrl, end, endExpiredLiveKitRooms, startRecording, recordingInfo, attendanceSheet, saveAttendance, runLiveClassReminders, targetStudents,
   parse, insertLiveClass, notifyNewClass, lessonLink,
 };

@@ -420,6 +420,148 @@ describe('End a LiveKit class', () => {
   });
 });
 
+describe('Recording a LiveKit class', () => {
+  const LK = 'livekit:lms-0123456789abcdef';
+  const recording = require('../../../src/providers/recording');
+  const livekit = require('../../../src/providers/livekit');
+  const startRec = (t, id) => t.post(`/api/v1/teacher/live-classes/${id}/recording/start`);
+  const getRec = (t, id) => t.get(`/api/v1/teacher/live-classes/${id}/recording`);
+  const egressOf = async (id) => (await one('SELECT recording_egress_id AS e, recording_key AS k FROM dbo.live_classes WHERE live_class_id = @id', { id: T.int(id) }));
+  const configured = () => jest.spyOn(recording, 'isConfigured').mockReturnValue(true);
+
+  test('start records the room under the teacher and class and remembers the egress', async () => {
+    configured();
+    const { t, courseId } = await setup();
+    const lc = (await schedule(t, courseId, { meetLink: LK })).body.data;
+    const spy = jest.spyOn(recording, 'start').mockResolvedValue('EG_1');
+    const r = await startRec(t, lc.id);
+    expect(r.status).toBe(200);
+    expect(r.body.data).toEqual({ status: 'recording' });
+    expect(spy).toHaveBeenCalledWith({ link: LK, key: expect.stringMatching(new RegExp(`^recordings/teacher-${t.user.user_id}/class-${lc.id}-\\d{8}-\\d{6}\\.mp4$`)) });
+    const row = await egressOf(lc.id);
+    expect(row.e).toBe('EG_1');
+    expect(row.k).toBe(spy.mock.calls[0][0].key);
+  });
+
+  test('a second start while it records changes nothing', async () => {
+    configured();
+    const { t, courseId } = await setup();
+    const lc = (await schedule(t, courseId, { meetLink: LK })).body.data;
+    const spy = jest.spyOn(recording, 'start').mockResolvedValue('EG_1');
+    jest.spyOn(recording, 'status').mockResolvedValue('recording');
+    await startRec(t, lc.id);
+    const r = await startRec(t, lc.id);
+    expect(r.body.data).toEqual({ status: 'recording' });
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+
+  test('a failed earlier recording is started again', async () => {
+    configured();
+    const { t, courseId } = await setup();
+    const lc = (await schedule(t, courseId, { meetLink: LK })).body.data;
+    const spy = jest.spyOn(recording, 'start').mockResolvedValueOnce('EG_1').mockResolvedValueOnce('EG_2');
+    jest.spyOn(recording, 'status').mockResolvedValue('failed');
+    await startRec(t, lc.id);
+    await startRec(t, lc.id);
+    expect(spy).toHaveBeenCalledTimes(2);
+    expect((await egressOf(lc.id)).e).toBe('EG_2');
+  });
+
+  test('never blocks the class: not configured or a start failure answers 200 unavailable', async () => {
+    const { t, courseId } = await setup();
+    const lc = (await schedule(t, courseId, { meetLink: LK })).body.data;
+    const spy = jest.spyOn(recording, 'start').mockResolvedValue('EG_1');
+    jest.spyOn(recording, 'isConfigured').mockReturnValue(false);
+    expect((await startRec(t, lc.id)).body.data).toEqual({ status: 'unavailable' });
+    expect(spy).not.toHaveBeenCalled();
+    jest.spyOn(recording, 'isConfigured').mockReturnValue(true);
+    spy.mockRejectedValue(new Error('egress down'));
+    const r = await startRec(t, lc.id);
+    expect(r.status).toBe(200);
+    expect(r.body.data).toEqual({ status: 'unavailable' });
+    expect((await egressOf(lc.id)).e).toBeNull();
+  });
+
+  test('another teacher cannot start it, and a Meet class answers NOT_A_LIVEKIT_CLASS', async () => {
+    configured();
+    const { t, courseId } = await setup();
+    const lc = (await schedule(t, courseId, { meetLink: LK })).body.data;
+    const meetClass = (await schedule(t, courseId, { meetLink: MEET })).body.data;
+    const spy = jest.spyOn(recording, 'start').mockResolvedValue('EG_1');
+    expect((await startRec(await teacher({ name: 'Other' }), lc.id)).status).toBe(404);
+    const r = await startRec(t, meetClass.id);
+    expect(r.status).toBe(409);
+    expect(r.body.code).toBe('NOT_A_LIVEKIT_CLASS');
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  test('get says none before a recording exists', async () => {
+    configured();
+    const { t, courseId } = await setup();
+    const lc = (await schedule(t, courseId, { meetLink: LK })).body.data;
+    expect((await getRec(t, lc.id)).body.data).toEqual({ status: 'none' });
+  });
+
+  test('get gives the owner a download link once it is ready, and no link before', async () => {
+    configured();
+    const { t, courseId } = await setup();
+    const lc = (await schedule(t, courseId, { meetLink: LK })).body.data;
+    jest.spyOn(recording, 'start').mockResolvedValue('EG_1');
+    await startRec(t, lc.id);
+    const st = jest.spyOn(recording, 'status').mockResolvedValue('processing');
+    const url = jest.spyOn(recording, 'downloadUrl').mockResolvedValue('https://bucket.example/signed');
+    expect((await getRec(t, lc.id)).body.data).toEqual({ status: 'processing' });
+    expect(url).not.toHaveBeenCalled();
+    st.mockResolvedValue('ready');
+    const r = await getRec(t, lc.id);
+    expect(r.body.data).toEqual({ status: 'ready', url: 'https://bucket.example/signed' });
+    expect(url).toHaveBeenCalledWith((await egressOf(lc.id)).k);
+  });
+
+  test('nobody else gets the recording: another teacher is refused, a student is forbidden', async () => {
+    configured();
+    const { t, courseId } = await setup();
+    const lc = (await schedule(t, courseId, { meetLink: LK })).body.data;
+    jest.spyOn(recording, 'start').mockResolvedValue('EG_1');
+    await startRec(t, lc.id);
+    jest.spyOn(recording, 'status').mockResolvedValue('ready');
+    const url = jest.spyOn(recording, 'downloadUrl').mockResolvedValue('https://bucket.example/signed');
+    expect((await getRec(await teacher({ name: 'Other' }), lc.id)).status).toBe(404);
+    const s = await asStudent(await student());
+    expect([401, 403]).toContain((await s.get(`/api/v1/teacher/live-classes/${lc.id}/recording`)).status);
+    expect(url).not.toHaveBeenCalled();
+  });
+
+  test('ending the class stops the recording first, and a failed stop does not keep the class open', async () => {
+    configured();
+    const { t, courseId } = await setup();
+    const lc = (await schedule(t, courseId, { meetLink: LK })).body.data;
+    jest.spyOn(recording, 'start').mockResolvedValue('EG_1');
+    await startRec(t, lc.id);
+    const order = [];
+    const stop = jest.spyOn(recording, 'stop').mockImplementation(async () => { order.push('stop'); throw new Error('unavailable'); });
+    jest.spyOn(livekit, 'endRoom').mockImplementation(async () => { order.push('end'); return true; });
+    const r = await t.post(`/api/v1/teacher/live-classes/${lc.id}/end`);
+    expect(r.status).toBe(200);
+    expect(stop).toHaveBeenCalledWith('EG_1');
+    expect(order).toEqual(['stop', 'end']);
+  });
+
+  test('the auto end stops the recording too', async () => {
+    configured();
+    const { t, courseId } = await setup();
+    const lc = (await schedule(t, courseId, { meetLink: LK })).body.data;
+    jest.spyOn(recording, 'start').mockResolvedValue('EG_1');
+    await startRec(t, lc.id);
+    const stop = jest.spyOn(recording, 'stop').mockResolvedValue(true);
+    jest.spyOn(livekit, 'endRoom').mockResolvedValue(true);
+    clock.set(new Date('2026-06-15T13:46:00Z'));
+    const { endExpiredLiveKitRooms } = require('../../../src/services/liveClass.service');
+    expect(await endExpiredLiveKitRooms()).toBe(1);
+    expect(stop).toHaveBeenCalledWith('EG_1');
+  });
+});
+
 describe('Auto end of LiveKit classes', () => {
   const { endExpiredLiveKitRooms } = require('../../../src/services/liveClass.service');
   const livekit = require('../../../src/providers/livekit');

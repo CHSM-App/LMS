@@ -1263,6 +1263,27 @@ paths:
         '200': { description: 'The class, with status completed' }
         '404': { description: Not your class }
         '409': { description: "NOT_A_LIVEKIT_CLASS (the class link is not a LiveKit room) or END_UNAVAILABLE (LiveKit could not close the room, try again)" }
+  /teacher/live-classes/{id}/recording/start:
+    parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+    post:
+      tags: [teacher-ops]
+      security: [{ bearerAuth: [] }]
+      summary: Start recording a LiveKit class (called by the page once the teacher is in the room)
+      description: Records the room into the recording bucket under recordings/teacher-<id>/. One recording per class; a second call while one exists changes nothing. Never blocks the class - when recording is not set up or fails to start the answer is still 200 with status unavailable.
+      responses:
+        '200': { description: '{ status: recording | unavailable }' }
+        '404': { description: Not your class }
+        '409': { description: 'NOT_A_LIVEKIT_CLASS (the class link is not a LiveKit room)' }
+  /teacher/live-classes/{id}/recording:
+    parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+    get:
+      tags: [teacher-ops]
+      security: [{ bearerAuth: [] }]
+      summary: State of the recording of my class, and a download link when it is ready
+      description: Only the teacher who owns the class can see it; nobody else, students included, gets a link. The link is signed and valid for an hour.
+      responses:
+        '200': { description: '{ status: none | recording | processing | ready | failed, url (only when ready) }' }
+        '404': { description: Not your class }
   /teacher/live-classes/{id}/attendance:
     parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
     get:
