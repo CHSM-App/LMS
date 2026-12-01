@@ -252,6 +252,7 @@ export function StudentDashboard() {
 export function ResultPage() {
   const { attemptId } = useParams();
   const { t, i18n } = useTranslation();
+  const [filter, setFilter] = useState('all');
   const q = useQuery({ queryKey: ['student', 'result', attemptId], queryFn: () => api.get(`/student/attempts/${attemptId}/result`) });
   if (q.isLoading) return <Spinner label={t('common.loading')} />;
   if (q.error) return <EmptyState title={q.error.message} />;
@@ -263,29 +264,92 @@ export function ResultPage() {
     return x.options.filter((o) => ids.includes(o.id)).map((o) => o.text).join(', ');
   };
   const correctText = (x) => (x.correctAnswer.acceptedAnswers ? x.correctAnswer.acceptedAnswers.join(' / ') : x.options.filter((o) => x.correctAnswer.optionIds.includes(o.id)).map((o) => o.text).join(', '));
+  const pct = Math.round(Number(r.pct));
+  const tone = pct >= 80 ? 'high' : pct >= 50 ? 'mid' : 'low';
+  const isSkipped = (x) => !x.yourAnswer || (x.yourAnswer.text !== undefined ? !String(x.yourAnswer.text).trim() : !(x.yourAnswer.optionIds || [x.yourAnswer.optionId]).filter((v) => v != null).length);
+  const rightCount = r.review.filter((x) => x.correct).length;
+  const skippedCount = r.review.filter((x) => !x.correct && isSkipped(x)).length;
+  const wrongCount = r.review.length - rightCount - skippedCount;
+  const matches = (x) => filter === 'all' || (filter === 'right' ? x.correct : filter === 'skipped' ? !x.correct && isSkipped(x) : !x.correct && !isSkipped(x));
+  const shown = r.review.map((x, i) => ({ x, i })).filter(({ x }) => matches(x));
+  const FILTERS = [['all', r.review.length], ['right', rightCount], ['wrong', wrongCount], ...(skippedCount ? [['skipped', skippedCount]] : [])];
   return (
-    <div className="stack">
+    <div className="result-page">
       <div><BackLink to="/student/exams">{t('result.back')}</BackLink></div>
-      <PageHeader title={r.exam.title} subtitle={`${formatDateTime(r.submittedAt, i18n.language)}${r.late ? ` · ${t('result.late')}` : ''}`} />
-      <Card accent>
-        <p className="stat__value">{r.score} / {r.max} ({r.pct}%)</p>
-        <p className="row">
-          {r.passed !== null && <StatusBadge status={r.passed ? 'approved' : 'rejected'} />}
-          {r.rank && <span>{t('result.rank', { rank: r.rank, of: r.of })}</span>}
-          {r.autoSubmitted && <span className="muted">{t('result.auto')}</span>}
-        </p>
-      </Card>
-      <h2>{t('result.review')}</h2>
-      {r.review.map((x, i) => (
-        <Card key={x.questionId}>
-          <p className="muted">{t('exam.questionOf', { n: i + 1 })} · {x.marks > 0 ? `+${x.marks}` : x.marks}</p>
-          <p><strong>{x.text}</strong></p>
-          <p>{x.correct ? '✓' : '✕'} {t('result.yours')}: {answerText(x, x.yourAnswer)}</p>
-          {!x.correct && <p>{t('result.correctAnswer')}: {correctText(x)}</p>}
-          {x.explanation && <p className="muted">{x.explanation}</p>}
-          {x.explanationImageUrl && <img src={fileUrl(x.explanationImageUrl)} alt={t('result.solutionImage')} className="solution-img" loading="lazy" />}
-        </Card>
-      ))}
+      <section className="result-card">
+        <div className="result-card__top">
+          <div className={`score-ring score-ring--${tone} result-card__ring`} role="img" aria-label={`${pct}%`} style={{ '--pct': `${pct}%` }}>
+            <span className="score-ring__value">{pct}%</span>
+          </div>
+          <div className="result-card__body">
+            <p className="result-card__eyebrow">{formatDateTime(r.submittedAt, i18n.language)}{r.late ? ` · ${t('result.late')}` : ''}</p>
+            <h1 className="result-card__title">{r.exam.title}</h1>
+            <div className="result-card__badges">
+              {r.passed !== null && <span className={`badge badge--${r.passed ? 'approved' : 'rejected'}`}>{r.passed ? t('result.passed') : t('result.notPassed')}</span>}
+              {r.autoSubmitted && <span className="exam-chip"><Icon name="clock" size={13} />{t('result.auto')}</span>}
+            </div>
+            {r.passed !== null && <p className="result-card__msg">{r.passed ? t('result.msgPass') : t('result.msgFail')}</p>}
+          </div>
+        </div>
+        <ul className="result-card__stats">
+          <li><span className="result-card__num">{r.score}<small> / {r.max}</small></span><span className="result-card__lbl">{t('result.scoreLabel')}</span></li>
+          <li><span className="result-card__num result-card__num--good">{rightCount}</span><span className="result-card__lbl">{t('result.right')}</span></li>
+          <li><span className="result-card__num result-card__num--bad">{wrongCount}</span><span className="result-card__lbl">{t('result.wrong')}</span></li>
+          {skippedCount > 0 && <li><span className="result-card__num">{skippedCount}</span><span className="result-card__lbl">{t('result.skipped')}</span></li>}
+          {r.rank && <li><span className="result-card__num">#{r.rank}<small> / {r.of}</small></span><span className="result-card__lbl">{t('result.rankLabel')}</span></li>}
+        </ul>
+      </section>
+
+      <div className="result-filters" role="tablist">
+        {FILTERS.map(([key, n]) => (
+          <button key={key} type="button" role="tab" aria-selected={filter === key} className={`result-filter${filter === key ? ' result-filter--on' : ''}`} onClick={() => setFilter(key)}>
+            {t(`result.filter.${key}`)} <span className="result-filter__n">{n}</span>
+          </button>
+        ))}
+      </div>
+
+      <ol className="result-review">
+        {shown.map(({ x, i }) => {
+          return (
+            <li key={x.questionId} id={`rq-${x.questionId}`} className={`rq rq--${x.correct ? 'right' : 'wrong'}`}>
+              <div className="rq__head">
+                <span className="rq__num">{t('exam.questionOf', { n: i + 1 })}</span>
+                <span className={`rq__result rq__result--${x.correct ? 'right' : isSkipped(x) ? 'skipped' : 'wrong'}`}>{x.correct ? t('result.right') : isSkipped(x) ? t('result.skipped') : t('result.wrong')}</span>
+                <span className="rq__marks">{x.marks > 0 ? `+${x.marks}` : x.marks}</span>
+              </div>
+              <p className="rq__text">{x.text}</p>
+              {x.options.length > 0 && x.correctAnswer.optionIds && (
+                <ul className="rq__options">
+                  {x.options.map((o) => {
+                    const isCorrect = x.correctAnswer.optionIds.includes(o.id);
+                    const isPicked = x.yourAnswer && x.yourAnswer.text === undefined && (x.yourAnswer.optionIds || [x.yourAnswer.optionId]).includes(o.id);
+                    const cls = isCorrect ? 'rq-opt--correct' : isPicked ? 'rq-opt--wrong' : '';
+                    return (
+                      <li key={o.id} className={`rq-opt ${cls}`}>
+                        <span className="rq-opt__icon" aria-hidden="true">{isCorrect ? '✓' : isPicked ? '✕' : ''}</span>
+                        <span className="rq-opt__text">{o.text}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+              <div className="rq__answers">
+                <div className={`rq__answer rq__answer--${x.correct ? 'right' : 'wrong'}`}><span className="rq__label">{x.correct ? '✓' : '✕'} {t('result.yours')}</span><span className="rq__value">{answerText(x, x.yourAnswer)}</span></div>
+                <div className="rq__answer rq__answer--correct"><span className="rq__label">✓ {t('result.correctAnswer')}</span><span className="rq__value">{correctText(x)}</span></div>
+              </div>
+              {(x.explanation || x.explanationImageUrl) && (
+                <details className="rq__explain" open={!x.correct}>
+                  <summary className="rq__explain-sum"><Icon name="help" size={16} />{t('result.explanation')}</summary>
+                  <div className="rq__explain-body">
+                    {x.explanation && <p>{x.explanation}</p>}
+                    {x.explanationImageUrl && <img src={fileUrl(x.explanationImageUrl)} alt={t('result.solutionImage')} className="solution-img" loading="lazy" />}
+                  </div>
+                </details>
+              )}
+            </li>
+          );
+        })}
+      </ol>
     </div>
   );
 }

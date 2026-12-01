@@ -260,3 +260,27 @@ describe('recording download (teacher list)', () => {
     expect(await screen.findByRole('status')).toHaveTextContent('did not work');
   });
 });
+
+describe('Start class is offered only while the class can still be started', () => {
+  const row = (over) => ({ id: 5, topic: 'Algebra', meetLink: LK, status: 'scheduled', startsAt: new Date(Date.now() + 3600e3).toISOString(), durationMin: 60, ...over });
+  const show = async (liveClass) => {
+    const { QueryClient, QueryClientProvider } = await import('@tanstack/react-query');
+    render(<QueryClientProvider client={new QueryClient()}><MeetLinkAction liveClass={liveClass} /></QueryClientProvider>);
+  };
+
+  test('an upcoming class can be started', async () => {
+    await show(row());
+    expect(screen.getByRole('button', { name: 'Start class' })).toBeInTheDocument();
+  });
+
+  test('a cancelled class has no Start class button', async () => {
+    await show(row({ status: 'cancelled' }));
+    expect(screen.queryByRole('button', { name: 'Start class' })).not.toBeInTheDocument();
+  });
+
+  test('a class that is over (end time plus grace has passed) has no Start class button', async () => {
+    await show(row({ startsAt: new Date(Date.now() - 3 * 3600e3).toISOString() }));
+    expect(screen.queryByRole('button', { name: 'Start class' })).not.toBeInTheDocument();
+    expect(screen.getByText('Class is over')).toBeInTheDocument();
+  });
+});

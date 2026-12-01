@@ -4,7 +4,7 @@ import { Icon } from '../../components/Icon';
 
 // A filter dropdown: a pill showing "Label  Value", opening a styled list with a tick on the chosen option.
 // Replaces the browser's own <select> list so it matches the rest of the app. Keyboard: Arrow keys, Enter, Escape.
-export function FilterMenu({ label, value, options, onChange }) {
+export function FilterMenu({ label, value, options, onChange, disabled = false }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -40,7 +40,7 @@ export function FilterMenu({ label, value, options, onChange }) {
   return (
     <div className="filter-menu" ref={root}>
       <button type="button" className={`filter-menu__btn${value ? ' filter-menu__btn--on' : ''}`}
-        aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? id : undefined} onClick={toggle}>
+        aria-haspopup="listbox" aria-expanded={open} disabled={disabled} aria-controls={open ? id : undefined} onClick={toggle}>
         <span className="filter-menu__label">{label}</span>
         <span className="filter-menu__value">{selected.label}</span>
         <Icon name="chevronDown" size={14} className="filter-menu__chevron" />

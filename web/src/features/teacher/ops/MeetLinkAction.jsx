@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { api } from '../../../api/client';
 import { Button, Input, Modal } from '../../../components';
 import { isZoomLink } from '../../../utils/zoom';
-import { isLiveKitLink } from '../../../utils/livekit';
+import { isLiveKitLink, canStartClass } from '../../../utils/livekit';
 import { LiveKitDialog } from '../../live/LiveKitDialog';
 
 // Teacher side of a class's Meet link: "Join" opens Meet when the link exists;
@@ -14,6 +14,8 @@ export function MeetLinkAction({ liveClass: r, onSaved, size = 'sm' }) {
   const [open, setOpen] = useState(false);
   // A finished LiveKit class can no longer be started; its recording (if any) can be downloaded.
   if (r.meetLink && isLiveKitLink(r.meetLink) && r.status === 'completed') return <RecordingButton id={r.id} size={size} />;
+  // Cancelled or finished classes cannot be started again.
+  if (r.meetLink && (isZoomLink(r.meetLink) || isLiveKitLink(r.meetLink)) && !canStartClass(r)) return r.status === 'cancelled' ? null : <span className="muted">{t('liveClasses.classOver')}</span>;
   if (r.meetLink && (isZoomLink(r.meetLink) || isLiveKitLink(r.meetLink))) return <StartClassButton id={r.id} size={size} meetLink={r.meetLink} title={r.topic} />;
   if (r.meetLink) {
     return (

@@ -84,3 +84,23 @@ test('Input links its error to the field', () => {
   expect(input).toHaveAttribute('aria-invalid', 'true');
   expect(input).toHaveAccessibleDescription('Enter a 10-digit mobile number');
 });
+
+test('Modal keeps the focus where the user is when the parent re-renders with a new onClose', async () => {
+  function Wrap() {
+    const [n, setN] = useState(0);
+    return (
+      <>
+        <button type="button" onClick={() => setN(n + 1)}>rerender</button>
+        <Modal open title="Live class" onClose={() => {}}>
+          <input aria-label="chat" />
+        </Modal>
+      </>
+    );
+  }
+  render(<Wrap />);
+  const chat = screen.getByLabelText('chat');
+  chat.focus();
+  // rerender the parent without moving focus (a timer, a refetch, a state change)
+  fireEvent.click(screen.getByText('rerender'));
+  expect(chat).toHaveFocus();
+});

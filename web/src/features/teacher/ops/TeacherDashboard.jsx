@@ -7,7 +7,7 @@ import { Icon } from '../../../components/Icon';
 import { formatLongDay, formatTime } from '../../../utils/format';
 import { useAuth } from '../../../app/AuthProvider';
 import { isZoomLink } from '../../../utils/zoom';
-import { isLiveKitLink } from '../../../utils/livekit';
+import { isLiveKitLink, canStartClass } from '../../../utils/livekit';
 import { StartClassButton } from './MeetLinkAction';
 
 const SHORTCUTS = [
@@ -69,7 +69,9 @@ export default function TeacherDashboard() {
                     <span className="agenda__title">{c.topic}</span>
                     <span className="agenda__meta">{c.course}{c.batch ? ` · ${c.batch}` : ''}</span>
                   </span>
-                  {c.meetLink && (isZoomLink(c.meetLink) || isLiveKitLink(c.meetLink)) ? (
+                  {c.meetLink && (isZoomLink(c.meetLink) || isLiveKitLink(c.meetLink)) && !canStartClass(c) ? (
+                    c.status === 'cancelled' ? null : <span className="muted">{t('liveClasses.classOver')}</span>
+                  ) : c.meetLink && (isZoomLink(c.meetLink) || isLiveKitLink(c.meetLink)) ? (
                     <StartClassButton id={c.id} meetLink={c.meetLink} title={c.topic} />
                   ) : c.meetLink ? (
                     <a className="btn btn--compact btn--sm" href={c.meetLink} target="_blank" rel="noopener noreferrer"><span className="btn__label">{t('liveClasses.join')}</span></a>

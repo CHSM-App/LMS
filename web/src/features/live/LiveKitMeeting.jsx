@@ -33,9 +33,12 @@ export default function LiveKitMeeting({ livekit, host, onLeave, onFailed, onCon
     console.error('LiveKit room error', err);
     onFailed(err);
   };
+  // Browsers hide the camera and microphone on pages that are not HTTPS (or localhost).
+  // Then the room still opens, watch only, instead of failing on getUserMedia.
+  const canCapture = typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia;
   return (
     <div className="livekit-root" data-lk-theme="default">
-      <LiveKitRoom serverUrl={livekit.url} token={livekit.token} connect audio={!!host} video={!!host} onError={failed} onConnected={onConnected}>
+      <LiveKitRoom serverUrl={livekit.url} token={livekit.token} connect audio={!!host && canCapture} video={!!host && canCapture} onError={failed} onConnected={onConnected}>
         <LeaveWatcher onLeave={onLeave} />
         <VideoConference />
       </LiveKitRoom>

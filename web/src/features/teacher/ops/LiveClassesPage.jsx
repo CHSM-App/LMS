@@ -8,6 +8,7 @@ import { useCourseModules } from '../exams/useCourseModules';
 import { AttendanceSheet } from './AttendanceSheet';
 import { MeetLinkAction } from './MeetLinkAction';
 import { GenerateLinkButton } from '../courses/GenerateLinkButton';
+import { FilterMenu } from '../../public/FilterMenu';
 
 const toLocalInput = (iso) => (iso ? new Date(new Date(iso).getTime() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '');
 
@@ -69,19 +70,19 @@ export default function LiveClassesPage() {
   };
   const cancel = useMutation({ mutationFn: (id) => api.del(`/teacher/live-classes/${id}`), onSuccess: refresh, onError: (e) => toast.show({ kind: 'error', message: e.message }) });
   const columns = [
-    { key: 'topic', header: t('liveClasses.topic') },
-    { key: 'course', header: t('nav.courses'), render: (r) => r.course.title },
-    { key: 'batch', header: t('nav.batches'), render: (r) => (r.batch ? r.batch.name : t('liveClasses.allBatches')) },
-    { key: 'startsAt', header: t('requests.when'), render: (r) => formatDateTime(r.startsAt, i18n.language) },
-    { key: 'status', header: t('common.status'), render: (r) => <StatusBadge status={r.status} /> },
+    { key: 'topic', header: t('liveClasses.topic'), sortValue: (r) => (r.topic || '').toLowerCase(), render: (r) => <span className="live-topic">{r.topic}</span> },
+    { key: 'course', header: t('nav.courses'), sortValue: (r) => r.course.title, render: (r) => <span className="cell-course">{r.course.title}</span> },
+    { key: 'batch', header: t('nav.batches'), sortValue: (r) => (r.batch ? r.batch.name : ''), render: (r) => <span className="req-batch">{r.batch ? r.batch.name : t('liveClasses.allBatches')}</span> },
+    { key: 'startsAt', header: t('requests.when'), sortValue: (r) => new Date(r.startsAt).getTime(), render: (r) => <span className="nowrap">{formatDateTime(r.startsAt, i18n.language)}</span> },
+    { key: 'status', header: t('common.status'), sortValue: (r) => r.status, render: (r) => <StatusBadge status={r.status} /> },
     { key: 'meet', header: 'Meet', render: (r) => <MeetLinkAction liveClass={r} onSaved={refresh} /> },
     {
-      key: 'a', header: t('common.actions'),
+      key: 'a', header: t('common.actions'), align: 'right',
       render: (r) => (
-        <div className="row">
+        <div className="row-actions">
           <Button variant="compact" size="sm" onClick={() => setDialog({ kind: 'attendance', item: r })}>{t('nav.attendance')}</Button>
           {r.status !== 'cancelled' && <Button variant="ghost" size="sm" onClick={() => setDialog({ kind: 'edit', item: r })}>{t('common.edit')}</Button>}
-          {r.status === 'scheduled' && <Button variant="ghost" size="sm" onClick={() => cancel.mutate(r.id)}>{t('liveClasses.cancel')}</Button>}
+          {r.status === 'scheduled' && <Button variant="ghost" size="sm" className="btn--danger-text" onClick={() => cancel.mutate(r.id)}>{t('liveClasses.cancel')}</Button>}
         </div>
       ),
     },
@@ -89,10 +90,12 @@ export default function LiveClassesPage() {
   return (
     <>
       <PageHeader title={t('nav.liveClasses')} subtitle={t('liveClasses.subtitle')} actions={<Button onClick={() => setDialog({ kind: 'edit' })}>{t('liveClasses.add')}</Button>} />
-      <div className="filters">
-        <Select label={t('nav.courses')} value={courseId} onChange={(e) => setCourseId(e.target.value)} options={[{ value: '', label: t('common.all') }, ...courses.map((c) => ({ value: String(c.id), label: c.title }))]} />
+      <div className="req req--plain req--live">
+        <div className="req-filters">
+          <FilterMenu label={t('nav.courses')} value={courseId} onChange={setCourseId} options={courses.map((c) => ({ value: String(c.id), label: c.title }))} />
+        </div>
+        <Table columns={columns} rows={list.data?.data} loading={list.isLoading} error={list.error?.message} onRetry={list.refetch} empty={t('liveClasses.empty')} />
       </div>
-      <Table columns={columns} rows={list.data?.data} loading={list.isLoading} error={list.error?.message} onRetry={list.refetch} empty={t('liveClasses.empty')} />
       {dialog?.kind === 'edit' && <ClassDialog item={dialog.item} courses={courses} onClose={() => setDialog(null)} onDone={refresh} />}
       <Modal open={dialog?.kind === 'attendance'} size="lg" title={dialog?.item ? t('attendance.title', { topic: dialog.item.topic }) : ''} onClose={() => setDialog(null)}>
         {dialog?.kind === 'attendance' && <AttendanceSheet liveClassId={dialog.item.id} onDone={refresh} />}

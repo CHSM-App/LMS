@@ -6,6 +6,7 @@ import { Button, Checkbox, Input, Modal, PageHeader, Select, StatusBadge, Table,
 import { formatDate } from '../../../utils/format';
 import { useCourseModules } from '../exams/useCourseModules';
 import { StudentAttendanceCalendar } from './StudentAttendanceCalendar';
+import { FilterMenu } from '../../public/FilterMenu';
 
 const initials = (name) => (name || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 
@@ -65,7 +66,7 @@ export default function StudentsPage() {
     queryFn: () => api.get('/teacher/students', { course: courseId || undefined, batch: batchId || undefined, q: q || undefined }),
   });
   const columns = [
-    { key: 'student', header: t('nav.students'), render: (s) => (
+    { key: 'student', header: t('nav.students'), sortValue: (s) => (s.name || '').toLowerCase(), render: (s) => (
       <div className="person">
         <span className="person__avatar" aria-hidden="true">{initials(s.name)}</span>
         <div className="person__text">
@@ -74,13 +75,13 @@ export default function StudentsPage() {
         </div>
       </div>
     ) },
-    { key: 'course', header: t('nav.courses'), render: (s) => (
+    { key: 'course', header: t('nav.courses'), sortValue: (s) => s.course.title, render: (s) => (
       <div className="person__text">
         <span className="person__name">{s.course.title}</span>
         <span className="person__sub">{s.batch ? s.batch.name : '—'}</span>
       </div>
     ) },
-    { key: 'attendance', header: t('students.attendance'), render: (s) => {
+    { key: 'attendance', header: t('students.attendance'), sortValue: (s) => (s.attendance && s.attendance.held ? s.attendance.pct : null), render: (s) => {
       const a = s.attendance;
       if (!a || a.held === 0) return <span className="person__sub">—</span>;
       const tone = a.pct >= 75 ? 'good' : a.pct >= 50 ? 'mid' : 'low';
@@ -96,10 +97,10 @@ export default function StudentsPage() {
         </div>
       );
     } },
-    { key: 'enrolledAt', header: t('students.enrolled'), render: (s) => <span className="nowrap">{formatDate(s.enrolledAt, i18n.language)}</span> },
-    { key: 'endDate', header: t('subscriptions.endDate'), render: (s) => <span className="nowrap">{formatDate(s.endDate, i18n.language)}</span> },
-    { key: 'subscriptionStatus', header: t('students.access'), render: (s) => <StatusBadge status={s.subscriptionStatus} /> },
-    { key: 'a', header: t('common.actions'), render: (s) => (
+    { key: 'enrolledAt', header: t('students.enrolled'), sortValue: (s) => s.enrolledAt, render: (s) => <span className="nowrap">{formatDate(s.enrolledAt, i18n.language)}</span> },
+    { key: 'endDate', header: t('subscriptions.endDate'), sortValue: (s) => s.endDate, render: (s) => <span className="nowrap">{formatDate(s.endDate, i18n.language)}</span> },
+    { key: 'subscriptionStatus', header: t('students.access'), sortValue: (s) => s.subscriptionStatus, render: (s) => <StatusBadge status={s.subscriptionStatus} /> },
+    { key: 'a', header: t('common.actions'), align: 'right', render: (s) => (
       <div className="row-actions">
         <Button variant="secondary" size="sm" onClick={() => setCalendarFor(s)}>{t('students.calendar')}</Button>
         <Button variant="ghost" size="sm" onClick={() => setEditing(s)}>{t('students.manage')}</Button>
@@ -109,14 +110,16 @@ export default function StudentsPage() {
   return (
     <>
       <PageHeader title={t('nav.students')} subtitle={t('students.subtitle')} />
-      <div className="filters">
+      <div className="req req--plain">
+      <div className="req-filters">
         <Input label={t('common.search')} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('students.searchHint')} />
-        <Select label={t('nav.courses')} value={courseId} onChange={(e) => { setCourseId(e.target.value); setBatchId(''); }}
-          options={[{ value: '', label: t('common.all') }, ...courses.map((c) => ({ value: String(c.id), label: c.title }))]} />
-        <Select label={t('nav.batches')} value={batchId} onChange={(e) => setBatchId(e.target.value)} disabled={!courseId}
-          options={[{ value: '', label: t('common.all') }, ...(batches.data?.data || []).map((b) => ({ value: String(b.id), label: b.name }))]} />
+        <FilterMenu label={t('nav.courses')} value={courseId} onChange={(v) => { setCourseId(v); setBatchId(''); }}
+          options={courses.map((c) => ({ value: String(c.id), label: c.title }))} />
+        <FilterMenu label={t('nav.batches')} value={batchId} onChange={setBatchId} disabled={!courseId}
+          options={(batches.data?.data || []).map((b) => ({ value: String(b.id), label: b.name }))} />
       </div>
       <Table columns={columns} rows={list.data?.data} loading={list.isLoading} error={list.error?.message} onRetry={list.refetch} rowKey={(s) => s.enrollmentId} empty={t('students.empty')} />
+      </div>
       {calendarFor && <StudentAttendanceCalendar student={calendarFor} onClose={() => setCalendarFor(null)} />}
       {editing && <AccessDialog student={editing} onClose={() => setEditing(null)} onDone={() => { setEditing(null); qc.invalidateQueries({ queryKey: ['teacher'] }); }} />}
     </>

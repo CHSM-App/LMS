@@ -59,7 +59,7 @@ export function StudentAttendanceCalendar({ student, onClose }) {
                   {classes.map((c) => (
                     <span key={c.liveClassId} className={`attcal__mark attcal__mark--${c.present ? 'present' : 'absent'}`} title={`${c.course.title} · ${c.topic} · ${c.time}`}>
                       <span className="sr-only">{c.present ? t('status.present') : t('status.absent')}: </span>
-                      {c.present ? '✓' : '✗'} {c.course.title}
+                      {c.present ? '✓' : '✗'} {c.time && <b className="attcal__time">{c.time}</b>} {c.course.title}
                     </span>
                   ))}
                 </div>

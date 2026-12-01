@@ -9,6 +9,10 @@ export function Modal({ open, title, onClose, children, footer, size = 'md', flu
   const titleId = useId();
   const panelRef = useRef(null);
   const returnFocusRef = useRef(null);
+  // A ref, so a parent re-render (new onClose function) does not restart the effect below.
+  // Restarting it would move the focus to the first button and break typing in the dialog (e.g. the live class chat).
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   useEffect(() => {
     if (!open) return undefined;
@@ -20,7 +24,7 @@ export function Modal({ open, title, onClose, children, footer, size = 'md', flu
     const onKey = (e) => {
       if (e.key === 'Escape') {
         e.stopPropagation();
-        onClose();
+        onCloseRef.current();
       } else if (e.key === 'Tab' && panel) {
         const items = [...panel.querySelectorAll(FOCUSABLE)];
         if (!items.length) return;
@@ -43,7 +47,7 @@ export function Modal({ open, title, onClose, children, footer, size = 'md', flu
       document.body.style.overflow = prevOverflow;
       returnFocusRef.current?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
   return createPortal(
