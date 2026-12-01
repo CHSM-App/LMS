@@ -15,6 +15,8 @@ router.get('/teacher/dashboard', h((req) => ops.dashboard(req.user.id)));
 router.get('/teacher/demo-requests', h((req) => demos.list(req.user.id, { status: req.query.status, courseId: req.query.course })));
 router.post('/teacher/demo-requests/:id/schedule', h((req) => demos.schedule(req.params.id, req.user.id, req.body)));
 router.post('/teacher/demo-requests/:id/send-whatsapp', h((req) => demos.sendWhatsApp(req.params.id, req.user.id)));
+router.post('/teacher/demo-requests/:id/generate-link', h((req) => demos.generateLink(req.params.id, req.user.id)));
+router.post('/teacher/demo-requests/:id/start', h((req) => demos.start(req.params.id, req.user.id)));
 router.post('/teacher/demo-requests/:id/reject', h((req) => demos.setStatus(req.params.id, req.user.id, 'rejected')));
 router.post('/teacher/demo-requests/:id/complete', h((req) => demos.setStatus(req.params.id, req.user.id, 'completed')));
 

@@ -10,7 +10,7 @@ const { notify, notifyMany } = require('./notification.service');
 const { owned } = require('./ownership');
 const { forBatchSql } = require('./liveSlots');
 const { clock } = require('../utils/clock');
-const { tokenTtlSec, END_GRACE_MIN } = require('../domain/liveLesson');
+const { tokenTtlSec, canStart, END_GRACE_MIN } = require('../domain/liveLesson');
 const { text } = require('../utils/validate');
 const { badRequest, notFound, conflict } = require('../utils/APIError');
 
@@ -41,10 +41,8 @@ async function setMeetLink(id, teacherId, body) {
 }
 
 // Asks Google for a Meet link where the teacher is co-host (joins directly, admits students). Conflict errors tell the teacher what to do.
-async function makeLink({ title, start, durationMin }, teacherId, { meetOnly = false } = {}) {
+async function makeLink({ title, start, durationMin }, teacherId) {
   if (!meet.createsRealLinks()) throw conflict('Automatic Meet links are not set up. Paste a link instead.', 'MEET_GENERATE_UNAVAILABLE');
-  // Demo requests only accept Google Meet links, so a Zoom meeting or LiveKit room would be refused on save and left unused.
-  if (meetOnly && process.env.MEET_PROVIDER !== 'google') throw conflict('Demo links are Google Meet links. Paste one instead.', 'MEET_GENERATE_UNAVAILABLE');
   // Google makes the teacher a co-host by email; Zoom and LiveKit do not need the teacher's email.
   let hostEmail;
   if (process.env.MEET_PROVIDER === 'google') {
@@ -64,7 +62,7 @@ async function generateLinkPreview(b, teacherId) {
   if (!b || !b.startsAt || Number.isNaN(start.getTime())) throw badRequest('startsAt: choose a date and time');
   const durationMin = b.durationMin ? Number(b.durationMin) : 60;
   if (!Number.isInteger(durationMin) || durationMin < 5 || durationMin > 600) throw badRequest('durationMin: 5 to 600 minutes');
-  return { meetLink: await makeLink({ title: topic, start, durationMin }, teacherId, { meetOnly: b.purpose === 'demo' }) };
+  return { meetLink: await makeLink({ title: topic, start, durationMin }, teacherId) };
 }
 
 // "Generate link" on a saved class that has no link yet.
@@ -80,6 +78,7 @@ async function generateMeetLink(id, teacherId) {
 // LiveKit: a host (room admin) token for this class's room, to open the class inside the page.
 async function startUrl(id, teacherId) {
   const lc = await get(id, teacherId);
+  if (!canStart({ status: lc.status, startsAt: lc.starts_at, durationMin: lc.duration_min }, clock.now())) throw conflict('This class is cancelled or already over, so it cannot be started', 'CLASS_NOT_STARTABLE');
   if (livekit.isLiveKitLink(lc.meet_link)) {
     try {
       const me = await one('SELECT name FROM dbo.users WHERE user_id = @u', { u: T.int(teacherId) });

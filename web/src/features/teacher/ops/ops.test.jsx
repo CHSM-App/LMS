@@ -8,6 +8,8 @@ import RequestsPage from './RequestsPage';
 import { AttendanceSheet } from './AttendanceSheet';
 import LiveClassesPage from './LiveClassesPage';
 
+vi.mock('../../live/LiveKitMeeting', () => ({ default: ({ livekit, host }) => <div>room {livekit.token} {host ? 'host' : 'guest'}</div> }));
+
 function wrap(ui) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
@@ -23,7 +25,7 @@ afterEach(() => vi.restoreAllMocks());
 
 const demo = {
   id: 1, course: { id: 3, title: 'Class 10 Maths' }, name: 'Asha', mobile: '+919811100001', education: '10th', status: 'scheduled',
-  scheduledAt: '2099-05-01T04:30:00Z', meetLink: 'https://meet.google.com/abc-defg-hij', whatsappOptIn: true, whatsappSentAt: null, createdAt: '2026-01-01T00:00:00Z',
+  scheduledAt: '2099-05-01T04:30:00Z', meetLink: 'livekit:lms-0123456789abcdef', joinUrl: 'https://lms.example/demo/1.sig', whatsappOptIn: true, whatsappSentAt: null, createdAt: '2026-01-01T00:00:00Z',
 };
 const pendingDemo = { ...demo, id: 2, name: 'Ravi', status: 'pending', scheduledAt: null, meetLink: null };
 const enrollment = { id: 7, course: { id: 3, title: 'Class 10 Maths' }, student: { name: 'Meera', mobile: '+919811100002', education: '12th' }, status: 'pending', requestedAt: '2026-01-02T00:00:00Z' };
@@ -137,18 +139,31 @@ test('Schedule a class: Generate link fills the optional Meet link field once to
   await waitFor(() => expect(within(dialog).getByLabelText(/Meet link/)).toHaveValue('https://meet.google.com/xyz-abcd-efg'));
 });
 
-test('live demo schedule: Generate link fills the Meet link field once the date is set', async () => {
+test('live demo schedule: Generate link shows the visitor link; saving sends only the time', async () => {
   mockGets();
-  const post = vi.spyOn(client.api, 'post').mockResolvedValue({ data: { meetLink: 'https://meet.google.com/xyz-abcd-efg' } });
+  const post = vi.spyOn(client.api, 'post').mockResolvedValue({ data: {} });
   wrap(<RequestsPage />);
   const row = (await screen.findByText('Ravi')).closest('tr');
   await userEvent.click(within(row).getByRole('button', { name: 'Schedule' }));
   const dialog = screen.getByRole('dialog');
-  expect(within(dialog).getByRole('button', { name: 'Generate link' })).toBeDisabled();
-  await userEvent.type(within(dialog).getByLabelText(/Date and time/), '2099-06-15T18:00');
+  expect(within(dialog).queryByLabelText(/Meet link/)).not.toBeInTheDocument();
+  post.mockResolvedValueOnce({ data: { meetLink: 'livekit:lms-0123456789abcdef', joinUrl: 'https://lms.example/demo/2.sig' } });
   await userEvent.click(within(dialog).getByRole('button', { name: 'Generate link' }));
-  await waitFor(() => expect(post).toHaveBeenCalledWith('/teacher/live-classes/meet-link/generate', expect.objectContaining({ topic: expect.stringContaining('Demo'), durationMin: 30, purpose: 'demo' })));
-  await waitFor(() => expect(within(dialog).getByLabelText(/Meet link/)).toHaveValue('https://meet.google.com/xyz-abcd-efg'));
+  await waitFor(() => expect(post).toHaveBeenCalledWith('/teacher/demo-requests/2/generate-link'));
+  await waitFor(() => expect(within(dialog).getByLabelText('Demo link')).toHaveValue('https://lms.example/demo/2.sig'));
+  await userEvent.type(within(dialog).getByLabelText(/Date and time/), '2099-06-15T18:00');
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Save schedule' }));
+  await waitFor(() => expect(post).toHaveBeenCalledWith('/teacher/demo-requests/2/schedule', { scheduledAt: expect.stringMatching(/^2099-06-15T/) }));
+});
+
+test('Start demo opens the LiveKit room as host', async () => {
+  mockGets();
+  const post = vi.spyOn(client.api, 'post').mockResolvedValue({ data: { livekit: { url: 'wss://x', token: 'host-jwt' } } });
+  wrap(<RequestsPage />);
+  const row = (await screen.findByText('Asha')).closest('tr');
+  await userEvent.click(within(row).getByRole('button', { name: 'Start demo' }));
+  expect(post).toHaveBeenCalledWith('/teacher/demo-requests/1/start');
+  expect(await screen.findByText('room host-jwt host')).toBeInTheDocument();
 });
 
 describe('live classes: Zoom classes', () => {

@@ -1,9 +1,20 @@
 const { query, one, T } = require('../db/query');
-const meet = require('../providers/meet');
+const livekit = require('../providers/livekit');
+const logger = require('../utils/logger');
+const demoToken = require('../utils/demoToken');
+const { config } = require('../config/env');
+const { JOIN_EARLY_MIN, END_GRACE_MIN } = require('../domain/liveLesson');
 const whatsapp = require('../providers/whatsapp');
 const { msg } = require('../i18n/messages');
 const { clock } = require('../utils/clock');
-const { APIError, badRequest, notFound } = require('../utils/APIError');
+const { APIError, badRequest, notFound, conflict } = require('../utils/APIError');
+
+// A demo has no length of its own: the room is open for this long after the start.
+const DEMO_MIN = 60;
+const MIN = 60 * 1000;
+
+const urlFor = (id) => `${config().webOrigin.replace(/\/$/, '')}/demo/${demoToken.sign(id)}`;
+const joinUrl = (r) => (r.meet_link && r.status === 'scheduled' ? urlFor(r.demo_request_id) : null);
 
 const out = (r) => ({
   id: r.demo_request_id,
@@ -19,6 +30,7 @@ const out = (r) => ({
   status: r.status,
   scheduledAt: r.scheduled_at,
   meetLink: r.meet_link,
+  joinUrl: joinUrl(r),
   whatsappSentAt: r.whatsapp_sent_at,
   whatsappError: r.whatsapp_error,
   createdAt: r.created_at,
@@ -40,16 +52,26 @@ async function list(teacherId, { status, courseId }) {
   return rows.map(out);
 }
 
-async function schedule(id, teacherId, { scheduledAt, meetLink }) {
+// "Generate link" in the schedule dialog: makes the room now and shows the visitor link; scheduling keeps it.
+async function generateLink(id, teacherId) {
+  const r = await owned(id, teacherId);
+  if (['rejected', 'completed'].includes(r.status)) throw badRequest(`This request is already ${r.status}`);
+  let link = r.meet_link;
+  if (!livekit.isLiveKitLink(link)) {
+    link = livekit.newRoomLink();
+    await query('UPDATE dbo.demo_requests SET meet_link = @l WHERE demo_request_id = @id', { l: T.varchar(link, 300), id: T.int(r.demo_request_id) });
+  }
+  return { meetLink: link, joinUrl: urlFor(r.demo_request_id) };
+}
+
+async function schedule(id, teacherId, { scheduledAt }) {
   const r = await owned(id, teacherId);
   if (['rejected', 'completed'].includes(r.status)) throw badRequest(`This request is already ${r.status}`);
   const when = new Date(scheduledAt);
   if (!scheduledAt || Number.isNaN(when.getTime())) throw badRequest('scheduledAt: choose a date and time');
   if (when <= clock.now()) throw badRequest('Choose a time in the future');
-  let link = meetLink ? String(meetLink).trim() : null;
-  if (link && !meet.isMeetLink(link)) throw badRequest('Enter a Google Meet link like https://meet.google.com/abc-defg-hij', 'INVALID_MEET_LINK');
-  // Saving never creates a link: the teacher uses "Generate link" (or pastes one) first.
-  if (!link) throw badRequest('Generate or paste a Meet link', 'MEET_LINK_REQUIRED');
+  // Demos run in LiveKit only. The room is made on the first join, so a link costs no network call; a reschedule keeps the room.
+  const link = livekit.isLiveKitLink(r.meet_link) ? r.meet_link : livekit.newRoomLink();
   await query(
     "UPDATE dbo.demo_requests SET status = 'scheduled', scheduled_at = @at, meet_link = @l, whatsapp_sent_at = NULL, whatsapp_error = NULL WHERE demo_request_id = @id",
     { at: T.datetime(when), l: T.varchar(link, 300), id: T.int(r.demo_request_id) },
@@ -66,7 +88,7 @@ async function sendWhatsApp(id, teacherId) {
   const r = await owned(id, teacherId);
   if (r.status !== 'scheduled' || !r.meet_link) throw badRequest('Schedule the demo first');
   const { date, time } = istParts(r.scheduled_at);
-  const vars = { name: r.name, course: r.course_title, date, time, link: r.meet_link };
+  const vars = { name: r.name, course: r.course_title, date, time, link: joinUrl(r) };
   const text = msg('en', 'wa.demo_scheduled', vars);
   const fallbackUrl = whatsapp.fallbackUrl(r.mobile, text);
   if (!r.whatsapp_opt_in) throw new APIError(409, "This student hasn't agreed to WhatsApp messages", 'WHATSAPP_NO_OPT_IN', { fallbackUrl });
@@ -88,4 +110,41 @@ async function setStatus(id, teacherId, status) {
   return out(await owned(id, teacherId));
 }
 
-module.exports = { list, schedule, sendWhatsApp, setStatus, out, istParts };
+const closesAt = (r) => new Date(r.scheduled_at).getTime() + (DEMO_MIN + END_GRACE_MIN) * MIN;
+
+// Teacher: a host (room admin) token to open the demo inside the page.
+async function start(id, teacherId) {
+  const r = await owned(id, teacherId);
+  if (r.status !== 'scheduled' || !livekit.isLiveKitLink(r.meet_link)) throw conflict('Schedule the demo first', 'DEMO_NOT_SCHEDULED');
+  const ttlSec = Math.floor((closesAt(r) - clock.now().getTime()) / 1000);
+  if (ttlSec <= 0) throw conflict('This demo is over', 'DEMO_OVER');
+  try {
+    const me = await one('SELECT name FROM dbo.users WHERE user_id = @u', { u: T.int(teacherId) });
+    return { livekit: await livekit.connection({ link: r.meet_link, identity: `teacher-${teacherId}`, name: (me && me.name) || 'Teacher', role: 'teacher', ttlSec }) };
+  } catch (err) {
+    logger.warn({ event: 'livekit_start_unavailable', err: err.message });
+    throw conflict('LiveKit is not set up. Try again later.', 'START_UNAVAILABLE');
+  }
+}
+
+// Visitor (no account): the signed link from WhatsApp opens the demo room from JOIN_EARLY_MIN before the start until it is over.
+// Every wrong, forged or no-longer-valid link answers the same 404, so nothing about other demos leaks.
+async function guestJoin(token) {
+  const id = demoToken.verify(token);
+  const r = id && await one(`${SELECT} WHERE d.demo_request_id = @id`, { id: T.int(id) });
+  if (!r || r.status !== 'scheduled' || !livekit.isLiveKitLink(r.meet_link)) throw notFound('This demo link is not valid');
+  const now = clock.now().getTime();
+  const start = new Date(r.scheduled_at).getTime();
+  if (now >= closesAt(r)) throw conflict('This demo is over', 'DEMO_OVER');
+  if (now < start - JOIN_EARLY_MIN * MIN) throw new APIError(409, 'This demo has not started yet', 'DEMO_NOT_OPEN', { startsAt: r.scheduled_at });
+  try {
+    const ttlSec = Math.floor((closesAt(r) - now) / 1000);
+    const lk = await livekit.connection({ link: r.meet_link, identity: `demo-guest-${r.demo_request_id}`, name: r.name, role: 'student', ttlSec });
+    return { livekit: lk, name: r.name, course: r.course_title };
+  } catch (err) {
+    logger.warn({ event: 'livekit_guest_unavailable', err: err.message });
+    throw conflict('The live room is not available. Try again later.', 'START_UNAVAILABLE');
+  }
+}
+
+module.exports = { list, schedule, generateLink, sendWhatsApp, setStatus, start, guestJoin, out, istParts };

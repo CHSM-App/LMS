@@ -23,4 +23,11 @@ function tokenTtlSec({ startsAt, durationMin }, now = new Date()) {
   return Math.floor((closes - now.getTime()) / 1000);
 }
 
-module.exports = { liveStage, tokenTtlSec, JOIN_EARLY_MIN, END_GRACE_MIN };
+// A class can be started while it is scheduled or live and until its end time plus the grace.
+// Cancelled and completed classes, and classes that are long over, can never be started again.
+function canStart({ status, startsAt, durationMin }, now = new Date()) {
+  if (status !== 'scheduled' && status !== 'live') return false;
+  return tokenTtlSec({ startsAt, durationMin }, now) > 0;
+}
+
+module.exports = { liveStage, tokenTtlSec, canStart, JOIN_EARLY_MIN, END_GRACE_MIN };

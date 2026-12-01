@@ -8,6 +8,7 @@ const { publicFormLimiter } = require('../middlewares/rateLimits');
 const { requireMobile, text, bool, requiredEmail } = require('../utils/validate');
 const catalog = require('../services/publicCatalog.service');
 const demoCreate = require('../services/demoRequestCreate.service');
+const demoRequests = require('../services/demoRequest.service');
 
 const LEGAL_DIR = path.join(__dirname, '../../content/legal');
 
@@ -53,5 +54,8 @@ router.post('/public/demo-requests', publicFormLimiter, h((req) => {
     whatsappOptIn: bool(b.whatsappOptIn),
   }, clientIp(req));
 }, 201));
+
+// The visitor's own link from WhatsApp (signed, no account): opens the demo room when it is time.
+router.post('/public/demo/join', h((req) => demoRequests.guestJoin(req.body && req.body.token)));
 
 module.exports = router;

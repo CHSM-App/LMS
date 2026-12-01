@@ -470,6 +470,8 @@
     "option": "Option {{letter}}",
     "correct": "Correct",
     "addOption": "Add option",
+    "sectionBasics": "Question details",
+    "sectionScoring": "Marks and solution",
     "correctAnswer": "Correct answer",
     "accepted": "Accepted answers",
     "acceptedHint": "Separate answers with ; (for example: Mumbai; Bombay). Case and extra spaces are ignored.",
@@ -629,7 +631,11 @@
     "reasonHint": "The student sees this reason.",
     "noDemos": "No demo requests here",
     "noEnrollments": "No enrollment requests here",
-    "student": "Student"
+    "student": "Student",
+    "roomHint": "Press Generate link to make the live room link. Students get it on WhatsApp after you save.",
+    "startDemo": "Start demo",
+    "demoLink": "Demo link",
+    "generateLink": "Generate link"
   },
   "students": {
     "subtitle": "Students enrolled in your courses.",
@@ -669,6 +675,7 @@
     "saveLink": "Save link",
     "waitingForLink": "The teacher will share the link soon",
     "noLink": "No link yet",
+    "classOver": "Class is over",
     "generateLink": "Generate link",
     "meetHint": "Optional. Paste a link, or press Generate link. You can also generate it later from this list.",
     "roomFailed": "Could not open the class here. Please try again.",
@@ -874,6 +881,7 @@
     "backToCourse": "Back to course"
   },
   "studentExams": {
+    "groupDone": "{{done}}/{{total}} done",
     "subtitle": "Unit tests, final exam and practice tests for your courses.",
     "noCourses": "Enroll in a course to take its exams.",
     "none": "No exams yet",
@@ -911,6 +919,22 @@
     "opens": "Opens {{date}}"
   },
   "result": {
+    "skipped": "Skipped",
+    "msgPass": "Great work! You cleared this test.",
+    "msgFail": "Keep practising. Review the answers below and try again.",
+    "scoreLabel": "Score",
+    "explanation": "Explanation",
+    "filter": {
+      "skipped": "Skipped",
+      "all": "All",
+      "right": "Correct",
+      "wrong": "Wrong"
+    },
+    "passed": "Passed",
+    "notPassed": "Not passed",
+    "right": "Correct",
+    "wrong": "Wrong",
+    "rankLabel": "Rank",
     "rank": "Rank {{rank}} of {{of}}",
     "auto": "Submitted automatically when time ran out",
     "review": "Answer review",
@@ -1051,5 +1075,17 @@
     "admin": "Super Admin",
     "teacher": "Teacher",
     "student": "Student"
+  },
+  "demoJoin": {
+    "title": "Live demo",
+    "intro": "Join your live demo. The room opens 10 minutes before the start time.",
+    "introCourse": "Join your live demo for {{course}}.",
+    "join": "Join demo",
+    "rejoin": "Join again",
+    "left": "You left the demo. You can join again until it is over.",
+    "notOpen": "This demo has not started yet. It starts on {{time}}. Come back 10 minutes before.",
+    "over": "This demo is over.",
+    "invalid": "This demo link is not valid. Ask your teacher to send it again.",
+    "unavailable": "The live room is not available right now. Please try again in a moment."
   }
 }

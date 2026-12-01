@@ -1007,7 +1007,7 @@ paths:
       tags: [teacher-ops]
       security: [{ bearerAuth: [] }]
       responses:
-        '200': { description: 'pendingDemoRequests, pendingEnrollments, openDoubts, activeStudents, todaysClasses' }
+        '200': { description: 'pendingDemoRequests, pendingEnrollments, openDoubts, activeStudents, todaysClasses (each with id, topic, startsAt, durationMin, meetLink, status, course, batch)' }
   /teacher/demo-requests:
     get:
       tags: [teacher-ops]
@@ -1022,7 +1022,7 @@ paths:
     post:
       tags: [teacher-ops]
       security: [{ bearerAuth: [] }]
-      summary: Set date and time with a Meet link (generated with the Generate link button or pasted). Saving never creates one.
+      summary: 'Set date and time. The API makes the LiveKit room by itself (a reschedule keeps it) and returns data.joinUrl, the visitor public join link. Demos never use Google Meet.'
       requestBody:
         required: true
         content:
@@ -1032,10 +1032,29 @@ paths:
               required: [scheduledAt]
               properties:
                 scheduledAt: { type: string }
-                meetLink: { type: string, nullable: true }
       responses:
         '200': { description: Scheduled }
-        '400': { description: Past time or invalid link or a link is required }
+        '400': { description: Past time or invalid time }
+  /teacher/demo-requests/{id}/generate-link:
+    parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+    post:
+      tags: [teacher-ops]
+      security: [{ bearerAuth: [] }]
+      summary: 'The Generate link button of the schedule dialog: makes the LiveKit room now (once) and returns the visitor join link. Scheduling keeps the same room.'
+      responses:
+        '200': { description: 'data: { meetLink, joinUrl }' }
+        '400': { description: Already rejected or completed }
+        '404': { description: Not found }
+  /teacher/demo-requests/{id}/start:
+    parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+    post:
+      tags: [teacher-ops]
+      security: [{ bearerAuth: [] }]
+      summary: 'Open the demo room as host: data.livekit = { url, token } (room admin token that works until 15 minutes after the demo ends)'
+      responses:
+        '200': { description: 'data: { livekit: { url, token } }' }
+        '404': { description: Not found or not this teacher's demo }
+        '409': { description: 'DEMO_NOT_SCHEDULED, DEMO_OVER or START_UNAVAILABLE (LiveKit is not set up)' }
   /teacher/demo-requests/{id}/send-whatsapp:
     parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
     post:
@@ -1225,7 +1244,7 @@ paths:
                 topic: { type: string }
                 startsAt: { type: string, format: date-time }
                 durationMin: { type: integer, minimum: 5, maximum: 600, default: 60 }
-                purpose: { type: string, enum: [demo], description: 'Send "demo" from the demo-request dialog: demo links are Google Meet only, so with MEET_PROVIDER=zoom the answer is 409 MEET_GENERATE_UNAVAILABLE' }
+                purpose: { type: string, enum: [demo], description: "Accepted and ignored: demos get their LiveKit room when they are scheduled" }
       responses:
         '200': { description: 'data: { meetLink }' }
         '400': { description: Topic or start time missing or invalid }
@@ -1419,6 +1438,23 @@ paths:
       responses:
         '200': { description: Teacher public profile with published courses }
         '404': { description: Not found }
+  /public/demo/join:
+    post:
+      tags: [public]
+      summary: 'The visitor join link from WhatsApp (no account). Opens from 10 minutes before the start until the demo is over.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              properties:
+                token: { type: string, description: 'The part after /demo/ in data.joinUrl' }
+      responses:
+        '200': { description: 'data: { livekit: { url, token }, name, course }. A guest token: it can publish and subscribe but is not room admin' }
+        '404': { description: 'Forged, unknown, rejected or unscheduled link (all look the same)' }
+        '409': { description: 'DEMO_NOT_OPEN (details.startsAt) or DEMO_OVER or START_UNAVAILABLE' }
   /public/demo-requests:
     post:
       tags: [public]

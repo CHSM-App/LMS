@@ -338,6 +338,26 @@ describe('LiveKit provider (teacher side)', () => {
     expect(JSON.stringify(r.body)).not.toContain(process.env.LIVEKIT_API_SECRET);
   });
 
+  test('a cancelled class cannot be started', async () => {
+    configure();
+    const { t, courseId } = await setup();
+    const lc = (await schedule(t, courseId, { meetLink: LK })).body.data;
+    await t.put(`/api/v1/teacher/live-classes/${lc.id}`, { courseId, topic: 'Algebra', startsAt: START, durationMin: 60, meetLink: LK, status: 'cancelled' });
+    const r = await start(t, lc.id);
+    expect(r.status).toBe(409);
+    expect(r.body.code).toBe('CLASS_NOT_STARTABLE');
+  });
+
+  test('a class that ended more than the grace ago cannot be started', async () => {
+    configure();
+    const { t, courseId } = await setup();
+    const lc = (await schedule(t, courseId, { meetLink: LK })).body.data;
+    clock.set(new Date('2026-06-15T14:00:00Z')); // start 12:30 + 60 min + 15 min grace = 13:45
+    const r = await start(t, lc.id);
+    expect(r.status).toBe(409);
+    expect(r.body.code).toBe('CLASS_NOT_STARTABLE');
+  });
+
   test('another teacher cannot start it and gets no token', async () => {
     configure();
     const { t, courseId } = await setup();
@@ -355,16 +375,6 @@ describe('LiveKit provider (teacher side)', () => {
     expect(r.body.code).toBe('START_UNAVAILABLE');
   });
 
-  test('Generate link for a demo stays Meet-only when the provider is livekit', async () => {
-    configure();
-    const { t } = await setup();
-    process.env.MEET_PROVIDER = 'livekit';
-    const spy = jest.spyOn(meet, 'createLink');
-    const r = await t.post('/api/v1/teacher/live-classes/meet-link/generate', { topic: 'Demo: Maths', startsAt: START, durationMin: 30, purpose: 'demo' });
-    expect(r.status).toBe(409);
-    expect(r.body.code).toBe('MEET_GENERATE_UNAVAILABLE');
-    expect(spy).not.toHaveBeenCalled();
-  });
 });
 
 describe('End a LiveKit class', () => {
@@ -611,14 +621,3 @@ describe('Auto end of LiveKit classes', () => {
   });
 });
 
-describe('Demo requests stay Meet-only', () => {
-  test('Generate link for a demo answers MEET_GENERATE_UNAVAILABLE when the provider is zoom and creates no meeting', async () => {
-    const { t } = await setup();
-    process.env.MEET_PROVIDER = 'zoom';
-    const spy = jest.spyOn(meet, 'createLink').mockResolvedValue('https://zoom.us/j/81234567890');
-    const r = await t.post('/api/v1/teacher/live-classes/meet-link/generate', { topic: 'Demo: Maths', startsAt: START, durationMin: 30, purpose: 'demo' });
-    expect(r.status).toBe(409);
-    expect(r.body.code).toBe('MEET_GENERATE_UNAVAILABLE');
-    expect(spy).not.toHaveBeenCalled();
-  });
-});

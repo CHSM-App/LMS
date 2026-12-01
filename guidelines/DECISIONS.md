@@ -144,3 +144,11 @@ One course keeps one set of modules and lessons for every year. Only the **batch
 - Student audience (school / college / competitive exams / skills) **(assumed: school + competitive exam coaching in Maharashtra)**
 - Design references the owner likes or dislikes
 - Any extra content in LMS.pdf
+
+## Live demos run in LiveKit (added 2026-12-01)
+Replaces "Demo requests are unchanged: the visitor gets the Meet link on WhatsApp" (Join only on time, item 10).
+1. **No Google Meet for demos.** Scheduling a demo makes a LiveKit room by itself (a reschedule keeps it). The teacher no longer generates or pastes a link.
+2. **The teacher** opens the demo from the Requests page (**Start demo**) and joins as host, the same way as a LiveKit class.
+3. **The visitor has no account**, so WhatsApp carries a public link `https://<web>/demo/<signed token>`. The token only holds the demo id and is signed by the server; the visitor types nothing and joins as a guest (not room admin).
+4. **Join window:** from 10 minutes before the start until 60 minutes + 15 minutes after it (a demo has no length of its own). Any wrong or forged link answers the same 404.
+5. Not built for demos (live classes only): recording, End for everyone, auto end.

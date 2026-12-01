@@ -2,19 +2,20 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../../api/client';
-import { GenerateLinkButton } from '../courses/GenerateLinkButton';
+import { LiveKitDialog } from '../../live/LiveKitDialog';
 import { Button, Input, Modal, PageHeader, Select, StatusBadge, Table, Textarea, useToast } from '../../../components';
 import { formatDateTime, todayISO } from '../../../utils/format';
 
-const initialsOf = (name = '') => name.trim().split(/s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '?';
+const initialsOf = (name = '') => name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '?';
 
-function Person({ name, mobile, education }) {
+function Person({ name, mobile, education, message }) {
   return (
     <div className="person">
       <span className="avatar avatar--md avatar--initials" aria-hidden="true">{initialsOf(name)}</span>
       <div className="person__text">
         <span className="person__name">{name}</span>
         <span className="person__meta">{[mobile, education].filter(Boolean).join(' · ')}</span>
+        {message && <span className="person__note" title={message}>{message}</span>}
       </div>
     </div>
   );
@@ -23,12 +24,17 @@ function Person({ name, mobile, education }) {
 const toLocalInput = (iso) => (iso ? new Date(new Date(iso).getTime() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '');
 
 function ScheduleDialog({ request, onClose, onDone }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [when, setWhen] = useState(toLocalInput(request.scheduledAt));
-  const [link, setLink] = useState(request.meetLink || '');
+  const [link, setLink] = useState(request.joinUrl || '');
   const [error, setError] = useState('');
+  const gen = useMutation({
+    mutationFn: () => api.post(`/teacher/demo-requests/${request.id}/generate-link`),
+    onSuccess: (res) => { setError(''); setLink(res.data.joinUrl); },
+    onError: (e) => setError(e.message),
+  });
   const m = useMutation({
-    mutationFn: () => api.post(`/teacher/demo-requests/${request.id}/schedule`, { scheduledAt: new Date(when).toISOString(), meetLink: link.trim() || null }),
+    mutationFn: () => api.post(`/teacher/demo-requests/${request.id}/schedule`, { scheduledAt: new Date(when).toISOString() }),
     onSuccess: onDone,
     onError: (e) => setError(e.message),
   });
@@ -36,11 +42,47 @@ function ScheduleDialog({ request, onClose, onDone }) {
   return (
     <Modal open title={t('requests.scheduleTitle', { name: request.name })} onClose={onClose}
       footer={<><Button variant="secondary" onClick={onClose}>{t('common.cancel')}</Button><Button loading={m.isPending} onClick={submit}>{t('requests.saveSchedule')}</Button></>}>
-      <Input label={t('requests.when')} type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} required />
-      <Input label={`${t('requests.meetLink')} (${t('common.optional')})`} value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://meet.google.com/abc-defg-hij" hint={t('requests.meetHint')} />
-      <GenerateLinkButton topic={`Demo: ${request.course.title}`} startsAt={when} durationMin={30} onLink={setLink} purpose="demo" />
-      {error && <p className="field__error" role="alert">{error}</p>}
+      <div className="sched">
+        <div className="sched-summary">
+          <span className="avatar avatar--md avatar--initials" aria-hidden="true">{initialsOf(request.name)}</span>
+          <div className="sched-summary__text">
+            <span className="sched-summary__name">{request.name}</span>
+            <span className="sched-summary__meta">{[request.mobile, request.education].filter(Boolean).join(' · ')}</span>
+          </div>
+          <span className="sched-summary__course">{request.course.title}</span>
+        </div>
+        <section className="sched-section">
+          <Input label={t('requests.when')} type="datetime-local" value={when} onChange={(e) => { setWhen(e.target.value); setError(''); }} required />
+        </section>
+        <section className="sched-section sched-section--link">
+          <Input label={t('requests.demoLink')} value={link} readOnly placeholder="https://" hint={t('requests.roomHint')} />
+          <Button variant="secondary" loading={gen.isPending} onClick={() => gen.mutate()}>{t('requests.generateLink')}</Button>
+        </section>
+        {error && <p className="field__error" role="alert">{error}</p>}
+      </div>
     </Modal>
+  );
+}
+
+// LiveKit: the teacher joins the demo as host inside this page (a dialog). The room opens for them whenever they press it
+// (the API refuses once the demo is over).
+function StartDemoButton({ request }) {
+  const { t } = useTranslation();
+  const [room, setRoom] = useState(null);
+  const [roomFailed, setRoomFailed] = useState(false);
+  const [error, setError] = useState('');
+  const m = useMutation({
+    mutationFn: () => api.post(`/teacher/demo-requests/${request.id}/start`),
+    onSuccess: (res) => { setError(''); setRoom(res.data.livekit); },
+    onError: (e) => setError(e.message),
+  });
+  return (
+    <>
+      <Button size="sm" loading={m.isPending} onClick={() => m.mutate()}>{t('requests.startDemo')}</Button>
+      {error && <p className="field__error" role="alert">{error}</p>}
+      <LiveKitDialog livekit={room} failed={roomFailed} host title={request.course.title}
+        onClose={() => { setRoom(null); setRoomFailed(false); }} onFailed={(err) => { setRoom(null); setRoomFailed((err && err.message) || true); }} />
+    </>
   );
 }
 
@@ -140,10 +182,14 @@ export default function RequestsPage() {
   const [dialog, setDialog] = useState(null);
   const demos = useQuery({ queryKey: ['teacher', 'demos', status], queryFn: () => api.get('/teacher/demo-requests', status ? { status } : undefined), enabled: tab === 'demo' });
   const enrolls = useQuery({ queryKey: ['teacher', 'enrollments', status], queryFn: () => api.get('/teacher/enrollments', status ? { status } : undefined), enabled: tab === 'enroll' });
+  // Unfiltered list only feeds the summary tile counts; same key as the "All" view so it is fetched once.
+  const allDemos = useQuery({ queryKey: ['teacher', 'demos', ''], queryFn: () => api.get('/teacher/demo-requests'), enabled: tab === 'demo' && status !== '' });
+  const allEnrolls = useQuery({ queryKey: ['teacher', 'enrollments', ''], queryFn: () => api.get('/teacher/enrollments'), enabled: tab === 'enroll' && status !== '' });
   const refresh = () => {
     setDialog(null);
     qc.invalidateQueries({ queryKey: ['teacher'] });
   };
+  const rowClass = (r) => `req-row req-row--${r.status}`;
   const act = useMutation({
     mutationFn: ({ path, body }) => api.post(path, body),
     onSuccess: refresh,
@@ -151,17 +197,24 @@ export default function RequestsPage() {
   });
 
   const demoColumns = [
-    { key: 'name', header: t('requests.student'), render: (r) => <Person name={r.name} mobile={r.mobile} education={r.education} /> },
-    { key: 'course', header: t('nav.courses'), render: (r) => <span className="cell-course">{r.course.title}</span> },
-    { key: 'message', header: t('requests.message'), render: (r) => (r.message ? <p className="clamp-2" title={r.message}>{r.message}</p> : '—') },
-    { key: 'scheduledAt', header: t('requests.when'), render: (r) => (r.scheduledAt ? <span className="nowrap">{formatDateTime(r.scheduledAt, i18n.language)}</span> : '—') },
-    { key: 'status', header: t('common.status'), render: (r) => <StatusBadge status={r.status} /> },
-    { key: 'wa', header: 'WhatsApp', render: (r) => <WhatsAppCell request={r} onSent={() => qc.invalidateQueries({ queryKey: ['teacher', 'demos'] })} /> },
+    { key: 'name', header: t('requests.student'), sortValue: (r) => (r.name || (r.student && r.student.name) || '').toLowerCase(), render: (r) => <Person name={r.name} mobile={r.mobile} education={r.education} message={r.message} /> },
+    { key: 'course', header: t('nav.courses'), sortValue: (r) => r.course.title, render: (r) => <span className="cell-course">{r.course.title}</span> },
+    { key: 'scheduledAt', header: t('requests.when'), sortValue: (r) => r.scheduledAt && new Date(r.scheduledAt).getTime(), render: (r) => (r.scheduledAt ? <span className="nowrap">{formatDateTime(r.scheduledAt, i18n.language)}</span> : <span className="muted">—</span>) },
     {
-      key: 'actions', header: t('common.actions'),
+      key: 'status', header: t('common.status'), sortValue: (r) => r.status,
+      render: (r) => (
+        <div className="req-status">
+          <StatusBadge status={r.status} />
+          {r.status === 'scheduled' && <WhatsAppCell request={r} onSent={() => qc.invalidateQueries({ queryKey: ['teacher', 'demos'] })} />}
+        </div>
+      ),
+    },
+    {
+      key: 'actions', header: t('common.actions'), align: 'right',
       render: (r) => (['pending', 'scheduled'].includes(r.status) ? (
         <div className="row-actions">
           <Button variant="compact" size="sm" onClick={() => setDialog({ kind: 'schedule', item: r })}>{r.status === 'pending' ? t('requests.schedule') : t('requests.reschedule')}</Button>
+          {r.status === 'scheduled' && <StartDemoButton request={r} />}
           {r.status === 'scheduled' && <Button variant="ghost" size="sm" onClick={() => act.mutate({ path: `/teacher/demo-requests/${r.id}/complete` })}>{t('requests.markDone')}</Button>}
           <Button variant="ghost" size="sm" onClick={() => setDialog({ kind: 'rejectDemo', item: r })}>{t('teacherRequests.reject')}</Button>
         </div>
@@ -169,19 +222,18 @@ export default function RequestsPage() {
     },
   ];
   const enrollColumns = [
-    { key: 'name', header: t('requests.student'), render: (r) => <Person name={r.student.name} mobile={r.student.mobile} education={r.student.education} /> },
-    { key: 'course', header: t('nav.courses'), render: (r) => <span className="cell-course">{r.course.title}</span> },
-    { key: 'message', header: t('requests.message'), render: (r) => (r.message ? <p className="clamp-2" title={r.message}>{r.message}</p> : '—') },
-    { key: 'requestedAt', header: t('common.date'), render: (r) => <span className="nowrap">{formatDateTime(r.requestedAt, i18n.language)}</span> },
-    { key: 'status', header: t('common.status'), render: (r) => <StatusBadge status={r.status} /> },
+    { key: 'name', header: t('requests.student'), sortValue: (r) => (r.name || (r.student && r.student.name) || '').toLowerCase(), render: (r) => <Person name={r.student.name} mobile={r.student.mobile} education={r.student.education} message={r.message} /> },
+    { key: 'course', header: t('nav.courses'), sortValue: (r) => r.course.title, render: (r) => <span className="cell-course">{r.course.title}</span> },
+    { key: 'requestedAt', header: t('common.date'), sortValue: (r) => new Date(r.requestedAt).getTime(), render: (r) => <span className="nowrap">{formatDateTime(r.requestedAt, i18n.language)}</span> },
+    { key: 'status', header: t('common.status'), sortValue: (r) => r.status, render: (r) => <StatusBadge status={r.status} /> },
     {
-      key: 'actions', header: t('common.actions'),
+      key: 'actions', header: t('common.actions'), align: 'right',
       render: (r) => (r.status === 'pending' ? (
         <div className="row-actions">
           <Button variant="compact" size="sm" onClick={() => setDialog({ kind: 'approve', item: r })}>{t('requests.approve')}</Button>
           <Button variant="ghost" size="sm" onClick={() => setDialog({ kind: 'rejectEnroll', item: r })}>{t('teacherRequests.reject')}</Button>
         </div>
-      ) : r.batch ? r.batch.name : '—'),
+      ) : r.batch ? <span className="req-batch">{r.batch.name}</span> : <span className="muted">—</span>),
     },
   ];
   const statusOptions = tab === 'demo' ? ['', 'pending', 'scheduled', 'completed', 'rejected'] : ['', 'pending', 'approved', 'rejected'];
@@ -189,20 +241,31 @@ export default function RequestsPage() {
   return (
     <>
       <PageHeader title={t('nav.requests')} subtitle={t('requests.subtitle')} />
-      <div className="tabs tabs--lg" role="tablist">
-        <button type="button" role="tab" className="tabs__tab" aria-selected={tab === 'demo'} onClick={() => { setTab('demo'); setStatus(''); }}>{t('requests.demoTab')}</button>
-        <button type="button" role="tab" className="tabs__tab" aria-selected={tab === 'enroll'} onClick={() => { setTab('enroll'); setStatus(''); }}>{t('requests.enrollTab')}</button>
+      <div className="req">
+        <div className="req-toolbar">
+          <div className="req-tabs" role="tablist">
+            <button type="button" role="tab" className="req-tabs__tab" aria-selected={tab === 'demo'} onClick={() => { setTab('demo'); setStatus(''); }}>{t('requests.demoTab')}</button>
+            <button type="button" role="tab" className="req-tabs__tab" aria-selected={tab === 'enroll'} onClick={() => { setTab('enroll'); setStatus(''); }}>{t('requests.enrollTab')}</button>
+          </div>
+        </div>
+        <div className="req-tiles" role="group" aria-label={t('common.status')}>
+          {statusOptions.map((s) => {
+            const all = (tab === 'demo' ? (status === '' ? demos : allDemos) : (status === '' ? enrolls : allEnrolls)).data?.data;
+            const count = all ? (s ? all.filter((r) => r.status === s).length : all.length) : null;
+            return (
+              <button key={s || 'all'} type="button" className={`req-tile req-tile--${s || 'all'}`} aria-pressed={status === s} onClick={() => setStatus(s)}>
+                <span className="req-tile__count">{count ?? '–'}</span>
+                <span className="req-tile__label">{s ? t(`status.${s}`) : t('common.all')}</span>
+              </button>
+            );
+          })}
+        </div>
+        {tab === 'demo' ? (
+          <Table rowClassName={rowClass} columns={demoColumns} rows={demos.data?.data} loading={demos.isLoading} error={demos.error?.message} onRetry={demos.refetch} empty={t('requests.noDemos')} />
+        ) : (
+          <Table rowClassName={rowClass} columns={enrollColumns} rows={enrolls.data?.data} loading={enrolls.isLoading} error={enrolls.error?.message} onRetry={enrolls.refetch} empty={t('requests.noEnrollments')} />
+        )}
       </div>
-      <div className="req-filter" role="group" aria-label={t('common.status')}>
-        {statusOptions.map((s) => (
-          <button key={s || 'all'} type="button" className="filter-pill" aria-pressed={status === s} onClick={() => setStatus(s)}>{s ? t(`status.${s}`) : t('common.all')}</button>
-        ))}
-      </div>
-      {tab === 'demo' ? (
-        <Table columns={demoColumns} rows={demos.data?.data} loading={demos.isLoading} error={demos.error?.message} onRetry={demos.refetch} empty={t('requests.noDemos')} />
-      ) : (
-        <Table columns={enrollColumns} rows={enrolls.data?.data} loading={enrolls.isLoading} error={enrolls.error?.message} onRetry={enrolls.refetch} empty={t('requests.noEnrollments')} />
-      )}
       {dialog?.kind === 'schedule' && <ScheduleDialog request={dialog.item} onClose={() => setDialog(null)} onDone={refresh} />}
       {dialog?.kind === 'approve' && <ApproveDialog enrollment={dialog.item} onClose={() => setDialog(null)} onDone={() => { toast.show({ message: t('requests.approved') }); refresh(); }} />}
       {dialog?.kind === 'rejectDemo' && (
