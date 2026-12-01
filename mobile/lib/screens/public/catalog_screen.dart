@@ -13,7 +13,10 @@ import '../../widgets/app_widgets.dart';
 import '../../widgets/course_card.dart';
 
 class CatalogScreen extends ConsumerStatefulWidget {
-  const CatalogScreen({super.key});
+  const CatalogScreen({super.key, this.embedded = false});
+
+  /// Inside the student bottom-bar shell: the shell's app bar and bottom bar are used, so no app bar of its own.
+  final bool embedded;
 
   @override
   ConsumerState<CatalogScreen> createState() => _CatalogScreenState();
@@ -84,10 +87,12 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
     ];
     return Scaffold(
       backgroundColor: AppTokens.surface,
-      appBar: AppBar(
-        title: Text(l.pCourses),
-        actions: [if (!loggedIn) TextButton(onPressed: () => context.go('/login'), child: Text(l.loginTitle))],
-      ),
+      appBar: widget.embedded
+          ? null
+          : AppBar(
+              title: Text(l.pCourses),
+              actions: [if (!loggedIn) TextButton(onPressed: () => context.go('/login'), child: Text(l.loginTitle))],
+            ),
       body: Column(
         children: [
           // Search: a soft grey pill with no outline, and a filter button for language beside it.

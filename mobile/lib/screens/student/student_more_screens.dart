@@ -35,6 +35,17 @@ class StudentLiveClassesScreen extends ConsumerWidget {
   }
 }
 
+/// Doubts opened from More: the same screen with its own app bar and back button.
+class StudentDoubtsPage extends StatelessWidget {
+  const StudentDoubtsPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        appBar: AppBar(title: Text(AppLocalizations.of(context).sDoubts)),
+        body: const StudentDoubtsScreen(),
+      );
+}
+
 /// Doubts: my questions and the teacher's answers first, and "Ask a doubt" as one clear button that opens a sheet.
 class StudentDoubtsScreen extends ConsumerWidget {
   const StudentDoubtsScreen({super.key});
@@ -434,7 +445,7 @@ class StudentMoreScreen extends ConsumerWidget {
           group([
             item(Icons.person_outline, l.sProfile, () => context.push('/student/profile')),
             item(Icons.manage_accounts_outlined, l.account, () => context.push('/account')),
-            item(Icons.search, l.sBrowse, () => context.push('/courses')),
+            item(Icons.help_outline, l.sDoubts, () => context.push('/student/doubts')),
           ]),
           group([item(Icons.logout, l.logout, () => logoutStudent(ref))]),
         ],

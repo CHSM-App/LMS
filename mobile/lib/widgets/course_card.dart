@@ -122,7 +122,7 @@ class CourseCarouselCard extends StatelessWidget {
   final VoidCallback onTap;
 
   static const double width = 232;
-  static const double height = 244;
+  static const double height = 256;
 
   @override
   Widget build(BuildContext context) {

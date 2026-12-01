@@ -7,11 +7,12 @@ import '../../core/theme/app_tokens.g.dart';
 import '../../presentation/providers/core_providers.dart';
 import '../../presentation/providers/student_providers.dart';
 import '../../widgets/app_chrome.dart';
+import '../public/catalog_screen.dart';
 import 'student_dashboard_screen.dart';
 import 'student_exams_screen.dart';
 import 'student_more_screens.dart';
 
-/// Student app shell: Home · Exams · Classes · Doubts · More. Starts licence renewal and offline
+/// Student app shell: Home · Exams · Classes · Courses (the catalogue) · More (Doubts is inside More). Starts licence renewal and offline
 /// progress sync (now, and whenever the phone comes back online).
 class StudentHomeScreen extends ConsumerStatefulWidget {
   const StudentHomeScreen({super.key});
@@ -32,7 +33,7 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final titles = [l.dashboard, l.sExams, l.sLiveClasses, l.sDoubts, l.sMore];
+    final titles = [l.dashboard, l.sExams, l.sLiveClasses, l.pCourses, l.sMore];
     return Scaffold(
       appBar: AppBar(
         // Home shows the student's avatar and name; the other tabs name themselves.
@@ -49,7 +50,7 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
           StudentDashboardScreen(onOpenClasses: () => setState(() => _tab = 2), onOpenExams: () => setState(() => _tab = 1)),
           const StudentExamsScreen(),
           const StudentLiveClassesScreen(),
-          const StudentDoubtsScreen(),
+          const CatalogScreen(embedded: true),
           const StudentMoreScreen(),
         ],
       ),
@@ -60,8 +61,8 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
           NavigationDestination(icon: const Icon(Icons.home_outlined), selectedIcon: const Icon(Icons.home_rounded), label: l.sHome),
           NavigationDestination(icon: const Icon(Icons.quiz_outlined), selectedIcon: const Icon(Icons.quiz_rounded), label: l.sExams),
           NavigationDestination(icon: const Icon(Icons.videocam_outlined), selectedIcon: const Icon(Icons.videocam_rounded), label: l.sClasses),
-          NavigationDestination(icon: const Icon(Icons.help_outline), selectedIcon: const Icon(Icons.help_rounded), label: l.sDoubts),
-          NavigationDestination(icon: const Icon(Icons.menu), selectedIcon: const Icon(Icons.menu_open_rounded), label: l.sMore),
+          NavigationDestination(icon: const Icon(Icons.search), selectedIcon: const Icon(Icons.search), label: l.pCourses),
+          NavigationDestination(icon: const Icon(Icons.menu),selectedIcon: const Icon(Icons.menu_open_rounded), label: l.sMore),
         ],
       )),
     );
