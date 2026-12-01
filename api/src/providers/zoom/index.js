@@ -42,7 +42,8 @@ async function createMeeting({ topic, start, durationMin }) {
       type: 2,
       start_time: new Date(start).toISOString(),
       duration: durationMin || 60,
-      settings: { waiting_room: true, join_before_host: false },
+      // One licence, many teachers: nobody has to start the meeting or admit anyone. The passcode in the link still protects it.
+      settings: { waiting_room: false, join_before_host: true },
     });
     return m.join_url || null;
   } catch (err) {
@@ -80,5 +81,6 @@ function parseJoinUrl(url) {
   const m = /\/j\/(\d+)(?:\?pwd=([^&]+))?/.exec(String(url || ''));
   return { meetingNumber: m ? m[1] : '', passcode: m && m[2] ? m[2] : '' };
 }
+
 
 module.exports = { createMeeting, getStartUrl, getPasscode, parseJoinUrl };

@@ -29,7 +29,7 @@ describe('Zoom meetings via Server-to-Server OAuth', () => {
     expect(http.calls[0].headers.authorization).toBe(`Basic ${Buffer.from('cid:csecret').toString('base64')}`);
     expect(http.calls[1].headers.authorization).toBe('Bearer z-tok');
     expect(http.calls[1].body).toMatchObject({
-      type: 2, topic: 'Algebra', duration: 60, start_time: '2026-06-15T03:30:00.000Z', settings: { waiting_room: true },
+      type: 2, topic: 'Algebra', duration: 60, start_time: '2026-06-15T03:30:00.000Z', settings: { waiting_room: false, join_before_host: true },
     });
   });
 

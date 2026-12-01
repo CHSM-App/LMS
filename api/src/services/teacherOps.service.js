@@ -200,7 +200,7 @@ async function dashboard(teacherId) {
   return {
     ...counts,
     activeStudents: active.get(teacherId) || 0,
-    todaysClasses: classes.map((c) => ({ id: c.live_class_id, topic: c.topic, startsAt: c.starts_at, meetLink: c.meet_link, status: c.status, course: c.course_title, batch: c.batch_name })),
+    todaysClasses: classes.map((c) => ({ id: c.live_class_id, topic: c.topic, startsAt: c.starts_at, durationMin: c.duration_min, meetLink: c.meet_link, status: c.status, course: c.course_title, batch: c.batch_name })),
   };
 }
 
