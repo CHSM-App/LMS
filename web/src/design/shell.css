@@ -213,3 +213,12 @@
 .auth-split--wide .form-group__title { font-size: var(--text-sm); margin-bottom: var(--space-2); }
 .auth-split--wide .checkbox { margin-bottom: var(--space-2); }
 .auth-split--wide .auth-split__switch { margin-top: var(--space-3); }
+
+/* Live demo join page (public, no site navbar or footer): brand on top, one centred card */
+.demo-page { min-height: 100vh; display: flex; flex-direction: column; background: var(--color-bg-section); }
+.demo-page__brand { padding: var(--space-4) var(--space-6); font-size: var(--text-lg); font-weight: 700; color: var(--color-text); background: var(--color-surface); border-bottom: 1px solid var(--color-border); }
+.demo-page__main { flex: 1; display: flex; align-items: center; justify-content: center; padding: var(--space-5); }
+.demo-page__card { width: 100%; max-width: 480px; padding: var(--space-7) var(--space-6); text-align: center; box-shadow: var(--shadow-raised); border-color: transparent; }
+.demo-page__card h1 { font-size: var(--text-xl); margin: var(--space-3) 0 var(--space-2); }
+.demo-page__card p { margin-bottom: var(--space-4); }
+.demo-page__badge { display: inline-block; padding: var(--space-1) var(--space-3); border-radius: 999px; font-size: var(--text-sm); font-weight: 600; background: var(--color-bg-section); color: var(--color-text-secondary); }

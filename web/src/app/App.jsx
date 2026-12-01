@@ -72,6 +72,7 @@ export default function App() {
           <AuthProvider>
             <Suspense fallback={<Loading />}>
               <Routes>
+                <Route path="demo/:token" element={<DemoJoinPage />} />
                 <Route element={<PublicLayout />}>
                   <Route index element={<HomePage />} />
                   <Route path="courses" element={<HomePage />} />
@@ -84,7 +85,6 @@ export default function App() {
                   <Route path="terms" element={<LegalPage doc="terms" />} />
                   <Route path="privacy" element={<LegalPage doc="privacy" />} />
                   <Route path="account/delete-info" element={<DeleteInfoPage />} />
-                  <Route path="demo/:token" element={<DemoJoinPage />} />
                   {import.meta.env.DEV && <Route path="_styleguide" element={<StyleGuide />} />}
                 </Route>
 

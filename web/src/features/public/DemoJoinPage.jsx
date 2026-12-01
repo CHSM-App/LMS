@@ -28,14 +28,18 @@ export default function DemoJoinPage() {
     },
   });
   return (
-    <div className="auth-card" style={{ maxWidth: 560 }}>
-      <Card>
+    <div className="demo-page">
+      <header className="demo-page__brand">{t('app.name')}</header>
+      <main className="demo-page__main">
+      <Card className="demo-page__card">
+        <span className="demo-page__badge">{t('demoJoin.badge')}</span>
         <h1>{t('demoJoin.title')}</h1>
         <p>{room?.course ? t('demoJoin.introCourse', { course: room.course }) : t('demoJoin.intro')}</p>
         {left && <p className="muted">{t('demoJoin.left')}</p>}
         {problem && <p className="field__error" role="alert">{problem}</p>}
-        <Button loading={m.isPending} onClick={() => m.mutate()}>{left ? t('demoJoin.rejoin') : t('demoJoin.join')}</Button>
+        <Button size="lg" loading={m.isPending} onClick={() => m.mutate()}>{left ? t('demoJoin.rejoin') : t('demoJoin.join')}</Button>
       </Card>
+      </main>
       <LiveKitDialog livekit={room?.livekit} failed={roomFailed} title={room?.course || t('demoJoin.title')}
         onClose={() => { setRoom(null); setRoomFailed(false); setLeft(true); }}
         onFailed={(err) => { setRoom(null); setRoomFailed((err && err.message) || true); }} />

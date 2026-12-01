@@ -1086,6 +1086,7 @@
     "notOpen": "This demo has not started yet. It starts on {{time}}. Come back 10 minutes before.",
     "over": "This demo is over.",
     "invalid": "This demo link is not valid. Ask your teacher to send it again.",
-    "unavailable": "The live room is not available right now. Please try again in a moment."
+    "unavailable": "The live room is not available right now. Please try again in a moment.",
+    "badge": "Live class invitation"
   }
 }
