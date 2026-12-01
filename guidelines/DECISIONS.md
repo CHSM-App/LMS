@@ -25,7 +25,7 @@ Items marked **(assumed)** are defaults that still need the owner's confirmation
 |---|---|
 | Teacher registration | **Auto-approved** (changed 2026-11-19). "Become a Teacher" creates the teacher account as soon as the OTP is verified; the teacher can log in at once. Admins get a "New teacher registered" notification and can **block** the teacher from Teachers. Admin accept/reject stays only for requests that were pending before this change. |
 | Course status | **Draft → Published** only. "Pending" is ⏸️ greyed out (the column value is kept for the future, but nothing in the UI or API uses it in v1). |
-| Teacher subscription plans | Fixed list **Monthly / Quarterly / Half-yearly / Yearly** (the end date fills in automatically) + **Custom** (the admin picks the dates). |
+| Teacher subscription plans | Fixed list **Trial (1 month) / Monthly / Quarterly / Half-yearly / Yearly** (the end date fills in automatically) + **Custom** (the admin picks the dates). |
 | Teacher subscription expired | **Limited mode:** the teacher can log in and current students keep learning, but the teacher **cannot publish courses or approve new enrollments** until renewed. A banner tells the teacher "Your subscription ended on {date}. Contact the admin to renew." |
 | Expiry reminders | 7 days before the end: an in-app notification to the teacher and admin, plus WhatsApp to the teacher. |
 | Batches | **Real batches** (rules below) **(rules assumed)**. |
@@ -152,3 +152,9 @@ Replaces "Demo requests are unchanged: the visitor gets the Meet link on WhatsAp
 3. **The visitor has no account**, so WhatsApp carries a public link `https://<web>/demo/<signed token>`. The token only holds the demo id and is signed by the server; the visitor types nothing and joins as a guest (not room admin).
 4. **Join window:** from 10 minutes before the start until 60 minutes + 15 minutes after it (a demo has no length of its own). Any wrong or forged link answers the same 404.
 5. Not built for demos (live classes only): recording, End for everyone, auto end.
+
+## New teachers get a one-month trial (added 2026-12-01)
+1. When a teacher account is created (self-registration, or an admin accepting an older pending request) it gets a **Trial** subscription: **1 month, starting today (IST)**. The teacher can publish courses at once.
+2. The trial is given **once**: a teacher who already has any subscription row gets no second one.
+3. It works like any other subscription: the admin sees it as plan "Trial" in Subscriptions, gets the 7-day expiry reminder, and renews it by adding a paid subscription or changing the dates. When it ends, limited mode applies (see "Teacher subscription expired").
+4. Teachers who registered before this change and have no subscription are not changed; the admin adds one by hand.

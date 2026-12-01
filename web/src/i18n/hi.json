@@ -282,6 +282,7 @@
     "empty": "अभी कोई सदस्यता नहीं",
     "noneForTeacher": "इस शिक्षक की अभी कोई सदस्यता नहीं",
     "plans": {
+      "trial": "ट्रायल",
       "monthly": "मासिक",
       "quarterly": "त्रैमासिक",
       "half_yearly": "छमाही",

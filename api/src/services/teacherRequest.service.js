@@ -8,6 +8,7 @@ const storage = require('../providers/storage');
 const { clock } = require('../utils/clock');
 const { conflict, notFound } = require('../utils/APIError');
 const { maskMobile } = require('../utils/mobile');
+const subscriptions = require('./teacherSubscription.service');
 
 // Builds the teacher account from a request row. Used on self-registration (auto-approved)
 // and when an admin accepts an older pending request.
@@ -39,6 +40,8 @@ async function createTeacherFromRequest(r, reviewerId, tx) {
     tx,
   );
   await consentService.linkToUser(r.mobile, user.user_id, tx);
+  // New teachers start with a one-month trial, so they can publish at once.
+  await subscriptions.startTrial(user.user_id, reviewerId ?? null, tx);
   return user;
 }
 

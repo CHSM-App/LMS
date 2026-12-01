@@ -474,7 +474,7 @@ paths:
               required: [teacherPublicId, planType, startDate]
               properties:
                 teacherPublicId: { type: string, format: uuid }
-                planType: { type: string, enum: [monthly, quarterly, half_yearly, yearly, custom] }
+                planType: { type: string, enum: [trial, monthly, quarterly, half_yearly, yearly, custom] }
                 startDate: { type: string, format: date }
                 endDate: { type: string, format: date, description: Required for custom }
       responses:
@@ -493,7 +493,7 @@ paths:
               type: object
               required: [planType, startDate]
               properties:
-                planType: { type: string, enum: [monthly, quarterly, half_yearly, yearly, custom] }
+                planType: { type: string, enum: [trial, monthly, quarterly, half_yearly, yearly, custom] }
                 startDate: { type: string, format: date }
                 endDate: { type: string, format: date }
                 blocked: { type: boolean }

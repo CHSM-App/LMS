@@ -6,7 +6,8 @@ const studentCount = require('./studentCount.service');
 const { clock, todayIST } = require('../utils/clock');
 const { badRequest, conflict, notFound } = require('../utils/APIError');
 
-const PLAN_MONTHS = { monthly: 1, quarterly: 3, half_yearly: 6, yearly: 12 };
+// 'trial' is the one month every new teacher gets at registration; it is also a plan the admin can pick.
+const PLAN_MONTHS = { trial: 1, monthly: 1, quarterly: 3, half_yearly: 6, yearly: 12 };
 const PLANS = [...Object.keys(PLAN_MONTHS), 'custom'];
 
 const iso = (d) => (d instanceof Date ? d.toISOString().slice(0, 10) : String(d).slice(0, 10));
@@ -85,6 +86,23 @@ async function create({ teacherPublicId, planType, startDate, endDate }, adminId
     return getRow(ins.subscription_id, tx);
   });
   return serialize(row);
+}
+
+// A new teacher's one-month trial, starting today (IST). adminId is null for self-registration.
+// A teacher who already has any subscription row gets nothing (the trial is given once).
+async function startTrial(teacherId, adminId, tx) {
+  const has = await one('SELECT TOP 1 subscription_id FROM dbo.teacher_subscriptions WHERE teacher_id = @t', { t: T.int(teacherId) }, tx);
+  if (has) return null;
+  const start = todayIST();
+  const end = planEndDate('trial', start);
+  const ins = await one(
+    `INSERT INTO dbo.teacher_subscriptions (teacher_id, plan_type, start_date, end_date, created_by)
+     OUTPUT INSERTED.subscription_id VALUES (@t, 'trial', @s, @e, @a)`,
+    { t: T.int(teacherId), s: T.date(start), e: T.date(end), a: T.int(adminId ?? null) },
+    tx,
+  );
+  await notify(teacherId, { key: 'subscription.set', vars: { start, end }, link: '/teacher' }, tx);
+  return ins.subscription_id;
 }
 
 async function update(id, { planType, startDate, endDate, blocked }, adminId, ip) {
@@ -171,4 +189,4 @@ async function runSubscriptionReminders() {
   return due.length;
 }
 
-module.exports = { planEndDate, statusOf, create, update, list, forTeacher, currentForTeacher, runSubscriptionReminders, PLANS };
+module.exports = { startTrial, planEndDate, statusOf, create, update, list, forTeacher, currentForTeacher, runSubscriptionReminders, PLANS };

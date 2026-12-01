@@ -1,6 +1,6 @@
 // Mirrors api/src/services/teacherSubscription.service.js planEndDate.
-const PLAN_MONTHS = { monthly: 1, quarterly: 3, half_yearly: 6, yearly: 12 };
-export const PLANS = ['monthly', 'quarterly', 'half_yearly', 'yearly', 'custom'];
+const PLAN_MONTHS = { trial: 1, monthly: 1, quarterly: 3, half_yearly: 6, yearly: 12 };
+export const PLANS = ['trial', 'monthly', 'quarterly', 'half_yearly', 'yearly', 'custom'];
 
 export function planEndDate(planType, startDate) {
   const months = PLAN_MONTHS[planType];

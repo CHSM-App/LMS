@@ -282,6 +282,7 @@
     "empty": "No subscriptions yet",
     "noneForTeacher": "No subscriptions for this teacher yet",
     "plans": {
+      "trial": "Trial",
       "monthly": "Monthly",
       "quarterly": "Quarterly",
       "half_yearly": "Half-yearly",
