@@ -35,3 +35,16 @@ test('fixed OTP in production needs the explicit ALLOW_FIXED_OTP_IN_PRODUCTION=t
 test('fixed OTP is refused in production', () => {
   expect(() => loadConfig({ ...base, NODE_ENV: 'production', OTP_FIXED_CODE: '123456' })).toThrow('OTP_FIXED_CODE is not allowed in production');
 });
+test('OTP_FIXED_CODE_RANGE limits the fixed code to a mobile range', () => {
+  const c = loadConfig({ ...base, NODE_ENV: 'development', OTP_FIXED_CODE: '123456', OTP_FIXED_CODE_RANGE: '+919999900000-+919999900010' });
+  expect(c.otpFixedRange).toEqual({ from: 919999900000, to: 919999900010 });
+  expect(loadConfig({ ...base, NODE_ENV: 'development', OTP_FIXED_CODE: '123456' }).otpFixedRange).toBeNull();
+});
+test('OTP_FIXED_CODE_RANGE must be "+91XXXXXXXXXX-+91XXXXXXXXXX" with from <= to', () => {
+  const dev = { ...base, NODE_ENV: 'development', OTP_FIXED_CODE: '123456' };
+  expect(() => loadConfig({ ...dev, OTP_FIXED_CODE_RANGE: '+91999990010' })).toThrow('OTP_FIXED_CODE_RANGE');
+  expect(() => loadConfig({ ...dev, OTP_FIXED_CODE_RANGE: '+919999900010-+919999900000' })).toThrow('OTP_FIXED_CODE_RANGE');
+});
+test('a fixed-code range is also refused in production without the opt-in', () => {
+  expect(() => loadConfig({ ...base, NODE_ENV: 'production', OTP_FIXED_CODE: '123456', OTP_FIXED_CODE_RANGE: '+919999900000-+919999900010' })).toThrow('not allowed in production');
+});

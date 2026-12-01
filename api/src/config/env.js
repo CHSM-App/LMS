@@ -14,6 +14,13 @@ function loadConfig(env = process.env) {
     if (!/^\d{6}$/.test(otpFixedCode)) throw new Error('OTP_FIXED_CODE must be 6 digits');
     if (env.NODE_ENV === 'production' && !fixedOtpInProduction) throw new Error('OTP_FIXED_CODE is not allowed in production');
   }
+  // Optional: the fixed code applies only to mobiles in this range (demo/seed numbers). Same production guard as OTP_FIXED_CODE.
+  let otpFixedRange = null;
+  if (otpFixedCode && env.OTP_FIXED_CODE_RANGE) {
+    const m = /^\+91(\d{10})-\+91(\d{10})$/.exec(env.OTP_FIXED_CODE_RANGE);
+    if (!m || Number(m[1]) > Number(m[2])) throw new Error('OTP_FIXED_CODE_RANGE must look like +919999900000-+919999900010 (from <= to)');
+    otpFixedRange = { from: Number('91' + m[1]), to: Number('91' + m[2]) };
+  }
   return {
     // iisnode (Plesk on Windows) passes a named pipe in PORT, not a number: keep it as a string.
     port: !env.PORT ? 4000 : /^\d+$/.test(env.PORT) ? Number(env.PORT) : env.PORT,
@@ -37,6 +44,7 @@ function loadConfig(env = process.env) {
     },
     otpSecret: env.OTP_SECRET,
     otpFixedCode,
+    otpFixedRange,
     downloadKeySecret: env.DOWNLOAD_KEY_SECRET || env.OTP_SECRET,
     fileSigningSecret: env.FILE_SIGNING_SECRET || env.OTP_SECRET,
     webOrigin: env.WEB_ORIGIN,

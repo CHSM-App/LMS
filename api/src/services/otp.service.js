@@ -17,11 +17,20 @@ const RESEND_AFTER_SEC = 30;
 const hash = (mobile, purpose, code) =>
   crypto.createHmac('sha256', process.env.OTP_SECRET).update(`${mobile}|${purpose}|${code}`).digest();
 
-const generate = () => config().otpFixedCode || String(crypto.randomInt(0, 1000000)).padStart(6, '0');
+// The fixed code (dev/demo) applies to every number, or only to the OTP_FIXED_CODE_RANGE numbers when that is set.
+function usesFixedCode(mobile) {
+  const { otpFixedCode, otpFixedRange } = config();
+  if (!otpFixedCode) return false;
+  if (!otpFixedRange) return true;
+  const n = Number(String(mobile).replace(/\D/g, ''));
+  return n >= otpFixedRange.from && n <= otpFixedRange.to;
+}
+
+const generate = (mobile) => (usesFixedCode(mobile) ? config().otpFixedCode : String(crypto.randomInt(0, 1000000)).padStart(6, '0'));
 
 // Sends a new OTP. Same response for known and unknown numbers.
 async function send(mobile, purpose) {
-  const code = generate();
+  const code = generate(mobile);
   const now = clock.now();
   await withTransaction(async (tx) => {
     const row = await one(
@@ -59,9 +68,11 @@ async function send(mobile, purpose) {
     }
   });
   try {
-    await otpSender().send(mobile, code, purpose);
+    // Demo numbers with a fixed code are not real WhatsApp users: nothing to deliver.
+    if (!(usesFixedCode(mobile) && config().otpFixedRange)) await otpSender().send(mobile, code, purpose);
   } catch (err) {
     // Provider outage: the code was never delivered, so it must not count toward the limit.
+    logger.error({ event: 'otp_provider_failed', provider: process.env.OTP_PROVIDER, mobile: maskMobile(mobile), reason: err.message });
     await query(
       `UPDATE TOP (1) dbo.otp_codes SET resend_count = CASE WHEN resend_count > 0 THEN resend_count - 1 ELSE 0 END, consumed_at = @now
        WHERE otp_id = (SELECT MAX(otp_id) FROM dbo.otp_codes WHERE mobile = @m AND purpose = @p)`,
@@ -102,4 +113,4 @@ async function verify(mobile, purpose, code, tx) {
   return true;
 }
 
-module.exports = { send, verify, generate, MAX_SENDS, MAX_ATTEMPTS };
+module.exports = { send, verify, generate, usesFixedCode, MAX_SENDS, MAX_ATTEMPTS };

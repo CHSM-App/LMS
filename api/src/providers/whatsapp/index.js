@@ -16,6 +16,10 @@ const TEMPLATE_PARAMS = {
   enrollment_approved: ['course', 'batch'],
   subscription_reminder: ['name', 'end'],
 };
+// Meta templates created with named variables need each parameter's name (the names used in the Meta template).
+const META_PARAM_NAMES = {
+  demo_scheduled: { name: 'student_name', course: 'course_name', date: 'demo_date', time: 'demo_time', link: 'meeting_link' },
+};
 const LANGS = { en: 'en', mr: 'mr', hi: 'hi' };
 
 const consoleProvider = {
@@ -30,7 +34,10 @@ const consoleProvider = {
 
 function templateBody(template, lang, vars = {}) {
   const name = process.env[`WHATSAPP_TEMPLATE_${template.toUpperCase()}`] || template;
-  const params = (TEMPLATE_PARAMS[template] || []).map((k) => ({ type: 'text', text: String(vars[k] ?? '') }));
+  const names = META_PARAM_NAMES[template] || {};
+  const params = (TEMPLATE_PARAMS[template] || []).map((k) => ({
+    type: 'text', ...(names[k] ? { parameter_name: names[k] } : {}), text: String(vars[k] ?? ''),
+  }));
   return { name, language: { code: LANGS[lang] || 'en' }, components: [{ type: 'body', parameters: params }] };
 }
 
@@ -41,7 +48,7 @@ const metaProvider = {
     const payload = template
       ? { messaging_product: 'whatsapp', to, type: 'template', template: templateBody(template, lang, vars) }
       : { messaging_product: 'whatsapp', to, type: 'text', text: { body: text } };
-    const res = await fetch(`https://graph.facebook.com/v20.0/${process.env.WHATSAPP_PHONE_NUMBER_ID}/messages`, {
+    const res = await fetch(`https://graph.facebook.com/${process.env.WA_API_VERSION || 'v25.0'}/${process.env.WHATSAPP_PHONE_NUMBER_ID}/messages`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${process.env.WHATSAPP_TOKEN}`, 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),

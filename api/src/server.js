@@ -6,7 +6,7 @@ const jobs = require('./jobs');
 
 const cfg = config();
 if (cfg.fixedOtpInProduction) {
-  console.warn('WARNING: OTP_FIXED_CODE is active in production (ALLOW_FIXED_OTP_IN_PRODUCTION=true). Anyone can log in as any user. Test servers only: remove both settings before real use.');
+  console.warn('WARNING: OTP_FIXED_CODE is active in production (ALLOW_FIXED_OTP_IN_PRODUCTION=true). Anyone who knows a number in OTP_FIXED_CODE_RANGE (or any number, if no range is set) can log in as it. Test servers only: remove both settings before real use.');
 }
 const app = createApp();
 const host = process.env.HOST || '0.0.0.0'; // reachable from other devices on the network

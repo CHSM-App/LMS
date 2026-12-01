@@ -83,6 +83,90 @@ describe('SMSALA OTP', () => {
   });
 });
 
+describe('Meta OTP', () => {
+  const URL = 'https://graph.facebook.com/v25.0/555/messages';
+  beforeEach(() => {
+    process.env.WHATSAPP_TOKEN = 'meta-token';
+    process.env.WHATSAPP_PHONE_NUMBER_ID = '555';
+    process.env.WA_API_VERSION = 'v25.0';
+    process.env.WHATSAPP_TEMPLATE_OTP = 'qless_otp';
+  });
+  const meta = () => require('../../src/providers/otp/meta');
+
+  test('sends the authentication template with the code, the purpose and the copy-code button', async () => {
+    http.reply(URL, 200, { messages: [{ id: 'wamid.1' }] });
+    await meta().send('+919812345678', '123456', 'login');
+    expect(http.calls[0].headers.authorization).toBe('Bearer meta-token');
+    expect(http.calls[0].body).toEqual({
+      messaging_product: 'whatsapp',
+      to: '919812345678',
+      type: 'template',
+      template: {
+        name: 'qless_otp',
+        language: { code: 'en_US' },
+        components: [
+          { type: 'body', parameters: [{ type: 'text', text: '123456' }, { type: 'text', text: 'Login' }] },
+          { type: 'button', sub_type: 'url', index: '0', parameters: [{ type: 'text', text: '123456' }] },
+        ],
+      },
+    });
+  });
+
+  test('an HTTP error throws without the token or the code', async () => {
+    http.reply(URL, 400, { error: { message: 'Bad template' } });
+    const err = await meta().send('+919812345678', '123456').catch((e) => e);
+    expect(err.message).toContain('400');
+    expect(err.message).not.toContain('meta-token');
+    expect(err.message).not.toContain('123456');
+  });
+
+  test('a missing token throws without calling the API', async () => {
+    delete process.env.WHATSAPP_TOKEN;
+    await expect(meta().send('+919812345678', '123456')).rejects.toThrow('WHATSAPP_TOKEN');
+    expect(http.calls).toHaveLength(0);
+  });
+
+  test('OTP_PROVIDER=meta selects it', () => {
+    process.env.OTP_PROVIDER = 'meta';
+    expect(require('../../src/providers/otp').otpSender().name).toBe('meta');
+  });
+});
+
+describe('Meta WhatsApp templates', () => {
+  const URL = 'https://graph.facebook.com/v25.0/555/messages';
+  beforeEach(() => {
+    process.env.WHATSAPP_PROVIDER = 'meta';
+    process.env.WHATSAPP_TOKEN = 'meta-token';
+    process.env.WHATSAPP_PHONE_NUMBER_ID = '555';
+    process.env.WA_API_VERSION = 'v25.0';
+    process.env.WHATSAPP_TEMPLATE_DEMO_SCHEDULED = 'lms_demo_scheduled';
+  });
+
+  test('demo_scheduled sends its named parameters', async () => {
+    http.reply(URL, 200, { messages: [{ id: 'wamid.1' }] });
+    await require('../../src/providers/whatsapp').send('+919812345678', 'x', {
+      template: 'demo_scheduled',
+      lang: 'en',
+      vars: { name: 'Rahul', course: 'Flutter', date: '5 Dec 2026', time: '11:00 AM', link: 'https://meet.example.com/a' },
+    });
+    expect(http.calls[0].headers.authorization).toBe('Bearer meta-token');
+    expect(http.calls[0].body.template).toEqual({
+      name: 'lms_demo_scheduled',
+      language: { code: 'en' },
+      components: [{
+        type: 'body',
+        parameters: [
+          { type: 'text', parameter_name: 'student_name', text: 'Rahul' },
+          { type: 'text', parameter_name: 'course_name', text: 'Flutter' },
+          { type: 'text', parameter_name: 'demo_date', text: '5 Dec 2026' },
+          { type: 'text', parameter_name: 'demo_time', text: '11:00 AM' },
+          { type: 'text', parameter_name: 'meeting_link', text: 'https://meet.example.com/a' },
+        ],
+      }],
+    });
+  });
+});
+
 describe('SMSALA WhatsApp templates', () => {
   const URL = 'https://api2.smsala.com/whatsapp/SendMessage';
   const wa = () => require('../../src/providers/whatsapp');
@@ -147,7 +231,7 @@ describe('WhatsApp Cloud API', () => {
 
   test('sends an approved template with the params in order and the user language', async () => {
     process.env.WHATSAPP_TEMPLATE_LIVE_CLASS = 'lms_live_class_v2';
-    http.reply('https://graph.facebook.com/v20.0/555/messages', 200, { messages: [{ id: 'wamid.1' }] });
+    http.reply('https://graph.facebook.com/v25.0/555/messages', 200, { messages: [{ id: 'wamid.1' }] });
     await require('../../src/providers/whatsapp').send('+919812345678', 'ignored text', {
       template: 'live_class', lang: 'mr', vars: { topic: 'Algebra', course: 'Maths', date: '2026-06-15', time: '09:00', link: 'https://meet.google.com/abc-defg-hij' },
     });
