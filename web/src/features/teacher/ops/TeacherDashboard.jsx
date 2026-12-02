@@ -17,6 +17,42 @@ const SHORTCUTS = [
   { to: '/teacher/profile', label: 'teacherDash.shortcutProfile', icon: 'user' },
 ];
 
+const SETUP_STEPS = [
+  { key: 'profileDone', to: '/teacher/profile', title: 'teacherDash.setup.profile', hint: 'teacherDash.setup.profileHint' },
+  { key: 'hasCourse', to: '/teacher/courses', title: 'teacherDash.setup.course', hint: 'teacherDash.setup.courseHint' },
+];
+
+// Get started checklist for a new teacher. Hidden once every step is done.
+function SetupChecklist({ setup }) {
+  const { t } = useTranslation();
+  if (!setup) return null;
+  const done = SETUP_STEPS.filter((s) => setup[s.key]).length;
+  if (done === SETUP_STEPS.length) return null;
+  return (
+    <Card title={t('teacherDash.setup.title')}>
+      <p className="muted">{t('teacherDash.setup.subtitle')}</p>
+      <p className="setup__progress">{t('teacherDash.setup.progress', { done, total: SETUP_STEPS.length })}</p>
+      <ol className="setup">
+        {SETUP_STEPS.map((s, i) => {
+          const ok = !!setup[s.key];
+          return (
+            <li key={s.key}>
+              <Link to={s.to} className={`setup__step${ok ? ' setup__step--done' : ''}`}>
+                <span className="setup__mark">{ok ? <Icon name="check" size={16} /> : i + 1}</span>
+                <span className="setup__text">
+                  <span className="setup__title">{t(s.title)}</span>
+                  <span className="setup__hint">{t(s.hint)}</span>
+                </span>
+                {ok ? <span className="setup__done">{t('teacherDash.setup.done')}</span> : <Icon name="arrow" size={16} />}
+              </Link>
+            </li>
+          );
+        })}
+      </ol>
+    </Card>
+  );
+}
+
 // "Who is waiting for me?" — requests, doubts, today's classes, active students.
 export default function TeacherDashboard() {
   const { t, i18n } = useTranslation();
@@ -43,6 +79,7 @@ export default function TeacherDashboard() {
           </>
         )}
       />
+      <SetupChecklist setup={d.setup} />
       <div className="kpis">
         {tiles.map((tile) => {
           const flag = tile.action && tile.value > 0;

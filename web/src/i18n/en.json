@@ -419,7 +419,9 @@
     "moveUp": "Move {{name}} up",
     "moveDown": "Move {{name}} down",
     "empty": "No subjects yet",
-    "emptyBody": "Add a subject, then modules, then lessons."
+    "emptyBody": "Add a module, then add lessons to it.",
+    "modules": "Modules",
+    "defaultSubject": "Course"
   },
   "batches": {
     "intro": "Batches group students by timing. Every batch sees the same lessons; live classes and exams can target one batch.",
@@ -755,7 +757,17 @@
     "shortcutQuestions": "Add questions",
     "shortcutExam": "Create a test",
     "shortcutAttendance": "Check attendance",
-    "shortcutProfile": "Edit public profile"
+    "shortcutProfile": "Edit public profile",
+    "setup": {
+      "title": "Get started",
+      "subtitle": "Two quick steps and students can find you.",
+      "progress": "{{done}} of {{total}} done",
+      "done": "Done",
+      "profile": "Set up your public profile",
+      "profileHint": "Add a short bio and your subjects. This is what students see first.",
+      "course": "Publish your first course",
+      "courseHint": "Add lessons to your course, then publish it so students can find and join it."
+    }
   },
   "subjectsMenu": {
     "find": "Find a subject…",

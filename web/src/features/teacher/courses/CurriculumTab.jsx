@@ -116,7 +116,7 @@ function ContentDialog({ courseId, initial, onSave, onClose, saving, error }) {
   );
 }
 
-export function CurriculumTab({ courseId }) {
+export function CurriculumTab({ courseId, courseTitle }) {
   const { t, i18n } = useTranslation();
   const qc = useQueryClient();
   const toast = useToast();
@@ -136,16 +136,90 @@ export function CurriculumTab({ courseId }) {
     onError: (e) => toast.show({ kind: 'error', message: e.message }),
   });
   const save = (method, path) => (body) => run.mutate({ method, path, body });
+  // Course > Module > Lesson: the first module quietly creates the one hidden subject (named after the course).
+  const firstModule = useMutation({
+    mutationFn: async (body) => {
+      const sub = await api.post(`/teacher/courses/${courseId}/subjects`, { name: (courseTitle || t('curriculum.defaultSubject')).slice(0, 120) });
+      return api.post(`/teacher/subjects/${sub.data.id}/modules`, body);
+    },
+    onSuccess: () => {
+      setDialog(null);
+      refresh();
+    },
+    onError: (e) => toast.show({ kind: 'error', message: e.message }),
+  });
 
   if (q.isLoading) return <Spinner label={t('common.loading')} />;
   if (q.error) return <EmptyState title={q.error.message} action={{ label: t('common.retry'), onClick: q.refetch }} />;
   const { subjects } = q.data.data;
+  const simple = subjects.length <= 1; // one subject = hidden: teachers see Module > Lesson only
+  const subjectBody = (s) => (
+    <>
+        {s.description && <p className="muted">{s.description}</p>}
+        <ol className="curriculum">
+          {s.modules.map((m, mi) => (
+            <li key={m.id} className="curriculum__module">
+              <div className="row row--between">
+                <strong>{m.name}</strong>
+                <span className="row">
+                  <MoveButtons name={m.name} index={mi} count={s.modules.length} onMove={(i, j) => run.mutate({ method: 'put', path: `/teacher/subjects/${s.id}/modules/order`, body: { moduleIds: swap(s.modules, i, j) } })} />
+                  <Button variant="ghost" size="sm" onClick={() => setDialog({ kind: 'module', item: m, subjectId: s.id })}>{t('common.edit')}</Button>
+                  <Button variant="ghost" size="sm" onClick={() => run.mutate({ method: 'del', path: `/teacher/modules/${m.id}` })}>{t('common.delete')}</Button>
+                </span>
+              </div>
+              <ul className="curriculum__contents">
+                {m.contents.map((c, ci) => (
+                  <li key={c.id} className="row row--between">
+                    <span>
+                      <span className="badge badge--neutral">{t(`curriculum.types.${c.type}`)}</span> {c.title}
+                      {c.isFreePreview && <span className="muted"> · {t('curriculum.free')}</span>}
+                      {c.live && sessionsOf(c).length === 0 && <>{' '}<LiveStageBadge stage="unscheduled" /></>}
+                      {c.live && (
+                        <ul className="curriculum__contents">
+                          {sessionsOf(c).map((s) => (
+                            <li key={s.contentId} className="row row--between">
+                              <span>
+                                <LiveStageBadge stage={s.stage} />
+                                <span className="muted"> {s.batch ? s.batch.name : t('content.live.allBatches')} · {formatDateTime(s.startsAt, i18n.language)}</span>
+                              </span>
+                              {s.recording
+                                ? <Button variant="ghost" size="sm" onClick={() => run.mutate({ method: 'del', path: `/teacher/contents/${s.contentId}/recording` })}>{t('content.live.removeRecording')}</Button>
+                                : <Button variant="compact" size="sm" onClick={() => setDialog({ kind: 'recording', item: { ...c, id: s.contentId } })}>{t('content.live.addRecording')}</Button>}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </span>
+                    <span className="row">
+                      {c.live && (
+                        <Button variant="compact" size="sm" onClick={() => setDialog({ kind: 'session', item: c })}>{t('content.live.addBatch')}</Button>
+                      )}
+                      <MoveButtons name={c.title} index={ci} count={m.contents.length} onMove={(i, j) => run.mutate({ method: 'put', path: `/teacher/modules/${m.id}/contents/order`, body: { contentIds: swap(m.contents, i, j) } })} />
+                      <Button variant="ghost" size="sm" onClick={() => setDialog({ kind: 'content', item: c, moduleId: m.id })}>{t('common.edit')}</Button>
+                      <Button variant="ghost" size="sm" onClick={() => (c.live && sessionsOf(c).length ? setDialog({ kind: 'deleteLive', item: c }) : run.mutate({ method: 'del', path: `/teacher/contents/${c.id}` }))}>{t('common.delete')}</Button>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <Button variant="compact" size="sm" onClick={() => setDialog({ kind: 'content', moduleId: m.id })}>{t('curriculum.addContent')}</Button>
+            </li>
+          ))}
+        </ol>
+        <Button variant="compact" size="sm" onClick={() => setDialog({ kind: 'module', subjectId: s.id })}>{t('curriculum.addModule')}</Button>
+    </>
+  );
 
   return (
     <div className="stack">
-      <div className="row"><Button variant="compact" onClick={() => setDialog({ kind: 'subject' })}>{t('curriculum.addSubject')}</Button></div>
-      {subjects.length === 0 && <EmptyState title={t('curriculum.empty')} body={t('curriculum.emptyBody')} />}
-      {subjects.map((s, si) => (
+      {!simple && <div className="row"><Button variant="compact" onClick={() => setDialog({ kind: 'subject' })}>{t('curriculum.addSubject')}</Button></div>}
+      {subjects.length === 0 && (
+        <>
+          <div className="row"><Button variant="compact" onClick={() => setDialog({ kind: 'module', subjectId: null })}>{t('curriculum.addModule')}</Button></div>
+          <EmptyState title={t('curriculum.empty')} body={t('curriculum.emptyBody')} />
+        </>
+      )}
+      {simple && subjects.length === 1 && <Card title={t('curriculum.modules')}>{subjectBody(subjects[0])}</Card>}
+      {!simple && subjects.map((s, si) => (
         <Card
           key={s.id}
           title={s.name}
@@ -157,57 +231,7 @@ export function CurriculumTab({ courseId }) {
             </>
           }
         >
-          {s.description && <p className="muted">{s.description}</p>}
-          <ol className="curriculum">
-            {s.modules.map((m, mi) => (
-              <li key={m.id} className="curriculum__module">
-                <div className="row row--between">
-                  <strong>{m.name}</strong>
-                  <span className="row">
-                    <MoveButtons name={m.name} index={mi} count={s.modules.length} onMove={(i, j) => run.mutate({ method: 'put', path: `/teacher/subjects/${s.id}/modules/order`, body: { moduleIds: swap(s.modules, i, j) } })} />
-                    <Button variant="ghost" size="sm" onClick={() => setDialog({ kind: 'module', item: m, subjectId: s.id })}>{t('common.edit')}</Button>
-                    <Button variant="ghost" size="sm" onClick={() => run.mutate({ method: 'del', path: `/teacher/modules/${m.id}` })}>{t('common.delete')}</Button>
-                  </span>
-                </div>
-                <ul className="curriculum__contents">
-                  {m.contents.map((c, ci) => (
-                    <li key={c.id} className="row row--between">
-                      <span>
-                        <span className="badge badge--neutral">{t(`curriculum.types.${c.type}`)}</span> {c.title}
-                        {c.isFreePreview && <span className="muted"> · {t('curriculum.free')}</span>}
-                        {c.live && sessionsOf(c).length === 0 && <>{' '}<LiveStageBadge stage="unscheduled" /></>}
-                        {c.live && (
-                          <ul className="curriculum__contents">
-                            {sessionsOf(c).map((s) => (
-                              <li key={s.contentId} className="row row--between">
-                                <span>
-                                  <LiveStageBadge stage={s.stage} />
-                                  <span className="muted"> {s.batch ? s.batch.name : t('content.live.allBatches')} · {formatDateTime(s.startsAt, i18n.language)}</span>
-                                </span>
-                                {s.recording
-                                  ? <Button variant="ghost" size="sm" onClick={() => run.mutate({ method: 'del', path: `/teacher/contents/${s.contentId}/recording` })}>{t('content.live.removeRecording')}</Button>
-                                  : <Button variant="compact" size="sm" onClick={() => setDialog({ kind: 'recording', item: { ...c, id: s.contentId } })}>{t('content.live.addRecording')}</Button>}
-                              </li>
-                            ))}
-                          </ul>
-                        )}
-                      </span>
-                      <span className="row">
-                        {c.live && (
-                          <Button variant="compact" size="sm" onClick={() => setDialog({ kind: 'session', item: c })}>{t('content.live.addBatch')}</Button>
-                        )}
-                        <MoveButtons name={c.title} index={ci} count={m.contents.length} onMove={(i, j) => run.mutate({ method: 'put', path: `/teacher/modules/${m.id}/contents/order`, body: { contentIds: swap(m.contents, i, j) } })} />
-                        <Button variant="ghost" size="sm" onClick={() => setDialog({ kind: 'content', item: c, moduleId: m.id })}>{t('common.edit')}</Button>
-                        <Button variant="ghost" size="sm" onClick={() => (c.live && sessionsOf(c).length ? setDialog({ kind: 'deleteLive', item: c }) : run.mutate({ method: 'del', path: `/teacher/contents/${c.id}` }))}>{t('common.delete')}</Button>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-                <Button variant="compact" size="sm" onClick={() => setDialog({ kind: 'content', moduleId: m.id })}>{t('curriculum.addContent')}</Button>
-              </li>
-            ))}
-          </ol>
-          <Button variant="compact" size="sm" onClick={() => setDialog({ kind: 'module', subjectId: s.id })}>{t('curriculum.addModule')}</Button>
+          {subjectBody(s)}
         </Card>
       ))}
 
@@ -225,9 +249,9 @@ export function CurriculumTab({ courseId }) {
         <NameDialog
           title={dialog.item ? t('curriculum.editModule') : t('curriculum.addModule')}
           initial={dialog.item}
-          saving={run.isPending}
           onClose={() => setDialog(null)}
-          onSave={dialog.item ? save('put', `/teacher/modules/${dialog.item.id}`) : save('post', `/teacher/subjects/${dialog.subjectId}/modules`)}
+          saving={run.isPending || firstModule.isPending}
+          onSave={dialog.item ? save('put', `/teacher/modules/${dialog.item.id}`) : dialog.subjectId ? save('post', `/teacher/subjects/${dialog.subjectId}/modules`) : (body) => firstModule.mutate(body)}
         />
       )}
       {dialog?.kind === 'content' && (

@@ -158,3 +158,13 @@ Replaces "Demo requests are unchanged: the visitor gets the Meet link on WhatsAp
 2. The trial is given **once**: a teacher who already has any subscription row gets no second one.
 3. It works like any other subscription: the admin sees it as plan "Trial" in Subscriptions, gets the 7-day expiry reminder, and renews it by adding a paid subscription or changing the dates. When it ends, limited mode applies (see "Teacher subscription expired").
 4. Teachers who registered before this change and have no subscription are not changed; the admin adds one by hand.
+
+## Teachers see Course > Module > Lesson (added 2026-12-02)
+1. The curriculum screen no longer shows "Subject" as a level. A course's subject is already a field on its Details tab, like other platforms (Udemy, Teachable, Coursera).
+2. The first module a teacher adds quietly creates **one hidden subject**, named after the course. All later modules go in it. The database, API, question bank, exams and duplicate course are unchanged.
+3. A course that already has **two or more subjects** keeps showing them, with "Add subject".
+
+## Get started checklist (added 2026-12-02)
+1. A teacher's dashboard shows a **Get started** card until both steps are done: **public profile bio filled**, and **at least one published course**.
+2. `GET /teacher/dashboard` returns `setup: { profileDone, hasCourse }`. The card hides itself when both are true, and comes back if one is undone.
+3. Registration sends the WhatsApp template `teacher_onboard` (one variable: the teacher's name) to teachers who opted in.

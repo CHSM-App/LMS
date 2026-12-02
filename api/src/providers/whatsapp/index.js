@@ -15,6 +15,7 @@ const TEMPLATE_PARAMS = {
   live_class: ['topic', 'course', 'date', 'time', 'link'],
   enrollment_approved: ['course', 'batch'],
   subscription_reminder: ['name', 'end'],
+  teacher_onboard: ['name'],
 };
 // Meta templates created with named variables need each parameter's name (the names used in the Meta template).
 const META_PARAM_NAMES = {

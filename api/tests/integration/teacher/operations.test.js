@@ -290,6 +290,21 @@ describe('doubts, programs and profile', () => {
     expect(d.body.data).toMatchObject({ pendingDemoRequests: 1, pendingEnrollments: 1, openDoubts: 0, activeStudents: 1, todaysClasses: [] });
   });
 
+  test('dashboard setup flags: profile needs a bio, and only a published course counts', async () => {
+    const { t } = await setup();
+    await query('UPDATE dbo.teacher_profiles SET bio = NULL WHERE user_id = @u', { u: T.int(t.user.user_id) });
+    await query('DELETE FROM dbo.teacher_profiles WHERE user_id = @u', { u: T.int(t.user.user_id) });
+    const before = (await t.get('/api/v1/teacher/dashboard')).body.data.setup;
+    expect(before.profileDone).toBe(false);
+    expect((await t.put('/api/v1/teacher/profile', { name: 'Suresh', bio: 'I teach maths for 10 years.' })).status).toBe(200);
+    const after = (await t.get('/api/v1/teacher/dashboard')).body.data.setup;
+    expect(after.profileDone).toBe(true);
+    await query("UPDATE dbo.courses SET status = 'draft' WHERE teacher_id = @u", { u: T.int(t.user.user_id) });
+    expect((await t.get('/api/v1/teacher/dashboard')).body.data.setup.hasCourse).toBe(false);
+    await query("UPDATE dbo.courses SET status = 'published' WHERE teacher_id = @u", { u: T.int(t.user.user_id) });
+    expect((await t.get('/api/v1/teacher/dashboard')).body.data.setup.hasCourse).toBe(true);
+  });
+
   test("dashboard today's classes drop a class once it has ended, so the next one moves up", async () => {
     const { t, courseId } = await setup();
     clock.set(new Date('2026-06-15T05:00:00Z'));

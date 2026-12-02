@@ -80,7 +80,7 @@ async function create(fields, uploads, ip) {
       // Self-registration is auto-approved (DECISIONS.md); admins are told and can block later.
       const user = await createTeacherFromRequest(row, null, tx);
       await notifyAdmins({ key: 'teacherRequest.new', vars: { name: fields.name }, link: '/admin/teachers' }, tx);
-      await notify(user.user_id, { key: 'teacherRequest.accepted', link: '/teacher' }, tx);
+      await notify(user.user_id, { key: 'teacherRequest.accepted', vars: { name: fields.name }, link: '/teacher', whatsapp: { key: 'wa.teacherOnboard', template: 'teacher_onboard' } }, tx);
       return { requestId: row.request_id, status: 'approved' };
     });
   } catch (err) {
@@ -137,7 +137,7 @@ async function accept(id, adminId, ip) {
     const r = await lockPending(id, tx);
     const user = await createTeacherFromRequest(r, adminId, tx);
     await audit({ adminId, action: 'teacher_request.accept', entityType: 'teacher_request', entityId: id, before: { status: 'pending' }, after: { status: 'approved', userId: user.user_id, mobile: maskMobile(r.mobile) }, ip }, tx);
-    await notify(user.user_id, { key: 'teacherRequest.accepted', link: '/teacher' }, tx);
+    await notify(user.user_id, { key: 'teacherRequest.accepted', vars: { name: r.name }, link: '/teacher', whatsapp: { key: 'wa.teacherOnboard', template: 'teacher_onboard' } }, tx);
     return { id, status: 'approved' };
   });
 }

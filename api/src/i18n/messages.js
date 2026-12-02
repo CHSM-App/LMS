@@ -39,6 +39,7 @@ const M = {
     'wa.liveClass': 'Live class {topic} for {course} is on {date} at {time}. Join: {link}',
     'wa.subscriptionReminder': 'Hello {name}, your teacher subscription ends on {end}. Contact the admin to renew.',
     'wa.enrollmentApproved': 'You are enrolled in {course} ({batch}). Open the app to start learning.',
+    'wa.teacherOnboard': 'Welcome {name}! Your teacher account is ready. Log in with your mobile number to open your dashboard.',
   },
   mr: {
     'teacherRequest.new.title': 'नवीन शिक्षकाची नोंदणी',
@@ -79,6 +80,7 @@ const M = {
     'wa.liveClass': '{course} चा थेट वर्ग {topic} {date} रोजी {time} वाजता. सामील व्हा: {link}',
     'wa.subscriptionReminder': 'नमस्कार {name}, तुमची शिक्षक सदस्यता {end} रोजी संपते. नूतनीकरणासाठी प्रशासकाशी संपर्क साधा.',
     'wa.enrollmentApproved': '{course} ({batch}) मध्ये तुमचा प्रवेश झाला. शिकायला सुरुवात करण्यासाठी ॲप उघडा.',
+    'wa.teacherOnboard': 'स्वागत {name}! तुमचे शिक्षक खाते तयार आहे. डॅशबोर्ड उघडण्यासाठी मोबाईल नंबरने लॉग इन करा.',
   },
   hi: {
     'teacherRequest.new.title': 'नए शिक्षक का पंजीकरण',
@@ -119,6 +121,7 @@ const M = {
     'wa.liveClass': '{course} की लाइव क्लास {topic} {date} को {time} बजे। जुड़ें: {link}',
     'wa.subscriptionReminder': 'नमस्ते {name}, आपकी शिक्षक सदस्यता {end} को समाप्त होगी। नवीनीकरण के लिए एडमिन से संपर्क करें।',
     'wa.enrollmentApproved': 'आपका {course} ({batch}) में नामांकन हो गया। पढ़ाई शुरू करने के लिए ऐप खोलें।',
+    'wa.teacherOnboard': 'स्वागत है {name}! आपका शिक्षक खाता तैयार है। डैशबोर्ड खोलने के लिए मोबाइल नंबर से लॉग इन करें।',
   },
 };
 

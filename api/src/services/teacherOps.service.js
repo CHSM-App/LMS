@@ -182,7 +182,9 @@ async function dashboard(teacherId) {
     `SELECT
        (SELECT COUNT(*) FROM dbo.demo_requests WHERE teacher_id = @t AND status = 'pending') AS pendingDemoRequests,
        (SELECT COUNT(*) FROM dbo.enrollments WHERE teacher_id = @t AND status = 'pending') AS pendingEnrollments,
-       (SELECT COUNT(*) FROM dbo.doubts d JOIN dbo.courses c ON c.course_id = d.course_id WHERE c.teacher_id = @t AND d.status = 'open') AS openDoubts`,
+       (SELECT COUNT(*) FROM dbo.doubts d JOIN dbo.courses c ON c.course_id = d.course_id WHERE c.teacher_id = @t AND d.status = 'open') AS openDoubts,
+       CASE WHEN EXISTS (SELECT 1 FROM dbo.teacher_profiles WHERE user_id = @t AND LTRIM(RTRIM(COALESCE(bio, N''))) <> N'') THEN 1 ELSE 0 END AS profileDone,
+       CASE WHEN EXISTS (SELECT 1 FROM dbo.courses WHERE teacher_id = @t AND status = 'published') THEN 1 ELSE 0 END AS hasCourse`,
     { t: T.int(teacherId) },
   );
   const today = todayIST();
@@ -197,8 +199,10 @@ async function dashboard(teacherId) {
     { t: T.int(teacherId), s: T.datetime(start), e: T.datetime(end), now: T.datetime(clock.now()) },
   );
   const active = await studentCount.countActiveByTeacher([teacherId]);
+  const { profileDone, hasCourse, ...tiles } = counts;
   return {
-    ...counts,
+    ...tiles,
+    setup: { profileDone: !!profileDone, hasCourse: !!hasCourse },
     activeStudents: active.get(teacherId) || 0,
     todaysClasses: classes.map((c) => ({ id: c.live_class_id, topic: c.topic, startsAt: c.starts_at, durationMin: c.duration_min, meetLink: c.meet_link, status: c.status, course: c.course_title, batch: c.batch_name })),
   };

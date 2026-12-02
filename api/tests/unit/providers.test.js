@@ -249,6 +249,7 @@ describe('WhatsApp Cloud API', () => {
   });
 
   test('the template name defaults to the template key', async () => {
+    delete process.env.WHATSAPP_TEMPLATE_SUBSCRIPTION_REMINDER; // a real .env may override it
     http.reply('https://graph.facebook.com', 200, {});
     await require('../../src/providers/whatsapp').send('+919812345678', 'x', { template: 'subscription_reminder', lang: 'en', vars: { name: 'Suresh', end: '2026-07-01' } });
     expect(http.calls[0].body.template.name).toBe('subscription_reminder');

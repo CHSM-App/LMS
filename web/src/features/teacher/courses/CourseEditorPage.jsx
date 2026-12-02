@@ -162,7 +162,7 @@ export default function CourseEditorPage() {
       </div>
       <div role="tabpanel">
         {tab === 'details' && <DetailsTab key={course.id} course={course} onSaved={refresh} />}
-        {tab === 'curriculum' && <CurriculumTab courseId={course.id} />}
+        {tab === 'curriculum' && <CurriculumTab courseId={course.id} courseTitle={course.title} />}
         {tab === 'batches' && <BatchesTab courseId={course.id} />}
       </div>
     </>
