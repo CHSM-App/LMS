@@ -168,3 +168,9 @@ Replaces "Demo requests are unchanged: the visitor gets the Meet link on WhatsAp
 1. A teacher's dashboard shows a **Get started** card until both steps are done: **public profile bio filled**, and **at least one published course**.
 2. `GET /teacher/dashboard` returns `setup: { profileDone, hasCourse }`. The card hides itself when both are true, and comes back if one is undone.
 3. Registration sends the WhatsApp template `teacher_onboard` (one variable: the teacher's name) to teachers who opted in.
+
+## Live classes in the app run in a native LiveKit room (added 2026-12-03)
+1. The mobile app no longer shows the live class in a WebView. A native Flutter room (`livekit_client`) shows video, Mic, Camera, **Share screen**, Chat and Leave. Reason: Android WebView cannot share the screen.
+2. **Share screen is for everyone** in the room (teacher and student), like the website. Android only; iOS is not built.
+3. A student joins with mic and camera off; a teacher joins as host with them on. The teacher can **Start class** and **End class** (for everyone) from the app for a LiveKit class. A Meet link class still opens outside the app.
+4. `livekit_client` is pinned to 2.13.0: 2.14+ needs `livekit_ffi`, whose build hook fails when the Flutter SDK path has a space.

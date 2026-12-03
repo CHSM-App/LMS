@@ -178,8 +178,16 @@ class LiveKitRoomSession extends ChangeNotifier implements RoomSession {
     _connected = false;
   }
 
+  bool _disposed = false;
+
+  @override
+  void notifyListeners() {
+    if (!_disposed) super.notifyListeners(); // LiveKit events can arrive after the screen closed
+  }
+
   @override
   void dispose() {
+    _disposed = true;
     unawaited(_room.dispose());
     super.dispose();
   }
