@@ -11,6 +11,8 @@ import '../../presentation/providers/teacher_providers.dart';
 import '../../presentation/viewModels/teacher_viewmodels.dart';
 import '../../widgets/app_widgets.dart';
 import '../../widgets/skeleton.dart';
+import '../live/live_room_screen.dart';
+import '../student/widgets/common.dart' show externalOpenerProvider;
 import 'live_class_form_screen.dart';
 import 'live_schedule_screen.dart';
 import 'demo_link_dialog.dart';
@@ -21,6 +23,23 @@ String _iso(DateTime d) => DateFormat('yyyy-MM-dd').format(d);
 Future<void> _open(String url) => launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
 
 void _snack(BuildContext context, String message) => ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+
+/// A LiveKit class has a "livekit:" link: the teacher starts it (host room in the app). Anything else is a Meet link.
+String _joinLabel(AppLocalizations l, String link) => link.startsWith('livekit:') ? l.tStartClass : l.join;
+
+Future<void> _joinClass(BuildContext context, WidgetRef ref, {required int id, required String topic, required String link}) async {
+  if (!link.startsWith('livekit:')) return ref.read(externalOpenerProvider)(link);
+  final repo = ref.read(teacherRepositoryProvider);
+  try {
+    final room = await repo.startLiveClass(id);
+    if (!context.mounted) return;
+    await Navigator.of(context).push<void>(MaterialPageRoute(
+      builder: (_) => LiveRoomScreen(url: room.url, token: room.token, title: topic, host: true, onEnd: () => repo.endLiveClass(id)),
+    ));
+  } on ApiException catch (e) {
+    if (context.mounted) _snack(context, e.message);
+  }
+}
 
 /// Asks the teacher for a Google Meet link. Returns the trimmed link, or null when cancelled.
 /// Returned by [_askMeetLink] when the teacher chose "Generate link" instead of pasting one.
@@ -135,7 +154,7 @@ class _DashboardTabState extends ConsumerState<DashboardTab> {
                 title: Text(c.topic),
                 subtitle: Text('${c.course}${c.batch != null ? ' · ${c.batch}' : ''}'),
                 trailing: c.meetLink != null
-                    ? AppButton(label: l.join, onPressed: () => _open(c.meetLink!))
+                    ? AppButton(label: _joinLabel(l, c.meetLink!), onPressed: () => _joinClass(context, ref, id: c.id, topic: c.topic, link: c.meetLink!))
                     : AppButton(
                         label: l.tAddMeetLink,
                         variant: AppButtonVariant.secondary,
@@ -479,7 +498,8 @@ class _ClassesTabState extends ConsumerState<ClassesTab> {
             _ClassCard(
               c: c,
               when: _when(context, c.startsAt),
-              onJoin: c.status != 'cancelled' && c.meetLink != null ? () => _open(c.meetLink!) : null,
+              onJoin: c.status != 'cancelled' && c.meetLink != null ? () => _joinClass(context, ref, id: c.id, topic: c.topic, link: c.meetLink!) : null,
+              joinLabel: c.meetLink == null ? l.join : _joinLabel(l, c.meetLink!),
               onAddLink: !c.needsMeetLink
                   ? null
                   : () async {
@@ -678,11 +698,12 @@ class _StatTile extends StatelessWidget {
 
 /// One live class: topic and status, time, course and batch, then the actions in a row.
 class _ClassCard extends StatelessWidget {
-  const _ClassCard({required this.c, required this.when, required this.onJoin, required this.onAddLink, required this.onAttendance, this.onEdit, this.onCancel});
+  const _ClassCard({required this.c, required this.when, required this.onJoin, required this.joinLabel, required this.onAddLink, required this.onAttendance, this.onEdit, this.onCancel});
 
   final LiveClass c;
   final String when;
   final VoidCallback? onJoin;
+  final String joinLabel;
   final VoidCallback? onAddLink;
   final VoidCallback onAttendance;
   final VoidCallback? onEdit;
@@ -738,7 +759,7 @@ class _ClassCard extends StatelessWidget {
                   Row(
                     children: [
                       if (onJoin != null) ...[
-                        Expanded(child: AppButton(label: l.join, expand: true, dense: true, onPressed: onJoin)),
+                        Expanded(child: AppButton(label: joinLabel, expand: true, dense: true, onPressed: onJoin)),
                         const SizedBox(width: AppTokens.spaceS2),
                       ],
                       if (onAddLink != null) ...[

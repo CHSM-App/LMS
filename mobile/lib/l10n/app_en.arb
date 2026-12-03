@@ -592,5 +592,6 @@
   "liveRoomFailed": "Could not join the class. Please try again.",
   "liveChatHint": "Type a message",
   "liveSharingNoticeTitle": "Sharing your screen",
-  "liveSharingNoticeText": "Everyone in the class can see your screen."
+  "liveSharingNoticeText": "Everyone in the class can see your screen.",
+  "tStartClass": "Start class"
 }

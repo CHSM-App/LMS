@@ -12,6 +12,12 @@ class FakeTeacherRepo implements TeacherRepository {
   Future<void> cancelLiveClass(int id) async {}
 
   @override
+  Future<({String url, String token})> startLiveClass(int id) async => (url: 'wss://x', token: 't');
+
+  @override
+  Future<void> endLiveClass(int id) async {}
+
+  @override
   Future<void> generateClassLink(int liveClassId) async => meetLinks[liveClassId] = 'https://meet.google.com/xyz-abcd-efg';
 
   @override

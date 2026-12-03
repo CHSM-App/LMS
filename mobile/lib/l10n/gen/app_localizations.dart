@@ -2091,6 +2091,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Everyone in the class can see your screen.'**
   String get liveSharingNoticeText;
+
+  /// No description provided for @tStartClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Start class'**
+  String get tStartClass;
 }
 
 class _AppLocalizationsDelegate

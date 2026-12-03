@@ -331,5 +331,6 @@
   "liveRoomFailed": "क्लासमध्ये सामील होता आले नाही. कृपया पुन्हा प्रयत्न करा.",
   "liveChatHint": "संदेश लिहा",
   "liveSharingNoticeTitle": "तुमची स्क्रीन शेअर होत आहे",
-  "liveSharingNoticeText": "क्लासमधील सर्वांना तुमची स्क्रीन दिसत आहे."
+  "liveSharingNoticeText": "क्लासमधील सर्वांना तुमची स्क्रीन दिसत आहे.",
+  "tStartClass": "क्लास सुरू करा"
 }

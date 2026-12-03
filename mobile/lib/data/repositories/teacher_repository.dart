@@ -18,6 +18,12 @@ abstract class TeacherRepository {
   /// Creates a live class (id null) or updates one. batchId null = all batches of the course.
   Future<void> saveLiveClass({int? id, required int courseId, int? batchId, required String topic, required DateTime startsAt, required int durationMin, String? meetLink, String status = 'scheduled'});
   Future<void> cancelLiveClass(int id);
+
+  /// Starts a LiveKit class as host: the room url and a host token (POST /teacher/live-classes/{id}/start).
+  Future<({String url, String token})> startLiveClass(int id);
+
+  /// Ends a LiveKit class for everyone (idempotent).
+  Future<void> endLiveClass(int id);
   Future<List<TeacherCourseRef>> courses();
   Future<List<LiveScheduleRow>> liveSchedule(int courseId, int batchId);
   /// dates: slotId -> start time. All lessons are scheduled for the batch in one call (all or nothing).
@@ -104,6 +110,16 @@ class ApiTeacherRepository implements TeacherRepository {
 
   @override
   Future<void> cancelLiveClass(int id) => api.delete('/teacher/live-classes/$id');
+
+  @override
+  Future<({String url, String token})> startLiveClass(int id) async {
+    final data = await api.post('/teacher/live-classes/$id/start');
+    final lk = (data as Map<String, dynamic>)['livekit'] as Map<String, dynamic>;
+    return (url: lk['url'] as String, token: lk['token'] as String);
+  }
+
+  @override
+  Future<void> endLiveClass(int id) => api.post('/teacher/live-classes/$id/end');
 
   @override
   Future<List<TeacherCourseRef>> courses() async => _list(await api.get('/teacher/courses')).map(TeacherCourseRef.fromJson).toList();

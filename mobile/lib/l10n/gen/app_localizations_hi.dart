@@ -1101,4 +1101,7 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get liveSharingNoticeText =>
       'क्लास में सभी आपकी स्क्रीन देख सकते हैं।';
+
+  @override
+  String get tStartClass => 'क्लास शुरू करें';
 }
