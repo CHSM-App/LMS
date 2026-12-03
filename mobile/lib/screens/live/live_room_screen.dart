@@ -121,7 +121,7 @@ class _LiveRoomScreenState extends ConsumerState<LiveRoomScreen> {
             }
             return Column(children: [
               Expanded(child: _Grid(tiles: _session.tiles)),
-              _Controls(session: _session, host: widget.host, l: l, onShare: () => _toggleShare(l), onChat: _openChat, onLeave: _leave, onEnd: _end),
+              _Controls(session: _session, host: widget.host, l: l, onFlip: _session.flipCamera, onShare: () => _toggleShare(l), onChat: _openChat, onLeave: _leave, onEnd: _end),
             ]);
           },
         ),
@@ -210,11 +210,11 @@ class _Tile extends StatelessWidget {
 }
 
 class _Controls extends StatelessWidget {
-  const _Controls({required this.session, required this.host, required this.l, required this.onShare, required this.onChat, required this.onLeave, required this.onEnd});
+  const _Controls({required this.session, required this.host, required this.l, required this.onShare, required this.onFlip, required this.onChat, required this.onLeave, required this.onEnd});
   final RoomSession session;
   final bool host;
   final AppLocalizations l;
-  final VoidCallback onShare, onChat, onLeave, onEnd;
+  final VoidCallback onShare, onFlip, onChat, onLeave, onEnd;
 
   // A round button with its label under it. `on` = filled white (active); `danger` = red.
   Widget _btn(IconData icon, String label, VoidCallback onTap, {bool on = false, bool danger = false}) {
@@ -244,6 +244,7 @@ class _Controls extends StatelessWidget {
       child: Row(children: [
         _btn(session.micOn ? Icons.mic : Icons.mic_off, l.liveMic, () => session.setMic(!session.micOn), on: session.micOn),
         _btn(session.camOn ? Icons.videocam : Icons.videocam_off, l.liveCamera, () => session.setCamera(!session.camOn), on: session.camOn),
+        if (session.camOn) _btn(Icons.flip_camera_android, l.liveFlip, onFlip),
         _btn(session.sharing ? Icons.stop_screen_share : Icons.screen_share, session.sharing ? l.liveStopShare : l.liveShareScreen, onShare, on: session.sharing),
         _btn(Icons.chat_bubble_outline, l.liveChat, onChat),
         if (host) _btn(Icons.stop_circle_outlined, l.liveEndClass, onEnd, danger: true),

@@ -1110,4 +1110,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get liveYou => 'आप';
+
+  @override
+  String get liveFlip => 'पलटें';
 }

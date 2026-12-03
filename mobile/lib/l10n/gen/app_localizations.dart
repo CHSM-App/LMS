@@ -2109,6 +2109,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You'**
   String get liveYou;
+
+  /// No description provided for @liveFlip.
+  ///
+  /// In en, this message translates to:
+  /// **'Flip'**
+  String get liveFlip;
 }
 
 class _AppLocalizationsDelegate

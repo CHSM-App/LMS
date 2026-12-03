@@ -334,5 +334,6 @@
   "liveSharingNoticeText": "क्लास में सभी आपकी स्क्रीन देख सकते हैं।",
   "tStartClass": "क्लास शुरू करें",
   "liveBadge": "लाइव",
-  "liveYou": "आप"
+  "liveYou": "आप",
+  "liveFlip": "पलटें"
 }

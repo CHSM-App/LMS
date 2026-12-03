@@ -97,6 +97,17 @@ void main() {
     expect(find.text('End class'), findsNothing);
   });
 
+  testWidgets('Flip camera switches front and back, and only shows while the camera is on', (t) async {
+    final s = FakeRoomSession();
+    await open(t, const LiveRoomScreen(url: 'wss://x', token: 't', title: 'A'), s);
+    expect(find.text('Flip'), findsNothing);
+    await t.tap(find.text('Camera'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Flip'));
+    await t.pumpAndSettle();
+    expect(s.calls, contains('flip'));
+  });
+
   testWidgets('chat opens, sends a message and shows it', (t) async {
     final s = FakeRoomSession();
     await open(t, const LiveRoomScreen(url: 'wss://x', token: 't', title: 'A'), s);

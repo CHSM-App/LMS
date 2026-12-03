@@ -43,6 +43,9 @@ abstract class RoomSession implements Listenable {
   Future<void> setMic(bool on);
   Future<void> setCamera(bool on);
 
+  /// Switches between the front and the back camera (phones).
+  Future<void> flipCamera();
+
   /// Starts or stops screen share. Returns false when the person did not allow screen capture.
   Future<bool> setScreenShare(bool on, {String? noticeTitle, String? noticeText});
   Future<void> sendChat(String text);
@@ -134,6 +137,18 @@ class LiveKitRoomSession extends ChangeNotifier implements RoomSession {
   @override
   Future<void> setCamera(bool on) async {
     await _room.localParticipant?.setCameraEnabled(on);
+    notifyListeners();
+  }
+
+  bool _backCamera = false;
+
+  @override
+  Future<void> flipCamera() async {
+    final pub = _room.localParticipant?.videoTrackPublications.where((p) => p.source == TrackSource.camera).firstOrNull;
+    final track = pub?.track;
+    if (track == null) return;
+    _backCamera = !_backCamera;
+    await track.setCameraPosition(_backCamera ? CameraPosition.back : CameraPosition.front);
     notifyListeners();
   }
 

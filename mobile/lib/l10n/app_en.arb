@@ -595,5 +595,6 @@
   "liveSharingNoticeText": "Everyone in the class can see your screen.",
   "tStartClass": "Start class",
   "liveBadge": "LIVE",
-  "liveYou": "You"
+  "liveYou": "You",
+  "liveFlip": "Flip"
 }

@@ -54,6 +54,9 @@ class FakeRoomSession extends ChangeNotifier implements RoomSession {
   }
 
   @override
+  Future<void> flipCamera() async => calls.add('flip');
+
+  @override
   Future<bool> setScreenShare(bool on, {String? noticeTitle, String? noticeText}) async {
     calls.add('share:$on');
     if (on && !screenShareAllowed) return false;

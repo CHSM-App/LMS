@@ -1110,4 +1110,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get liveYou => 'You';
+
+  @override
+  String get liveFlip => 'Flip';
 }
