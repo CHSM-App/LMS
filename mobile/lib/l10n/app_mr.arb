@@ -335,5 +335,6 @@
   "tStartClass": "क्लास सुरू करा",
   "liveBadge": "लाइव्ह",
   "liveYou": "तुम्ही",
-  "liveFlip": "फिरवा"
+  "liveFlip": "फिरवा",
+  "liveParticipants": "{n, plural, =1{१ सहभागी} other{{n} सहभागी}}"
 }

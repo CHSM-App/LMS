@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:livekit_client/livekit_client.dart' show VideoTrackRenderer, VideoViewFit;
@@ -35,11 +37,17 @@ class _LiveRoomScreenState extends ConsumerState<LiveRoomScreen> {
   late final RoomSession _session;
   bool _started = false;
   bool _left = false;
+  int _seen = 0; // chat messages already read
+  final _since = DateTime.now();
+  Timer? _clock;
 
   @override
   void initState() {
     super.initState();
     _session = ref.read(roomSessionFactoryProvider)();
+    _clock = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (mounted) setState(() {});
+    });
     _join();
   }
 
@@ -57,6 +65,7 @@ class _LiveRoomScreenState extends ConsumerState<LiveRoomScreen> {
 
   @override
   void dispose() {
+    _clock?.cancel();
     if (!_left) _session.disconnect();
     if (_session is ChangeNotifier) (_session as ChangeNotifier).dispose();
     super.dispose();
@@ -73,11 +82,20 @@ class _LiveRoomScreenState extends ConsumerState<LiveRoomScreen> {
   }
 
   void _openChat() {
+    setState(() => _seen = _session.messages.length);
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       builder: (_) => _ChatSheet(session: _session),
-    );
+    ).whenComplete(() {
+      if (mounted) setState(() => _seen = _session.messages.length);
+    });
+  }
+
+  String _elapsed() {
+    final d = DateTime.now().difference(_since);
+    String two(int n) => n.toString().padLeft(2, '0');
+    return d.inHours > 0 ? '${d.inHours}:${two(d.inMinutes % 60)}:${two(d.inSeconds % 60)}' : '${two(d.inMinutes)}:${two(d.inSeconds % 60)}';
   }
 
   @override
@@ -89,7 +107,13 @@ class _LiveRoomScreenState extends ConsumerState<LiveRoomScreen> {
         backgroundColor: AppTokens.navBg,
         foregroundColor: AppTokens.navText,
         elevation: 0,
-        title: Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+        title: ListenableBuilder(
+          listenable: _session,
+          builder: (_, _) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+            Text('${_elapsed()} · ${l.liveParticipants(_session.tiles.where((t) => !t.isScreen).length)}', style: const TextStyle(fontSize: 12, color: AppTokens.navTextMuted)),
+          ]),
+        ),
         leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: _leave),
         actions: [
           Container(
@@ -121,7 +145,7 @@ class _LiveRoomScreenState extends ConsumerState<LiveRoomScreen> {
             }
             return Column(children: [
               Expanded(child: _Grid(tiles: _session.tiles)),
-              _Controls(session: _session, host: widget.host, l: l, onFlip: _session.flipCamera, onShare: () => _toggleShare(l), onChat: _openChat, onLeave: _leave, onEnd: _end),
+              _Controls(session: _session, host: widget.host, l: l, onFlip: _session.flipCamera, unread: (_session.messages.length - _seen).clamp(0, 99), onShare: () => _toggleShare(l), onChat: _openChat, onLeave: _leave, onEnd: _end),
             ]);
           },
         ),
@@ -150,8 +174,22 @@ class _Grid extends StatelessWidget {
           ),
       ]);
     }
+    // Two people (you and one other): the other fills the screen and you are a small self-view, like Meet and Zoom.
+    if (rest.length == 2 && rest.any((t) => t.isLocal)) {
+      final me = rest.firstWhere((t) => t.isLocal);
+      final other = rest.firstWhere((t) => !t.isLocal);
+      return Stack(children: [
+        Positioned.fill(child: _Tile(tile: other)),
+        Positioned(key: const ValueKey('self-view'), right: AppTokens.spaceS3, bottom: AppTokens.spaceS3, width: 104, height: 140, child: _Tile(tile: me)),
+      ]);
+    }
     if (rest.length == 1) return _Tile(tile: rest.first);
-    return GridView.count(crossAxisCount: 2, childAspectRatio: 0.8, children: [for (final t in rest) _Tile(tile: t)]);
+    return LayoutBuilder(builder: (context, c) {
+      final wide = c.maxWidth > c.maxHeight; // phone turned sideways
+      final cols = wide ? (rest.length <= 4 ? 2 : 3) : 2;
+      final rows = (rest.length / cols).ceil();
+      return GridView.count(crossAxisCount: cols, childAspectRatio: (c.maxWidth / cols) / (c.maxHeight / rows), children: [for (final t in rest) _Tile(tile: t)]);
+    });
   }
 }
 
@@ -210,14 +248,15 @@ class _Tile extends StatelessWidget {
 }
 
 class _Controls extends StatelessWidget {
-  const _Controls({required this.session, required this.host, required this.l, required this.onShare, required this.onFlip, required this.onChat, required this.onLeave, required this.onEnd});
+  const _Controls({required this.session, required this.host, required this.l, required this.onShare, required this.onFlip, required this.unread, required this.onChat, required this.onLeave, required this.onEnd});
   final RoomSession session;
   final bool host;
   final AppLocalizations l;
   final VoidCallback onShare, onFlip, onChat, onLeave, onEnd;
+  final int unread; // chat messages not read yet
 
   // A round button with its label under it. `on` = filled white (active); `danger` = red.
-  Widget _btn(IconData icon, String label, VoidCallback onTap, {bool on = false, bool danger = false}) {
+  Widget _btn(IconData icon, String label, VoidCallback onTap, {bool on = false, bool danger = false, int badge = 0}) {
     final bg = danger ? AppTokens.error : (on ? AppTokens.navText : AppTokens.navActiveBg);
     final fg = danger ? AppTokens.textOnError : (on ? AppTokens.navBg : AppTokens.navText);
     return Expanded(
@@ -227,7 +266,14 @@ class _Controls extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: AppTokens.spaceS1),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Container(width: 48, height: 48, decoration: BoxDecoration(color: bg, shape: BoxShape.circle), child: Icon(icon, color: fg)),
+            Badge(
+              key: badge > 0 ? const ValueKey('chat-badge') : null,
+              isLabelVisible: badge > 0,
+              label: Text('$badge'),
+              backgroundColor: AppTokens.actionPrimary,
+              textColor: AppTokens.actionPrimaryText,
+              child: Container(width: 48, height: 48, decoration: BoxDecoration(color: bg, shape: BoxShape.circle), child: Icon(icon, color: fg)),
+            ),
             const SizedBox(height: AppTokens.spaceS1),
             Text(label, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppTokens.navTextMuted, fontSize: 12)),
           ]),
@@ -246,7 +292,7 @@ class _Controls extends StatelessWidget {
         _btn(session.camOn ? Icons.videocam : Icons.videocam_off, l.liveCamera, () => session.setCamera(!session.camOn), on: session.camOn),
         if (session.camOn) _btn(Icons.flip_camera_android, l.liveFlip, onFlip),
         _btn(session.sharing ? Icons.stop_screen_share : Icons.screen_share, session.sharing ? l.liveStopShare : l.liveShareScreen, onShare, on: session.sharing),
-        _btn(Icons.chat_bubble_outline, l.liveChat, onChat),
+        _btn(Icons.chat_bubble_outline, l.liveChat, onChat, badge: unread),
         if (host) _btn(Icons.stop_circle_outlined, l.liveEndClass, onEnd, danger: true),
         _btn(Icons.call_end, l.liveLeave, onLeave, danger: true),
       ]),

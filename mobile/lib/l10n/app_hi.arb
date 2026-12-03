@@ -335,5 +335,6 @@
   "tStartClass": "क्लास शुरू करें",
   "liveBadge": "लाइव",
   "liveYou": "आप",
-  "liveFlip": "पलटें"
+  "liveFlip": "पलटें",
+  "liveParticipants": "{n, plural, =1{1 प्रतिभागी} other{{n} प्रतिभागी}}"
 }

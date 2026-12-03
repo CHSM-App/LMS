@@ -53,6 +53,12 @@ class FakeRoomSession extends ChangeNotifier implements RoomSession {
     notifyListeners();
   }
 
+  /// A message from someone else arrives.
+  void receive(String from, String text) {
+    messages = [...messages, ChatMessage(from: from, text: text, at: DateTime(2026), mine: false)];
+    notifyListeners();
+  }
+
   @override
   Future<void> flipCamera() async => calls.add('flip');
 

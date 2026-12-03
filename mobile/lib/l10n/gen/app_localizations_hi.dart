@@ -1113,4 +1113,15 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get liveFlip => 'पलटें';
+
+  @override
+  String liveParticipants(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n प्रतिभागी',
+      one: '1 प्रतिभागी',
+    );
+    return '$_temp0';
+  }
 }

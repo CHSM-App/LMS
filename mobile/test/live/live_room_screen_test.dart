@@ -108,6 +108,33 @@ void main() {
     expect(s.calls, contains('flip'));
   });
 
+  testWidgets('the top bar shows how many people are in the class', (t) async {
+    final s = FakeRoomSession()..tiles = const [RoomTile(id: 'a', name: 'Teacher'), RoomTile(id: 'b', name: 'Asha'), RoomTile(id: 'c', name: 'Me', isLocal: true)];
+    await open(t, const LiveRoomScreen(url: 'wss://x', token: 't', title: 'A'), s);
+    expect(find.textContaining('3 participants'), findsOneWidget);
+  });
+
+  testWidgets('with two people the other person fills the screen and you are a small self-view', (t) async {
+    final s = FakeRoomSession()..tiles = const [RoomTile(id: 'a', name: 'Teacher'), RoomTile(id: 'c', name: 'Me', isLocal: true)];
+    await open(t, const LiveRoomScreen(url: 'wss://x', token: 't', title: 'A'), s);
+    expect(find.byKey(const ValueKey('self-view')), findsOneWidget);
+    expect(find.text('Teacher'), findsOneWidget);
+  });
+
+  testWidgets('a new message shows an unread badge on Chat until the chat is opened', (t) async {
+    final s = FakeRoomSession();
+    await open(t, const LiveRoomScreen(url: 'wss://x', token: 't', title: 'A'), s);
+    expect(find.byKey(const ValueKey('chat-badge')), findsNothing);
+    s.receive('Teacher', 'hello class');
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('chat-badge')), findsOneWidget);
+    await t.tap(find.text('Chat'));
+    await t.pumpAndSettle();
+    await t.tapAt(const Offset(10, 10));
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('chat-badge')), findsNothing);
+  });
+
   testWidgets('chat opens, sends a message and shows it', (t) async {
     final s = FakeRoomSession();
     await open(t, const LiveRoomScreen(url: 'wss://x', token: 't', title: 'A'), s);

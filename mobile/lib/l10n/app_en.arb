@@ -596,5 +596,7 @@
   "tStartClass": "Start class",
   "liveBadge": "LIVE",
   "liveYou": "You",
-  "liveFlip": "Flip"
+  "liveFlip": "Flip",
+  "liveParticipants": "{n, plural, =1{1 participant} other{{n} participants}}",
+  "@liveParticipants": { "placeholders": { "n": { "type": "int" } } }
 }

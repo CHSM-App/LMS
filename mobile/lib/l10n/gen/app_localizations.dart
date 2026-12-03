@@ -2115,6 +2115,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Flip'**
   String get liveFlip;
+
+  /// No description provided for @liveParticipants.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =1{1 participant} other{{n} participants}}'**
+  String liveParticipants(int n);
 }
 
 class _AppLocalizationsDelegate
