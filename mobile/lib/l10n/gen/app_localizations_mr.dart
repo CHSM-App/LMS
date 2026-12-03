@@ -1104,4 +1104,10 @@ class AppLocalizationsMr extends AppLocalizations {
 
   @override
   String get tStartClass => 'क्लास सुरू करा';
+
+  @override
+  String get liveBadge => 'लाइव्ह';
+
+  @override
+  String get liveYou => 'तुम्ही';
 }

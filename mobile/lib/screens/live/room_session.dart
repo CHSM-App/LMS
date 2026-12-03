@@ -9,12 +9,13 @@ import 'package:permission_handler/permission_handler.dart';
 
 /// One picture in the room: a person's camera, or a shared screen.
 class RoomTile {
-  const RoomTile({required this.id, required this.name, this.video, this.isScreen = false, this.isLocal = false});
+  const RoomTile({required this.id, required this.name, this.video, this.isScreen = false, this.isLocal = false, this.speaking = false});
   final String id;
   final String name;
   final VideoTrack? video; // null: camera off, show the name only
   final bool isScreen;
   final bool isLocal;
+  final bool speaking; // talking right now: the tile gets a green frame
 }
 
 class ChatMessage {
@@ -90,7 +91,7 @@ class LiveKitRoomSession extends ChangeNotifier implements RoomSession {
       for (final pub in p.videoTrackPublications) {
         if (pub.source == TrackSource.camera && pub.track != null && !pub.muted) cam = pub.track as VideoTrack?;
       }
-      out.add(RoomTile(id: p.sid, name: p.name.isEmpty ? p.identity : p.name, video: cam, isLocal: p is LocalParticipant));
+      out.add(RoomTile(id: p.sid, name: p.name.isEmpty ? p.identity : p.name, video: cam, isLocal: p is LocalParticipant, speaking: p.isSpeaking));
     }
     return out;
   }

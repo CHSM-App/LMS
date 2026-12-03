@@ -1104,4 +1104,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tStartClass => 'Start class';
+
+  @override
+  String get liveBadge => 'LIVE';
+
+  @override
+  String get liveYou => 'You';
 }

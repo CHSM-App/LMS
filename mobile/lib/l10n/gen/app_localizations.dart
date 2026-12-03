@@ -2097,6 +2097,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Start class'**
   String get tStartClass;
+
+  /// No description provided for @liveBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'LIVE'**
+  String get liveBadge;
+
+  /// No description provided for @liveYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get liveYou;
 }
 
 class _AppLocalizationsDelegate

@@ -593,5 +593,7 @@
   "liveChatHint": "Type a message",
   "liveSharingNoticeTitle": "Sharing your screen",
   "liveSharingNoticeText": "Everyone in the class can see your screen.",
-  "tStartClass": "Start class"
+  "tStartClass": "Start class",
+  "liveBadge": "LIVE",
+  "liveYou": "You"
 }

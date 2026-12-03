@@ -85,7 +85,21 @@ class _LiveRoomScreenState extends ConsumerState<LiveRoomScreen> {
     final l = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppTokens.brandNavy,
-      appBar: AppBar(title: Text(widget.title), leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: _leave)),
+      appBar: AppBar(
+        backgroundColor: AppTokens.navBg,
+        foregroundColor: AppTokens.navText,
+        elevation: 0,
+        title: Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+        leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: _leave),
+        actions: [
+          Container(
+            margin: const EdgeInsets.only(right: AppTokens.spaceS3),
+            padding: const EdgeInsets.symmetric(horizontal: AppTokens.spaceS2, vertical: 4),
+            decoration: BoxDecoration(color: AppTokens.error, borderRadius: BorderRadius.circular(AppTokens.radiusPill)),
+            child: Text(AppLocalizations.of(context).liveBadge, style: TextStyle(color: AppTokens.textOnError, fontSize: 12, fontWeight: FontWeight.w800)),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: ListenableBuilder(
           listenable: _session,
@@ -129,12 +143,19 @@ class _Grid extends StatelessWidget {
     if (screen != null) {
       return Column(children: [
         Expanded(flex: 3, child: _Tile(tile: screen, fit: true)),
-        if (rest.isNotEmpty) SizedBox(height: 110, child: ListView(scrollDirection: Axis.horizontal, children: [for (final t in rest) SizedBox(width: 150, child: _Tile(tile: t))])),
+        if (rest.isNotEmpty)
+          SizedBox(
+            height: 120,
+            child: ListView(scrollDirection: Axis.horizontal, children: [for (final t in rest) SizedBox(width: 160, child: _Tile(tile: t))]),
+          ),
       ]);
     }
-    return GridView.count(crossAxisCount: rest.length <= 1 ? 1 : 2, children: [for (final t in rest) _Tile(tile: t)]);
+    if (rest.length == 1) return _Tile(tile: rest.first);
+    return GridView.count(crossAxisCount: 2, childAspectRatio: 0.8, children: [for (final t in rest) _Tile(tile: t)]);
   }
 }
+
+String _initial(String name) => name.trim().isEmpty ? '?' : name.trim().characters.first.toUpperCase();
 
 class _Tile extends StatelessWidget {
   const _Tile({required this.tile, this.fit = false});
@@ -145,16 +166,44 @@ class _Tile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.all(AppTokens.spaceS1),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-        child: Stack(fit: StackFit.expand, children: [
-          const ColoredBox(color: AppTokens.text),
-          if (tile.video != null)
-            VideoTrackRenderer(tile.video!, fit: fit ? VideoViewFit.contain : VideoViewFit.cover)
-          else
-            const Center(child: Icon(Icons.person, size: 56, color: AppTokens.surface)),
-          Positioned(left: AppTokens.spaceS2, bottom: AppTokens.spaceS2, child: Text(tile.name, style: const TextStyle(color: AppTokens.surface, fontSize: AppTokens.textXs))),
-        ]),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(AppTokens.radiusLg),
+          // A green frame while the person is speaking.
+          border: Border.all(color: tile.speaking ? AppTokens.success : AppTokens.navActiveBg, width: tile.speaking ? 3 : 1),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(AppTokens.radiusLg - 1),
+          child: Stack(fit: StackFit.expand, children: [
+            const ColoredBox(color: AppTokens.navActiveBg),
+            if (tile.video != null)
+              VideoTrackRenderer(tile.video!, fit: fit ? VideoViewFit.contain : VideoViewFit.cover)
+            else
+              Center(
+                child: CircleAvatar(
+                  radius: 34,
+                  backgroundColor: AppTokens.navActive,
+                  child: Text(_initial(tile.name), style: const TextStyle(color: AppTokens.navText, fontSize: 28, fontWeight: FontWeight.w800)),
+                ),
+              ),
+            Positioned(
+              left: AppTokens.spaceS2,
+              bottom: AppTokens.spaceS2,
+              right: AppTokens.spaceS2,
+              child: Align(
+                alignment: Alignment.bottomLeft,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: AppTokens.spaceS2, vertical: 3),
+                  decoration: BoxDecoration(color: AppTokens.backdrop, borderRadius: BorderRadius.circular(AppTokens.radiusPill)),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    if (tile.isScreen) const Padding(padding: EdgeInsets.only(right: 4), child: Icon(Icons.screen_share, size: 14, color: AppTokens.navText)),
+                    Flexible(child: Text(tile.isLocal ? '${tile.name} (${AppLocalizations.of(context).liveYou})' : tile.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppTokens.navText, fontSize: AppTokens.textXs, fontWeight: FontWeight.w600))),
+                  ]),
+                ),
+              ),
+            ),
+          ]),
+        ),
       ),
     );
   }
@@ -167,17 +216,20 @@ class _Controls extends StatelessWidget {
   final AppLocalizations l;
   final VoidCallback onShare, onChat, onLeave, onEnd;
 
-  Widget _btn(IconData icon, String label, VoidCallback onTap, {bool active = false, bool danger = false}) {
-    final color = danger ? AppTokens.error : (active ? AppTokens.surface : AppTokens.brandIce);
+  // A round button with its label under it. `on` = filled white (active); `danger` = red.
+  Widget _btn(IconData icon, String label, VoidCallback onTap, {bool on = false, bool danger = false}) {
+    final bg = danger ? AppTokens.error : (on ? AppTokens.navText : AppTokens.navActiveBg);
+    final fg = danger ? AppTokens.textOnError : (on ? AppTokens.navBg : AppTokens.navText);
     return Expanded(
       child: InkWell(
         onTap: onTap,
+        borderRadius: BorderRadius.circular(AppTokens.radiusLg),
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppTokens.spaceS2),
+          padding: const EdgeInsets.symmetric(vertical: AppTokens.spaceS1),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Icon(icon, color: color),
+            Container(width: 48, height: 48, decoration: BoxDecoration(color: bg, shape: BoxShape.circle), child: Icon(icon, color: fg)),
             const SizedBox(height: AppTokens.spaceS1),
-            Text(label, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: color, fontSize: AppTokens.textXs)),
+            Text(label, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppTokens.navTextMuted, fontSize: 12)),
           ]),
         ),
       ),
@@ -186,14 +238,18 @@ class _Controls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(children: [
-      _btn(session.micOn ? Icons.mic : Icons.mic_off, l.liveMic, () => session.setMic(!session.micOn), active: session.micOn),
-      _btn(session.camOn ? Icons.videocam : Icons.videocam_off, l.liveCamera, () => session.setCamera(!session.camOn), active: session.camOn),
-      _btn(Icons.screen_share, session.sharing ? l.liveStopShare : l.liveShareScreen, onShare, active: session.sharing),
-      _btn(Icons.chat_bubble_outline, l.liveChat, onChat),
-      if (host) _btn(Icons.stop_circle_outlined, l.liveEndClass, onEnd, danger: true),
-      _btn(Icons.logout, l.liveLeave, onLeave, danger: true),
-    ]);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: AppTokens.spaceS2, vertical: AppTokens.spaceS2),
+      decoration: const BoxDecoration(color: AppTokens.navBg, border: Border(top: BorderSide(color: AppTokens.navActiveBg))),
+      child: Row(children: [
+        _btn(session.micOn ? Icons.mic : Icons.mic_off, l.liveMic, () => session.setMic(!session.micOn), on: session.micOn),
+        _btn(session.camOn ? Icons.videocam : Icons.videocam_off, l.liveCamera, () => session.setCamera(!session.camOn), on: session.camOn),
+        _btn(session.sharing ? Icons.stop_screen_share : Icons.screen_share, session.sharing ? l.liveStopShare : l.liveShareScreen, onShare, on: session.sharing),
+        _btn(Icons.chat_bubble_outline, l.liveChat, onChat),
+        if (host) _btn(Icons.stop_circle_outlined, l.liveEndClass, onEnd, danger: true),
+        _btn(Icons.call_end, l.liveLeave, onLeave, danger: true),
+      ]),
+    );
   }
 }
 

@@ -1104,4 +1104,10 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get tStartClass => 'क्लास शुरू करें';
+
+  @override
+  String get liveBadge => 'लाइव';
+
+  @override
+  String get liveYou => 'आप';
 }

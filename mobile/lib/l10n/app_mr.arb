@@ -332,5 +332,7 @@
   "liveChatHint": "संदेश लिहा",
   "liveSharingNoticeTitle": "तुमची स्क्रीन शेअर होत आहे",
   "liveSharingNoticeText": "क्लासमधील सर्वांना तुमची स्क्रीन दिसत आहे.",
-  "tStartClass": "क्लास सुरू करा"
+  "tStartClass": "क्लास सुरू करा",
+  "liveBadge": "लाइव्ह",
+  "liveYou": "तुम्ही"
 }
