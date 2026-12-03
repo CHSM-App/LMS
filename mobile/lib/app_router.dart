@@ -17,6 +17,7 @@ import 'screens/public/register_screen.dart';
 import 'screens/student/course_player_screen.dart';
 import 'screens/student/downloads_screen.dart';
 import 'screens/student/exam_screen.dart';
+import 'screens/live/live_room_screen.dart';
 import 'screens/student/offline_player_screen.dart';
 import 'screens/student/result_screen.dart';
 import 'screens/student/student_home_screen.dart';
@@ -80,6 +81,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/student/exams/:examId/take', builder: (_, s) => ExamScreen(examId: _id(s, 'examId'))),
       GoRoute(path: '/student/attempts/:attemptId/result', builder: (_, s) => ResultScreen(attemptId: s.pathParameters['attemptId']!)),
       GoRoute(path: '/student/offline/:contentId', builder: (_, s) => OfflinePlayerScreen(contentId: _id(s, 'contentId'))),
+      GoRoute(path: '/student/live-room', builder: (_, s) => s.extra is LiveRoomArgs ? LiveRoomScreen(url: (s.extra! as LiveRoomArgs).url, token: (s.extra! as LiveRoomArgs).token, title: (s.extra! as LiveRoomArgs).title, host: (s.extra! as LiveRoomArgs).host) : const SizedBox.shrink()),
       GoRoute(path: '/student/downloads', builder: (_, _) => const DownloadsScreen()),
       GoRoute(path: '/student/doubts', builder: (_, _) => const StudentDoubtsPage()),
       GoRoute(path: '/student/progress',builder: (_, _) => const StudentProgressScreen()),

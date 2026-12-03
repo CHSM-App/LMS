@@ -8,6 +8,15 @@ import 'room_session.dart';
 
 /// A LiveKit class inside the app (native room, so screen share works).
 /// A student joins with mic and camera off; the host (teacher) joins with them on and can end the class for everyone.
+/// What the router passes to the room (the route's `extra`).
+class LiveRoomArgs {
+  const LiveRoomArgs({required this.url, required this.token, required this.title, this.host = false});
+  final String url;
+  final String token;
+  final String title;
+  final bool host;
+}
+
 class LiveRoomScreen extends ConsumerStatefulWidget {
   const LiveRoomScreen({super.key, required this.url, required this.token, required this.title, this.host = false, this.onEnd});
   final String url;

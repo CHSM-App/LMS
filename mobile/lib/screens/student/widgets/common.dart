@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../live/live_room_screen.dart';
+import '../../../app_router.dart';
 import '../../../core/theme/app_tokens.g.dart';
 import '../../../l10n/gen/app_localizations.dart';
 import '../../../presentation/providers/student_providers.dart';
@@ -42,14 +44,27 @@ Future<void> openExternal(String url) => launchUrl(Uri.parse(url), mode: LaunchM
 /// Opens a URL outside the app; overridden in tests.
 final externalOpenerProvider = Provider<Future<void> Function(String url)>((ref) => openExternal);
 
+/// Opens a LiveKit class (the website's live room page) inside the app; overridden in tests.
+final liveRoomOpenerProvider = Provider<Future<void> Function(LiveRoomArgs args)>((ref) => (args) async {
+      ref.read(routerProvider).push('/student/live-room', extra: args);
+    });
+
 /// Join: marks the student present (automatic attendance), then opens Meet.
 /// Meet opens even if marking fails (e.g. a network drop), so the student is never blocked.
-Future<void> joinLiveClass(WidgetRef ref, int? liveClassId, String meetLink) async {
+Future<void> joinLiveClass(WidgetRef ref, int? liveClassId, String meetLink, {String title = ''}) async {
+  Map<String, dynamic> answer = const {};
   if (liveClassId != null) {
     try {
-      await ref.read(studentRepositoryProvider).joinLiveClass(liveClassId);
+      answer = await ref.read(studentRepositoryProvider).joinLiveClass(liveClassId);
     } catch (_) {}
   }
+  // A LiveKit class has no outside link ("livekit:lms-..."): the room opens on the website with the token from the API.
+  final lk = answer['livekit'];
+  if (lk is Map && lk['url'] is String && lk['token'] is String) {
+    await ref.read(liveRoomOpenerProvider)(LiveRoomArgs(url: lk['url'] as String, token: lk['token'] as String, title: title));
+    return;
+  }
+  if (meetLink.startsWith('livekit:')) return; // no token (setup problem or no network): never open a link no app can handle
   await ref.read(externalOpenerProvider)(meetLink);
 }
 
@@ -104,7 +119,7 @@ class LiveClassTile extends ConsumerWidget {
             ),
             const SizedBox(width: AppTokens.spaceS2),
             if (link != null)
-              AppButton(label: l.join, variant: AppButtonVariant.compact, onPressed: () => joinLiveClass(ref, liveClassId, link))
+              AppButton(label: l.join, variant: AppButtonVariant.compact, onPressed: () => joinLiveClass(ref, liveClassId, link, title: topic))
             else
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 96),

@@ -111,10 +111,12 @@ class FakeStudentRepo implements StudentRepository {
   final joined = <int>[];
   ApiException? joinError;
   @override
-  Future<void> joinLiveClass(int liveClassId) async {
+  Future<Map<String, dynamic>> joinLiveClass(int liveClassId) async {
     if (joinError != null) throw joinError!;
     joined.add(liveClassId);
+    return joinResponse;
   }
+  Map<String, dynamic> joinResponse = <String, dynamic>{};
   @override
   Future<List<CourseProgress>> progress() async => const [];
   @override

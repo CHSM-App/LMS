@@ -47,7 +47,8 @@ abstract class StudentRepository {
   Future<List<LiveClassItem>> liveClasses();
 
   /// Called when the student taps Join: marks them present for that class or live lesson.
-  Future<void> joinLiveClass(int liveClassId);
+  /// Returns the API answer: for a LiveKit class it holds `livekit: {url, token}`.
+  Future<Map<String, dynamic>> joinLiveClass(int liveClassId);
   Future<List<StudentDoubt>> doubts();
   Future<void> askDoubt(int courseId, String question, {String? attachmentPath});
   Future<List<CourseProgress>> progress();
@@ -115,7 +116,10 @@ class ApiStudentRepository implements StudentRepository {
   Future<List<LiveClassItem>> liveClasses() async => _list(await api.get('/student/live-classes')).map(LiveClassItem.fromJson).toList();
 
   @override
-  Future<void> joinLiveClass(int liveClassId) => api.post('/student/live-classes/$liveClassId/join');
+  Future<Map<String, dynamic>> joinLiveClass(int liveClassId) async {
+    final res = await api.post('/student/live-classes/$liveClassId/join');
+    return res is Map<String, dynamic> ? res : <String, dynamic>{};
+  }
 
   @override
   Future<List<StudentDoubt>> doubts() async => _list(await api.get('/student/doubts')).map(StudentDoubt.fromJson).toList();

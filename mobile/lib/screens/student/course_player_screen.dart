@@ -124,7 +124,7 @@ class _LessonPanelState extends ConsumerState<_LessonPanel> {
             children: [
               Text(x.title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
               const SizedBox(height: AppTokens.spaceS3),
-              if (x.type == 'live' && x.live != null) _LivePanel(live: x.live!),
+              if (x.type == 'live' && x.live != null) _LivePanel(live: x.live!, title: x.title),
               if ((x.type == 'video' || x.live?.stage == 'recorded') && x.videoSource == 'upload' && x.url != null)
                 VideoView(
                   url: Uri.parse(x.url!),
@@ -158,8 +158,9 @@ class _LessonPanelState extends ConsumerState<_LessonPanel> {
 /// Live lesson: start time and stage; Join while live (opens Meet outside the app);
 /// "Recording coming soon" after it ends. A recording plays like any video (handled by the caller).
 class _LivePanel extends ConsumerWidget {
-  const _LivePanel({required this.live});
+  const _LivePanel({required this.live, this.title = ''});
   final LessonLive live;
+  final String title;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -177,7 +178,7 @@ class _LivePanel extends ConsumerWidget {
           if (live.stage == 'unscheduled') Text(l.sLiveScheduleSoon),
           if (live.stage == 'upcoming') Text(l.sLiveJoinOpens, style: const TextStyle(color: AppTokens.textSecondary)),
           if (live.stage == 'live' && live.meetLink != null)
-            AppButton(label: l.sLiveJoin, icon: Icons.videocam_outlined, onPressed: () => joinLiveClass(ref, live.liveClassId, live.meetLink!)),
+            AppButton(label: l.sLiveJoin, icon: Icons.videocam_outlined, onPressed: () => joinLiveClass(ref, live.liveClassId, live.meetLink!, title: title)),
           if (live.stage == 'live' && live.meetLink == null) Text(l.sLiveWaitingForLink, style: const TextStyle(color: AppTokens.textSecondary)),
           if (live.stage == 'ended') Text(l.sLiveRecordingSoon),
           if (live.stage == 'cancelled') Text(l.sLiveCancelledText),

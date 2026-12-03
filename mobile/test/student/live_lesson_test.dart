@@ -5,6 +5,7 @@ import 'package:lms_app/core/theme/app_theme.dart';
 import 'package:lms_app/data/models/student_models.dart';
 import 'package:lms_app/l10n/gen/app_localizations.dart';
 import 'package:lms_app/presentation/providers/student_providers.dart';
+import 'package:lms_app/screens/live/live_room_screen.dart';
 import 'package:lms_app/screens/student/course_player_screen.dart';
 import 'package:lms_app/screens/student/widgets/common.dart';
 import 'package:lms_app/screens/student/widgets/lesson_row.dart';
@@ -85,6 +86,28 @@ void main() {
       await tester.pumpAndSettle();
       expect(repo.joined, [9]);
       expect(opened, ['https://meet.google.com/abc-defg-hij']);
+    });
+
+    testWidgets('a LiveKit class opens the live room inside the app with the room token, never the livekit: link', (tester) async {
+      final repo = FakeStudentRepo()..joinResponse = {'livekit': {'url': 'wss://lk.example', 'token': 'jwt-1'}};
+      final opened = <LiveRoomArgs>[];
+      final outside = <String>[];
+      await tester.pumpWidget(app(
+        const Scaffold(body: LiveClassTile(liveClassId: 9, topic: 'Algebra', subtitle: 'Maths', meetLink: 'livekit:lms-0123456789abcdef')),
+        overrides: [
+          studentRepositoryProvider.overrideWithValue(repo),
+          liveRoomOpenerProvider.overrideWithValue((a) async => opened.add(a)),
+          externalOpenerProvider.overrideWithValue((u) async => outside.add(u)),
+        ],
+      ));
+      await tester.tap(find.text('Join'));
+      await tester.pumpAndSettle();
+      expect(opened, hasLength(1));
+      expect(opened.single.url, 'wss://lk.example');
+      expect(opened.single.token, 'jwt-1');
+      expect(opened.single.title, 'Algebra');
+      expect(opened.single.host, isFalse);
+      expect(outside, isEmpty); // not the phone's browser
     });
 
     testWidgets('Meet still opens when marking attendance fails', (tester) async {
