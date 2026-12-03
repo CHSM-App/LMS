@@ -318,5 +318,18 @@
   "tClassSaved": "क्लास सेव हो गया",
   "tClassCancelled": "क्लास रद्द हो गया",
   "tDurationInvalid": "5 से 600 मिनट डालें",
-  "pushOpen": "खोलें"
+  "pushOpen": "खोलें",
+  "liveMic": "माइक",
+  "liveCamera": "कैमरा",
+  "liveShareScreen": "स्क्रीन शेयर करें",
+  "liveStopShare": "शेयरिंग रोकें",
+  "liveChat": "चैट",
+  "liveLeave": "बाहर निकलें",
+  "liveEndClass": "क्लास समाप्त करें",
+  "liveBack": "वापस",
+  "liveConnecting": "क्लास में शामिल हो रहे हैं…",
+  "liveRoomFailed": "क्लास में शामिल नहीं हो सके। कृपया फिर से कोशिश करें।",
+  "liveChatHint": "संदेश लिखें",
+  "liveSharingNoticeTitle": "आपकी स्क्रीन शेयर हो रही है",
+  "liveSharingNoticeText": "क्लास में सभी आपकी स्क्रीन देख सकते हैं।"
 }

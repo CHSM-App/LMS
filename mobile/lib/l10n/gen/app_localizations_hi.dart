@@ -1060,4 +1060,45 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get pushOpen => 'खोलें';
+
+  @override
+  String get liveMic => 'माइक';
+
+  @override
+  String get liveCamera => 'कैमरा';
+
+  @override
+  String get liveShareScreen => 'स्क्रीन शेयर करें';
+
+  @override
+  String get liveStopShare => 'शेयरिंग रोकें';
+
+  @override
+  String get liveChat => 'चैट';
+
+  @override
+  String get liveLeave => 'बाहर निकलें';
+
+  @override
+  String get liveEndClass => 'क्लास समाप्त करें';
+
+  @override
+  String get liveBack => 'वापस';
+
+  @override
+  String get liveConnecting => 'क्लास में शामिल हो रहे हैं…';
+
+  @override
+  String get liveRoomFailed =>
+      'क्लास में शामिल नहीं हो सके। कृपया फिर से कोशिश करें।';
+
+  @override
+  String get liveChatHint => 'संदेश लिखें';
+
+  @override
+  String get liveSharingNoticeTitle => 'आपकी स्क्रीन शेयर हो रही है';
+
+  @override
+  String get liveSharingNoticeText =>
+      'क्लास में सभी आपकी स्क्रीन देख सकते हैं।';
 }

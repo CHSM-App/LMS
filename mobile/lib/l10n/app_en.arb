@@ -579,5 +579,18 @@
   "tClassSaved": "Class saved",
   "tClassCancelled": "Class cancelled",
   "tDurationInvalid": "Enter 5 to 600 minutes",
-  "pushOpen": "Open"
+  "pushOpen": "Open",
+  "liveMic": "Mic",
+  "liveCamera": "Camera",
+  "liveShareScreen": "Share screen",
+  "liveStopShare": "Stop sharing",
+  "liveChat": "Chat",
+  "liveLeave": "Leave",
+  "liveEndClass": "End class",
+  "liveBack": "Back",
+  "liveConnecting": "Joining the class…",
+  "liveRoomFailed": "Could not join the class. Please try again.",
+  "liveChatHint": "Type a message",
+  "liveSharingNoticeTitle": "Sharing your screen",
+  "liveSharingNoticeText": "Everyone in the class can see your screen."
 }

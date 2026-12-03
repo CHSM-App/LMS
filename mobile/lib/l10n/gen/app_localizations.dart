@@ -2013,6 +2013,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open'**
   String get pushOpen;
+
+  /// No description provided for @liveMic.
+  ///
+  /// In en, this message translates to:
+  /// **'Mic'**
+  String get liveMic;
+
+  /// No description provided for @liveCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get liveCamera;
+
+  /// No description provided for @liveShareScreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Share screen'**
+  String get liveShareScreen;
+
+  /// No description provided for @liveStopShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop sharing'**
+  String get liveStopShare;
+
+  /// No description provided for @liveChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get liveChat;
+
+  /// No description provided for @liveLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get liveLeave;
+
+  /// No description provided for @liveEndClass.
+  ///
+  /// In en, this message translates to:
+  /// **'End class'**
+  String get liveEndClass;
+
+  /// No description provided for @liveBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get liveBack;
+
+  /// No description provided for @liveConnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Joining the class…'**
+  String get liveConnecting;
+
+  /// No description provided for @liveRoomFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not join the class. Please try again.'**
+  String get liveRoomFailed;
+
+  /// No description provided for @liveChatHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a message'**
+  String get liveChatHint;
+
+  /// No description provided for @liveSharingNoticeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing your screen'**
+  String get liveSharingNoticeTitle;
+
+  /// No description provided for @liveSharingNoticeText.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone in the class can see your screen.'**
+  String get liveSharingNoticeText;
 }
 
 class _AppLocalizationsDelegate

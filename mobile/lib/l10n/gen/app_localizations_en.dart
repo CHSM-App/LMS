@@ -1061,4 +1061,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pushOpen => 'Open';
+
+  @override
+  String get liveMic => 'Mic';
+
+  @override
+  String get liveCamera => 'Camera';
+
+  @override
+  String get liveShareScreen => 'Share screen';
+
+  @override
+  String get liveStopShare => 'Stop sharing';
+
+  @override
+  String get liveChat => 'Chat';
+
+  @override
+  String get liveLeave => 'Leave';
+
+  @override
+  String get liveEndClass => 'End class';
+
+  @override
+  String get liveBack => 'Back';
+
+  @override
+  String get liveConnecting => 'Joining the class…';
+
+  @override
+  String get liveRoomFailed => 'Could not join the class. Please try again.';
+
+  @override
+  String get liveChatHint => 'Type a message';
+
+  @override
+  String get liveSharingNoticeTitle => 'Sharing your screen';
+
+  @override
+  String get liveSharingNoticeText =>
+      'Everyone in the class can see your screen.';
 }
