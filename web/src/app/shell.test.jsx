@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthContext } from './AuthProvider';
 import { AppShell } from './layouts/AppShell';
 import { PublicLayout } from './layouts/PublicLayout';
+import { HomeIndex } from './HomeIndex';
 import { TEACHER_NAV, STUDENT_NAV } from './nav';
 import * as client from '../api/client';
 import TeacherDashboard from '../features/teacher/ops/TeacherDashboard';
@@ -75,6 +76,27 @@ test('public header: Subjects menu lists subjects with counts, filters as you ty
   await userEvent.click(within(panel).getByRole('button', { name: /Science/ }));
   expect(screen.getByTestId('loc')).toHaveTextContent('/courses?subject=Science');
   expect(screen.queryByRole('region', { name: 'Subjects' })).not.toBeInTheDocument();
+});
+
+test('public header: "Become a Teacher" is hidden for teachers and admins, shown to visitors and students', () => {
+  vi.spyOn(client.api, 'get').mockResolvedValue({ data: { languages: [], subjects: [], subjectCounts: [] } });
+  for (const [user, shown] of [[null, true], [{ role: 'student' }, true], [{ role: 'teacher' }, false], [{ role: 'admin' }, false]]) {
+    const { unmount } = wrap(<PublicLayout />, { path: '/', user });
+    expect(screen.queryAllByRole('link', { name: 'Become a Teacher' }).length > 0).toBe(shown);
+    unmount();
+  }
+});
+
+test('opening the site root while logged in goes straight to that role\'s dashboard; visitors see the home page', () => {
+  const Home = () => <h1>Public home</h1>;
+  for (const [user, loc] of [[{ role: 'teacher' }, '/teacher'], [{ role: 'admin' }, '/admin'], [{ role: 'student' }, '/student']]) {
+    const { unmount } = wrap(<HomeIndex home={<Home />} />, { path: '/', user });
+    expect(screen.queryByText('Public home')).not.toBeInTheDocument();
+    expect(screen.getByTestId('loc')).toHaveTextContent(loc);
+    unmount();
+  }
+  wrap(<HomeIndex home={<Home />} />, { path: '/', user: null });
+  expect(screen.getByText('Public home')).toBeInTheDocument();
 });
 
 test('student sidebar has its own groups', () => {

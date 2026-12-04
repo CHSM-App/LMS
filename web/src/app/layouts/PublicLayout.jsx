@@ -10,6 +10,7 @@ import '../../design/shell.css';
 export function PublicLayout() {
   const { t } = useTranslation();
   const { user } = useAuth();
+  const canApplyAsTeacher = !user || user.role === 'student';
   return (
     <>
       <a className="skip-link" href="#main">{t('shell.skip')}</a>
@@ -20,7 +21,7 @@ export function PublicLayout() {
           <CourseSearch />
           <nav className="public-header__nav" aria-label={t('shell.navigation')}>
             <NavLink to={user && user.role === 'student' ? '/student/browse' : '/courses'}>{t('nav.browse')}</NavLink>
-            <NavLink to="/become-teacher">{t('nav.becomeTeacher')}</NavLink>
+            {canApplyAsTeacher && <NavLink to="/become-teacher">{t('nav.becomeTeacher')}</NavLink>}
             <LanguageSwitcher />
             {user ? (
               <Link className="btn btn--compact btn--sm" to={homeFor(user.role)}><span className="btn__label">{t('common.dashboard')}</span></Link>
@@ -39,7 +40,7 @@ export function PublicLayout() {
           <Link to="/terms">{t('consent.terms')}</Link>
           <Link to="/privacy">{t('consent.privacy')}</Link>
           <SupportLink />
-          <Link to="/become-teacher">{t('nav.becomeTeacher')}</Link>
+          {canApplyAsTeacher && <Link to="/become-teacher">{t('nav.becomeTeacher')}</Link>}
         </div>
       </footer>
     </>

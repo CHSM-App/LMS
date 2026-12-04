@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { AuthProvider } from './AuthProvider';
 import { RoleShell } from './layouts/RoleShell';
 import { PublicLayout } from './layouts/PublicLayout';
+import { HomeIndex } from './HomeIndex';
 import { ToastProvider, Spinner } from '../components';
 
 const LoginPage = lazy(() => import('../features/auth/LoginPage'));
@@ -76,7 +77,7 @@ export default function App() {
                 <Route path="demo/:token" element={<DemoJoinPage />} />
                 <Route path="live-room" element={<LiveRoomPage />} />
                 <Route element={<PublicLayout />}>
-                  <Route index element={<HomePage />} />
+                  <Route index element={<HomeIndex home={<HomePage />} />} />
                   <Route path="courses" element={<HomePage />} />
                   <Route path="courses/:slug" element={<CourseDetailsPage />} />
                   <Route path="teachers/:slug" element={<TeacherPublicPage />} />
