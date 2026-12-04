@@ -38,6 +38,9 @@ Future<void> _joinClass(BuildContext context, WidgetRef ref, {required int id, r
     ));
   } on ApiException catch (e) {
     if (context.mounted) _snack(context, e.message);
+  } catch (e) {
+    // Network/plugin errors (e.g. running in Chrome) must not fail silently.
+    if (context.mounted) _snack(context, e.toString());
   }
 }
 
