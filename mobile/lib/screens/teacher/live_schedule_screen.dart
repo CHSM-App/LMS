@@ -9,13 +9,40 @@ import '../../presentation/providers/teacher_providers.dart';
 import '../../widgets/app_widgets.dart';
 import '../student/widgets/common.dart';
 import '../student/widgets/lesson_row.dart';
+import 'date_range_dialog.dart';
 
 /// Asks for a date, then a time. Returns null when either is cancelled.
 Future<DateTime?> pickLiveDateTime(BuildContext context) async {
-  final now = DateTime.now();
-  final date = await showDatePicker(context: context, firstDate: now, lastDate: DateTime(now.year + 3), initialDate: now);
+  final date = await showDateDialog(context, initial: DateTime.now(), firstDate: DateTime.now());
   if (date == null || !context.mounted) return null;
-  final time = await showTimePicker(context: context, initialTime: const TimeOfDay(hour: 18, minute: 0));
+  final time = await showTimePicker(
+    context: context,
+    initialTime: const TimeOfDay(hour: 18, minute: 0),
+    // The clock dial stays; it is only made smaller and given the app colours.
+    builder: (ctx, child) => Theme(
+      data: Theme.of(ctx).copyWith(
+        colorScheme: Theme.of(ctx).colorScheme.copyWith(primary: AppTokens.actionPrimary, onPrimary: AppTokens.actionPrimaryText, surface: AppTokens.surface),
+        timePickerTheme: TimePickerThemeData(
+          backgroundColor: AppTokens.surface,
+          dialHandColor: AppTokens.actionPrimary,
+          dialBackgroundColor: AppTokens.brandIce,
+          hourMinuteColor: AppTokens.brandIce,
+          hourMinuteTextColor: AppTokens.heading,
+          hourMinuteTextStyle: const TextStyle(fontSize: 40, fontWeight: FontWeight.w700),
+          hourMinuteShape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTokens.radiusMd)),
+          dayPeriodColor: AppTokens.brandIce,
+          dayPeriodTextColor: AppTokens.heading,
+          dayPeriodShape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTokens.radiusMd), side: const BorderSide(color: AppTokens.border)),
+          helpTextStyle: const TextStyle(fontSize: AppTokens.textSm, fontWeight: FontWeight.w600, color: AppTokens.textSecondary),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTokens.radiusLg)),
+          cancelButtonStyle: TextButton.styleFrom(foregroundColor: AppTokens.heading),
+          confirmButtonStyle: FilledButton.styleFrom(backgroundColor: AppTokens.actionPrimary, foregroundColor: AppTokens.actionPrimaryText),
+        ),
+      ),
+      // Scale the whole picker down a little so it takes less of the screen.
+      child: MediaQuery(data: MediaQuery.of(ctx).copyWith(textScaler: const TextScaler.linear(0.9)), child: child!),
+    ),
+  );
   if (time == null) return null;
   return DateTime(date.year, date.month, date.day, time.hour, time.minute);
 }

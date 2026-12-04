@@ -69,4 +69,9 @@ async function notifyAdmins(payload, tx) {
   await notifyMany(admins.map((a) => a.user_id), payload, tx);
 }
 
-module.exports = { notify, notifyMany, notifyAdmins };
+// Lists show 30 days; the rows are kept to 90, then removed so the table does not grow forever.
+async function cleanupOld() {
+  await query('DELETE FROM dbo.notifications WHERE created_at < DATEADD(DAY, -90, SYSUTCDATETIME())');
+}
+
+module.exports = { notify, notifyMany, notifyAdmins, cleanupOld };

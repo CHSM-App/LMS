@@ -128,18 +128,40 @@ class _LiveClassFormScreenState extends ConsumerState<LiveClassFormScreen> {
     }
   }
 
-  Widget _labeled(String label, Widget child, {bool required = false, String? error}) => Padding(
-        padding: const EdgeInsets.only(bottom: AppTokens.spaceS4),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(required ? '$label *' : label, style: const TextStyle(fontWeight: FontWeight.w600, color: AppTokens.text)),
-            const SizedBox(height: AppTokens.spaceS1),
-            child,
-            if (error != null) Padding(padding: const EdgeInsets.only(top: 4), child: Text(error, style: const TextStyle(color: AppTokens.errorText, fontWeight: FontWeight.w600))),
-          ],
+  /// One group of fields on a rounded card; the page is split into details, schedule and Meet link.
+  Widget _card(List<Widget> children) => Card(
+        margin: const EdgeInsets.only(bottom: AppTokens.spaceS3),
+        child: Padding(
+          padding: const EdgeInsets.all(AppTokens.spaceS3),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
         ),
       );
+
+  /// One look for every field: floating label, leading icon, light border, orange when focused.
+  InputDecoration _dec(String label, IconData icon, {bool required = false, String? error, String? hint}) {
+    OutlineInputBorder border(Color c, [double w = 1]) => OutlineInputBorder(borderRadius: BorderRadius.circular(AppTokens.radiusMd), borderSide: BorderSide(color: c, width: w));
+    return InputDecoration(
+      labelText: required ? '$label *' : label,
+      hintText: hint,
+      errorText: error,
+      prefixIcon: Icon(icon, size: 20, color: AppTokens.textSecondary),
+      filled: true,
+      fillColor: AppTokens.surface,
+      enabledBorder: border(AppTokens.border),
+      disabledBorder: border(AppTokens.border),
+      focusedBorder: border(AppTokens.actionPrimary, 1.5),
+      errorBorder: border(AppTokens.functionalError),
+      focusedErrorBorder: border(AppTokens.functionalError, 1.5),
+    );
+  }
+
+  /// One row of a dropdown menu: the name, and an orange tick on the chosen one.
+  Widget _option(String label, bool chosen) => Row(children: [
+        Expanded(child: Text(label, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: chosen ? FontWeight.w700 : FontWeight.w500))),
+        if (chosen) const Icon(Icons.check_rounded, size: 20, color: AppTokens.actionPrimary),
+      ]);
+
+  static const _gap =SizedBox(height: AppTokens.spaceS3);
 
   @override
   Widget build(BuildContext context) {
@@ -151,15 +173,22 @@ class _LiveClassFormScreenState extends ConsumerState<LiveClassFormScreen> {
       body: courses == null
           ? Center(child: _error != null ? Text(_error!) : const CircularProgressIndicator())
           : ListView(
-              padding: const EdgeInsets.all(AppTokens.spaceS4),
+              padding: const EdgeInsets.all(AppTokens.spaceS3),
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               children: [
-                _labeled(
-                  l.tChooseCourse,
+                _card([
                   DropdownButtonFormField<int>(
                     initialValue: _courseId,
                     isExpanded: true,
-                    items: [for (final c in courses) DropdownMenuItem(value: c.id, child: Text(c.title, overflow: TextOverflow.ellipsis))],
+                    decoration: _dec(l.tChooseCourse, Icons.school_outlined, required: true, error: _submitted && _courseId == null ? required : null),
+                    dropdownColor: AppTokens.surface,
+                    borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                    elevation: 4,
+                    menuMaxHeight: 320,
+                    focusColor: AppTokens.brandIce,
+                    icon: const Icon(Icons.keyboard_arrow_down_rounded, color: AppTokens.textSecondary),
+                    selectedItemBuilder: (_) => [for (final c in courses) Text(c.title, overflow: TextOverflow.ellipsis)],
+                    items: [for (final c in courses) DropdownMenuItem(value: c.id, child: _option(c.title, c.id == _courseId))],
                     onChanged: (v) {
                       setState(() {
                         _courseId = v;
@@ -169,25 +198,29 @@ class _LiveClassFormScreenState extends ConsumerState<LiveClassFormScreen> {
                       if (v != null) _loadBatches(v);
                     },
                   ),
-                  required: true,
-                  error: _submitted && _courseId == null ? required : null,
-                ),
-                _labeled(
-                  l.tChooseBatch,
+                  _gap,
                   DropdownButtonFormField<int?>(
                     key: ValueKey('batch-$_courseId-${_batches.length}'),
                     initialValue: _batchId,
                     isExpanded: true,
+                    decoration: _dec(l.tChooseBatch, Icons.groups_outlined),
+                    dropdownColor: AppTokens.surface,
+                    borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                    elevation: 4,
+                    menuMaxHeight: 320,
+                    focusColor: AppTokens.brandIce,
+                    icon: const Icon(Icons.keyboard_arrow_down_rounded, color: AppTokens.textSecondary),
+                    selectedItemBuilder: (_) => [Text(l.tAllBatches), for (final b in _batches) Text(b.name, overflow: TextOverflow.ellipsis)],
                     items: [
-                      DropdownMenuItem<int?>(value: null, child: Text(l.tAllBatches)),
-                      for (final b in _batches) DropdownMenuItem<int?>(value: b.id, child: Text(b.name, overflow: TextOverflow.ellipsis)),
+                      DropdownMenuItem<int?>(value: null, child: _option(l.tAllBatches, _batchId == null)),
+                      for (final b in _batches) DropdownMenuItem<int?>(value: b.id, child: _option(b.name, b.id == _batchId)),
                     ],
                     onChanged: _courseId == null ? null : (v) => setState(() => _batchId = v),
                   ),
-                ),
-                AppTextField(label: l.tTopic, controller: _topic, requiredField: true, errorText: _submitted && _topic.text.trim().isEmpty ? required : null),
-                _labeled(
-                  l.tWhen,
+                  _gap,
+                  TextField(controller: _topic, decoration: _dec(l.tTopic, Icons.edit_note_rounded, required: true, error: _submitted && _topic.text.trim().isEmpty ? required : null)),
+                ]),
+                _card([
                   InkWell(
                     borderRadius: BorderRadius.circular(AppTokens.radiusMd),
                     onTap: () async {
@@ -195,29 +228,30 @@ class _LiveClassFormScreenState extends ConsumerState<LiveClassFormScreen> {
                       if (d != null && mounted) setState(() => _startsAt = d);
                     },
                     child: InputDecorator(
-                      decoration: const InputDecoration(suffixIcon: Icon(Icons.calendar_month_rounded)),
+                      decoration: _dec(l.tWhen, Icons.event_outlined, required: true, error: _submitted && _startsAt == null ? required : null)
+                          .copyWith(suffixIcon: const Icon(Icons.expand_more_rounded, color: AppTokens.textSecondary)),
                       child: Text(
                         _startsAt == null ? l.tPickDateTime : DateFormat.yMMMd(Localizations.localeOf(context).toString()).add_jm().format(_startsAt!),
                         style: TextStyle(color: _startsAt == null ? AppTokens.textSecondary : AppTokens.text, fontWeight: FontWeight.w600),
                       ),
                     ),
                   ),
-                  required: true,
-                  error: _submitted && _startsAt == null ? required : null,
-                ),
-                AppTextField(
-                  label: l.tDuration,
-                  controller: _duration,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(3)],
-                  errorText: _submitted && !_durationOk ? l.tDurationInvalid : null,
-                ),
-                AppTextField(label: l.sOptional(l.tMeetLinkLabel), controller: _meet, keyboardType: TextInputType.url, hint: 'https://meet.google.com/abc-defg-hij'),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: AppButton(label: l.tGenerateLink, variant: AppButtonVariant.secondary, loading: _generating, onPressed: _generate),
-                ),
-                const SizedBox(height: AppTokens.spaceS3),
+                  _gap,
+                  TextField(
+                    controller: _duration,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(3)],
+                    decoration: _dec(l.tDuration, Icons.timer_outlined, error: _submitted && !_durationOk ? l.tDurationInvalid : null),
+                  ),
+                ]),
+                _card([
+                  TextField(controller: _meet, keyboardType: TextInputType.url, decoration: _dec(l.sOptional(l.tMeetLinkLabel), Icons.link_rounded, hint: 'https://meet.google.com/abc-defg-hij')),
+                  _gap,
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: AppButton(label: l.tGenerateLink, variant: AppButtonVariant.secondary, loading: _generating, onPressed: _generate),
+                  ),
+                ]),
                 if (_error != null) ...[
                   AppBanner(message: _error!, kind: 'error'),
                   const SizedBox(height: AppTokens.spaceS3),

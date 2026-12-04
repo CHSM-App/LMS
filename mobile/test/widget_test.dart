@@ -63,6 +63,8 @@ void main() {
     expect(find.text('+91  '), findsOneWidget);
     expect(find.text('Send OTP'), findsOneWidget);
 
+    await tester.tap(find.text('English'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('मराठी'));
     await tester.pumpAndSettle();
     expect(find.text('OTP पाठवा'), findsOneWidget);

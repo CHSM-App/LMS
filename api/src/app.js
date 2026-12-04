@@ -10,6 +10,10 @@ const { apiLimiter } = require('./middlewares/rateLimits');
 // Everything else stays at helmet's defaults. A missing or malformed LIVEKIT_URL adds nothing.
 function cspDirectives() {
   const directives = { ...helmet.contentSecurityPolicy.getDefaultDirectives() };
+  // Dev only: a phone on the local network loads the page over plain http, and this directive would make it fetch
+  // the scripts over https (which the dev server does not speak), leaving a white page. Production keeps it.
+  // (null, not delete: helmet adds a missing default back.)
+  if (process.env.NODE_ENV === 'development') directives['upgrade-insecure-requests'] = null;
   try {
     const host = new URL(process.env.LIVEKIT_URL).host;
     if (process.env.LIVEKIT_URL && host) directives['connect-src'] = ["'self'", `https://${host}`, `wss://${host}`];
@@ -25,7 +29,10 @@ function createApp({ getPool, extraRoutes } = {}) {
   app.locals.getPool = getPool || require('./db/pool').getPool;
 
   app.use(helmet({ crossOriginResourcePolicy: { policy: 'same-site' }, contentSecurityPolicy: { directives: cspDirectives() } }));
-  app.use(cors({ origin: process.env.WEB_ORIGIN || 'http://localhost:5173', credentials: true }));
+  const webOrigin = process.env.WEB_ORIGIN || 'http://localhost:5173';
+  // Dev only: `flutter run -d chrome` serves on a random localhost port.
+  const devLocal = /^http:\/\/(localhost|127\.0\.0\.1):\d+$/;
+  app.use(cors({ origin: (o, cb) => cb(null, o === webOrigin || (process.env.NODE_ENV === 'development' && devLocal.test(o || '')) ? o || true : false), credentials: true }));
   app.use(express.json({ limit: '1mb' }));
   app.use(cookieParser());
   if (process.env.NODE_ENV === 'development') app.use(morgan('dev'));

@@ -1022,6 +1022,9 @@ class AppLocalizationsMr extends AppLocalizations {
   String get tAllCourses => 'सर्व कोर्सेस';
 
   @override
+  String get tAllDates => 'तारखेनुसार फिल्टर करा';
+
+  @override
   String get tTopic => 'विषय';
 
   @override
@@ -1124,4 +1127,76 @@ class AppLocalizationsMr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get fFilters => 'फिल्टर';
+
+  @override
+  String get fReset => 'रीसेट';
+
+  @override
+  String fShowResults(String n) {
+    return 'निकाल पहा ($n)';
+  }
+
+  @override
+  String get fTeacher => 'शिक्षक';
+
+  @override
+  String get pMore => 'आणखी';
+
+  @override
+  String get mSecLearning => 'शिक्षण';
+
+  @override
+  String get mSecSettings => 'मदत आणि सेटिंग्ज';
+
+  @override
+  String get mViewProfile => 'प्रोफाइल पहा';
+
+  @override
+  String get mLogoutTitle => 'लॉग आउट करायचे?';
+
+  @override
+  String get mLogoutBody =>
+      'पुन्हा लॉगिन करण्यासाठी तुमचा मोबाइल नंबर आणि OTP लागेल.';
+
+  @override
+  String get pfEdit => 'बदला';
+
+  @override
+  String get sAgoNow => 'आत्ताच';
+
+  @override
+  String sAgoMin(int n) {
+    return '$n मि. पूर्वी';
+  }
+
+  @override
+  String sAgoHour(int n) {
+    return '$n तास पूर्वी';
+  }
+
+  @override
+  String sAgoDay(int n) {
+    return '$n दिवसांपूर्वी';
+  }
+
+  @override
+  String get sTabUpcoming => 'आगामी';
+
+  @override
+  String get sTabPast => 'मागील';
+
+  @override
+  String get sNoPast => 'गेल्या 90 दिवसांत मागील वर्ग नाहीत';
+
+  @override
+  String get sPresent => 'उपस्थित';
+
+  @override
+  String get sAbsent => 'अनुपस्थित';
+
+  @override
+  String get sWatchRecording => 'रेकॉर्डिंग पहा';
 }

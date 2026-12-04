@@ -382,3 +382,23 @@ describe("a batch's own session replaces the all-batches session for that batch 
     expect(JSON.stringify(await teacherPct('Next year kid'))).toContain('"held":1');
   });
 });
+
+test('past=true lists ended classes (last 90 days, newest first) with my attendance; the default list does not', async () => {
+  const w = await withLive();
+  const mine = async (q = '') => (await w.s.get(`/api/v1/student/live-classes${q}`)).body.data.find((x) => x.contentId === w.live.id);
+  const onDash = async () => (await w.s.get('/api/v1/student/dashboard')).body.data.upcomingLiveClasses.find((x) => x.contentId === w.live.id);
+
+  expect(await mine('?past=true')).toBeUndefined(); // not over yet
+  clock.set(new Date('2026-06-15T15:30:00Z')); // a few hours after it ended
+  expect(await mine()).toBeUndefined();
+  expect(await onDash()).toBeUndefined();
+  expect(await mine('?past=true')).toMatchObject({ stage: 'ended', canJoin: false, attended: null }); // no attendance taken yet
+
+const { live_class_id: id } = await one('SELECT live_class_id FROM dbo.live_classes');
+  const { student_id: sid } = await one('SELECT TOP 1 student_id FROM dbo.enrollments');
+  await query('INSERT INTO dbo.attendance (live_class_id, student_id, present) VALUES (@l, @s, 1)', { l: T.int(id), s: T.int(sid) });
+  expect((await mine('?past=true')).attended).toBe(true);
+
+  clock.set(new Date('2026-09-15T15:30:00Z')); // over 90 days later
+  expect(await mine('?past=true')).toBeUndefined();
+});

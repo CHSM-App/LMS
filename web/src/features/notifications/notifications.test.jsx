@@ -41,3 +41,11 @@ test('an unread row can be marked as read without leaving the page', async () =>
   await userEvent.click(await screen.findByRole('button', { name: 'Mark as read: Add the Meet link' }));
   expect(post).toHaveBeenCalledWith('/notifications/1/read');
 });
+
+test('a notification can be deleted, read or unread', async () => {
+  mockApi();
+  const del = vi.spyOn(client.api, 'del').mockResolvedValue({ data: {} });
+  wrap(<NotificationsPage />);
+  await userEvent.click(await screen.findByRole('button', { name: 'Delete: New demo request' }));
+  expect(del).toHaveBeenCalledWith('/notifications/2');
+});

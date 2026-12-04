@@ -110,19 +110,41 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Container(
-              decoration: const BoxDecoration(
-                color: AppTokens.brandNavy,
-                borderRadius: BorderRadius.vertical(bottom: Radius.circular(AppTokens.radiusLg + 8)),
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [AppTokens.brandNavy, Color.lerp(AppTokens.brandNavy, AppTokens.brandBlue, 0.45)!],
+                ),
+                borderRadius: const BorderRadius.vertical(bottom: Radius.circular(AppTokens.radiusLg + 16)),
               ),
-              child: const SafeArea(bottom: false, child: _WelcomePanel()),
+              child: Stack(
+                children: [
+                  // Soft rings in the corner: depth without an image asset.
+                  const Positioned(right: -50, top: -50, child: _Ring(size: 190)),
+                  const Positioned(right: 40, bottom: 10, child: _Ring(size: 70)),
+                  const SafeArea(bottom: false, child: _WelcomePanel()),
+                ],
+              ),
             ),
             SafeArea(
               top: false,
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 440),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(AppTokens.spaceS5, AppTokens.spaceS5, AppTokens.spaceS5, AppTokens.spaceS5),
+                  // The form sits on a card that overlaps the header, so the page reads in layers.
+                  child: Transform.translate(
+                    offset: const Offset(0, -AppTokens.spaceS6),
+                    child: Container(
+                    margin: const EdgeInsets.symmetric(horizontal: AppTokens.spaceS4),
+                    padding: const EdgeInsets.all(AppTokens.spaceS5),
+                    decoration: BoxDecoration(
+                      color: AppTokens.surface,
+                      borderRadius: BorderRadius.circular(AppTokens.radiusLg),
+                      border: Border.all(color: AppTokens.border),
+                      boxShadow: const [BoxShadow(color: AppTokens.shadow, blurRadius: 24, offset: Offset(0, 8))],
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -149,6 +171,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ],
                     ),
                   ),
+                  ),
                 ),
               ),
             ),
@@ -157,6 +180,19 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       ),
     );
   }
+}
+
+class _Ring extends StatelessWidget {
+  const _Ring({required this.size});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: AppTokens.navTextMuted.withValues(alpha: 0.18), width: 2)),
+      );
 }
 
 /// Navy header: logo, app name, language choice and the welcome line. Short, so the keyboard still leaves room.
@@ -170,7 +206,7 @@ class _WelcomePanel extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final current = Localizations.localeOf(context).languageCode;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(AppTokens.spaceS5, AppTokens.spaceS4, AppTokens.spaceS5, AppTokens.spaceS5),
+      padding: const EdgeInsets.fromLTRB(AppTokens.spaceS5, AppTokens.spaceS4, AppTokens.spaceS5, AppTokens.spaceS7),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 440),
@@ -189,15 +225,7 @@ class _WelcomePanel extends ConsumerWidget {
                   Expanded(
                     child: Text(l.appName, style: const TextStyle(color: AppTokens.navText, fontSize: AppTokens.textMd, fontWeight: FontWeight.w800)),
                   ),
-                  for (final (code, name) in _languages)
-                    Padding(
-                      padding: const EdgeInsets.only(left: AppTokens.spaceS1),
-                      child: _LanguageChip(
-                        label: name,
-                        selected: code == current,
-                        onTap: () => ref.read(localeProvider.notifier).set(Locale(code)),
-                      ),
-                    ),
+                  _LanguagePill(languages: _languages, current: current),
                 ],
               ),
               const SizedBox(height: AppTokens.spaceS5),
@@ -218,40 +246,82 @@ class _WelcomePanel extends ConsumerWidget {
   }
 }
 
-class _LanguageChip extends StatelessWidget {
-  const _LanguageChip({required this.label, required this.selected, required this.onTap});
+/// One compact pill (globe + current language) that opens the three choices in a sheet.
+class _LanguagePill extends ConsumerWidget {
+  const _LanguagePill({required this.languages, required this.current});
 
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
+  final List<(String, String)> languages;
+  final String current;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final name = languages.firstWhere((e) => e.$1 == current, orElse: () => languages.first).$2;
     return Semantics(
       button: true,
-      selected: selected,
-      label: label,
+      label: name,
       child: InkWell(
-        onTap: onTap,
         borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+        onTap: () => showModalBottomSheet<void>(
+          context: context,
+          showDragHandle: true,
+          backgroundColor: AppTokens.surface,
+          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(AppTokens.radiusLg + 8))),
+          builder: (sheet) => SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(AppTokens.spaceS4, 0, AppTokens.spaceS4, AppTokens.spaceS4),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final (code, label) in languages)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: AppTokens.spaceS2),
+                      child: Material(
+                        color: code == current ? AppTokens.selectedBg : AppTokens.surface,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                          side: BorderSide(color: code == current ? AppTokens.focus : AppTokens.border, width: code == current ? 2 : 1),
+                        ),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+                          onTap: () {
+                            ref.read(localeProvider.notifier).set(Locale(code));
+                            Navigator.of(sheet).pop();
+                          },
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(minHeight: 56),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: AppTokens.spaceS4),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(label, style: const TextStyle(color: AppTokens.text, fontSize: AppTokens.textMd, fontWeight: FontWeight.w700)),
+                                  ),
+                                  if (code == current) const Icon(Icons.check_circle_rounded, color: AppTokens.actionPrimary),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: AppTokens.sizeTapTarget),
-          child: Center(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: AppTokens.spaceS2, vertical: 4),
-              decoration: BoxDecoration(
-                color: selected ? AppTokens.brandWhite : null,
-                borderRadius: BorderRadius.circular(AppTokens.radiusPill),
-                border: Border.all(color: selected ? AppTokens.brandWhite : AppTokens.navTextMuted),
-              ),
-              child: Text(
-                label,
-                style: TextStyle(
-                  color: selected ? AppTokens.brandNavy : AppTokens.navText,
-                  fontSize: AppTokens.textXs,
-                  fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
-                ),
-              ),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: AppTokens.spaceS3),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(AppTokens.radiusPill), border: Border.all(color: AppTokens.navTextMuted)),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.language_rounded, color: AppTokens.navText, size: 18),
+                const SizedBox(width: AppTokens.spaceS1),
+                Text(name, style: const TextStyle(color: AppTokens.navText, fontSize: AppTokens.textSm, fontWeight: FontWeight.w600)),
+                const Icon(Icons.keyboard_arrow_down_rounded, color: AppTokens.navText, size: 18),
+              ],
             ),
           ),
         ),

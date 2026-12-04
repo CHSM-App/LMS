@@ -1,0 +1,11 @@
+{
+  "en": {
+    "fFilters": "Filters", "fReset": "Reset", "fShowResults": "Show results ({n})", "fTeacher": "Teacher", "pMore": "More"
+  },
+  "mr": {
+    "fFilters": "फिल्टर", "fReset": "रीसेट", "fShowResults": "निकाल पहा ({n})", "fTeacher": "शिक्षक", "pMore": "आणखी"
+  },
+  "hi": {
+    "fFilters": "फ़िल्टर", "fReset": "रीसेट", "fShowResults": "परिणाम देखें ({n})", "fTeacher": "शिक्षक", "pMore": "और"
+  }
+}

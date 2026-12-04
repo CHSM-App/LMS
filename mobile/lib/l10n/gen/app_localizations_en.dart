@@ -1023,6 +1023,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tAllCourses => 'All courses';
 
   @override
+  String get tAllDates => 'Filter by date';
+
+  @override
   String get tTopic => 'Topic';
 
   @override
@@ -1124,4 +1127,76 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get fFilters => 'Filters';
+
+  @override
+  String get fReset => 'Reset';
+
+  @override
+  String fShowResults(String n) {
+    return 'Show results ($n)';
+  }
+
+  @override
+  String get fTeacher => 'Teacher';
+
+  @override
+  String get pMore => 'More';
+
+  @override
+  String get mSecLearning => 'Learning';
+
+  @override
+  String get mSecSettings => 'Help & settings';
+
+  @override
+  String get mViewProfile => 'View profile';
+
+  @override
+  String get mLogoutTitle => 'Log out?';
+
+  @override
+  String get mLogoutBody =>
+      'You will need your mobile number and an OTP to log in again.';
+
+  @override
+  String get pfEdit => 'Edit';
+
+  @override
+  String get sAgoNow => 'Just now';
+
+  @override
+  String sAgoMin(int n) {
+    return '${n}m ago';
+  }
+
+  @override
+  String sAgoHour(int n) {
+    return '${n}h ago';
+  }
+
+  @override
+  String sAgoDay(int n) {
+    return '${n}d ago';
+  }
+
+  @override
+  String get sTabUpcoming => 'Upcoming';
+
+  @override
+  String get sTabPast => 'Past';
+
+  @override
+  String get sNoPast => 'No past classes in the last 90 days';
+
+  @override
+  String get sPresent => 'Present';
+
+  @override
+  String get sAbsent => 'Absent';
+
+  @override
+  String get sWatchRecording => 'Watch recording';
 }

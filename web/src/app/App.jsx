@@ -13,6 +13,7 @@ const BecomeTeacherPage = lazy(() => import('../features/auth/BecomeTeacherPage'
 const LegalPage = lazy(() => import('../features/public/LegalPage'));
 const DeleteInfoPage = lazy(() => import('../features/public/DeleteInfoPage'));
 const DemoJoinPage = lazy(() => import('../features/public/DemoJoinPage'));
+const LiveRoomPage = lazy(() => import('../features/public/LiveRoomPage'));
 const AccountPage = lazy(() => import('../features/account/AccountPage'));
 const NotificationsPage = lazy(() => import('../features/notifications/NotificationsPage'));
 const AdminDashboard = lazy(() => import('../features/admin/AdminDashboard'));
@@ -73,6 +74,7 @@ export default function App() {
             <Suspense fallback={<Loading />}>
               <Routes>
                 <Route path="demo/:token" element={<DemoJoinPage />} />
+                <Route path="live-room" element={<LiveRoomPage />} />
                 <Route element={<PublicLayout />}>
                   <Route index element={<HomePage />} />
                   <Route path="courses" element={<HomePage />} />

@@ -49,10 +49,11 @@ final lessonProvider = FutureProvider.autoDispose.family<LessonDetail, int>((ref
 final studentExamsProvider = FutureProvider.autoDispose.family<List<ExamCard>, int>((ref, courseId) => ref.read(studentRepositoryProvider).exams(courseId));
 final attemptResultProvider = FutureProvider.autoDispose.family<AttemptResult, String>((ref, id) => ref.read(studentRepositoryProvider).result(id));
 final studentLiveClassesProvider = FutureProvider.autoDispose<List<LiveClassItem>>((ref) => ref.read(studentRepositoryProvider).liveClasses());
+final studentPastClassesProvider = FutureProvider.autoDispose<List<LiveClassItem>>((ref) => ref.read(studentRepositoryProvider).liveClasses(past: true));
 final studentDoubtsProvider = FutureProvider.autoDispose<List<StudentDoubt>>((ref) => ref.read(studentRepositoryProvider).doubts());
 final studentProgressProvider = FutureProvider.autoDispose<List<CourseProgress>>((ref) => ref.read(studentRepositoryProvider).progress());
 final studentProfileProvider = FutureProvider.autoDispose<StudentProfile>((ref) => ref.read(studentRepositoryProvider).profile());
-final notificationsProvider = FutureProvider.autoDispose<List<AppNotification>>((ref) => ref.read(studentRepositoryProvider).notifications());
+final unreadCountProvider = FutureProvider.autoDispose<int>((ref) => ref.read(studentRepositoryProvider).unreadCount());
 final devicesProvider = FutureProvider.autoDispose<List<RegisteredDevice>>((ref) => ref.read(studentRepositoryProvider).devices());
 
 final examProvider = StateNotifierProvider.autoDispose.family<ExamViewModel, ExamState, int>(

@@ -1,0 +1,5 @@
+{
+  "en": { "mLogoutTitle": "Log out?", "mLogoutBody": "You will need your mobile number and an OTP to log in again." },
+  "mr": { "mLogoutTitle": "लॉग आउट करायचे?", "mLogoutBody": "पुन्हा लॉगिन करण्यासाठी तुमचा मोबाइल नंबर आणि OTP लागेल." },
+  "hi": { "mLogoutTitle": "लॉग आउट करें?", "mLogoutBody": "दोबारा लॉगिन करने के लिए आपका मोबाइल नंबर और OTP चाहिए होगा।" }
+}

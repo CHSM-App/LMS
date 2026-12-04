@@ -26,9 +26,10 @@ function statusOf(e) {
   return { key: 'notStarted', tone: 'neutral' };
 }
 
-function ScoreRing({ pct, label }) {
+// Ring colour follows pass / fail; with no pass mark it follows the percentage.
+function ScoreRing({ pct, passed, label }) {
   const shown = Math.round(Number(pct));
-  const tone = shown >= 80 ? 'high' : shown >= 50 ? 'mid' : 'low';
+  const tone = passed === true ? 'high' : passed === false ? 'low' : shown >= 80 ? 'high' : shown >= 50 ? 'mid' : 'low';
   return (
     <div className={`score-ring score-ring--${tone}`} role="img" aria-label={label} style={{ '--pct': `${pct}%` }}>
       <span className="score-ring__value">{shown}%</span>
@@ -66,7 +67,8 @@ function ExamRow({ e, t, lang, icon }) {
         {e.locked && <p className="field__hint">{t('studentExams.locked')}</p>}
         {!e.locked && e.attemptsLeft === 0 && !e.openAttemptId && !e.best && <p className="field__hint">{t('studentExams.noneLeft')}</p>}
       </div>
-      {e.best && <ScoreRing pct={e.best.pct} label={t('studentExams.bestScore', { pct: e.best.pct })} />}
+      {/* The latest attempt's score, the same one "View result" opens. */}
+      {e.last && <ScoreRing pct={e.last.pct} passed={e.last.passed} label={t('studentExams.lastScore', { pct: e.last.pct })} />}
       <div className="exam-row__actions">
         {action}
         {e.lastAttemptId && (

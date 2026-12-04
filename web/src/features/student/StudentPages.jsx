@@ -431,16 +431,36 @@ export function StudentDoubtsPage() {
 
 export function StudentLiveClassesPage() {
   const { t, i18n } = useTranslation();
-  const q = useQuery({ queryKey: ['student', 'live'], queryFn: () => api.get('/student/live-classes') });
+  const [picked, setPicked] = useState(null);
+  const upcoming = useQuery({ queryKey: ['student', 'live'], queryFn: () => api.get('/student/live-classes') });
+  // Nothing upcoming (e.g. opened from yesterday's notification): show the Past tab instead of an empty page.
+  const tab = picked || (upcoming.data && upcoming.data.data.length === 0 ? 'past' : 'upcoming');
+  const past = useQuery({ queryKey: ['student', 'live', 'past'], queryFn: () => api.get('/student/live-classes', { past: 'true' }), enabled: tab === 'past' });
+  const q = tab === 'past' ? past : upcoming;
+  const attendance = (c) => (c.attended == null ? '–' : t(c.attended ? 'studentDash.present' : 'studentDash.absent'));
+  const base = [
+    { key: 'topic', header: t('liveClasses.topic') },
+    { key: 'course', header: t('nav.courses') },
+    { key: 'startsAt', header: t('requests.when'), render: (c) => formatDateTime(c.startsAt, i18n.language) },
+  ];
+  const columns = tab === 'past'
+    ? [...base,
+      { key: 'attended', header: t('nav.attendance'), render: attendance },
+      { key: 'j', header: '', render: (c) => (c.stage === 'recorded' && c.contentId
+        ? <Link to={`/student/courses/${c.courseId}?lesson=${c.contentId}`}>{t('studentDash.watch')}</Link>
+        : <span className="muted">{t('content.live.stage.ended')}</span>) }]
+    : [...base, { key: 'j', header: '', render: (c) => <JoinOrWait c={c} className="btn btn--primary btn--sm" /> }];
   return (
     <>
       <PageHeader title={t('nav.liveClasses')} />
-      <Table rows={q.data?.data} loading={q.isLoading} error={q.error?.message} empty={t('studentDash.noClasses')} columns={[
-        { key: 'topic', header: t('liveClasses.topic') },
-        { key: 'course', header: t('nav.courses') },
-        { key: 'startsAt', header: t('requests.when'), render: (c) => formatDateTime(c.startsAt, i18n.language) },
-        { key: 'j', header: '', render: (c) => <JoinOrWait c={c} className="btn btn--primary btn--sm" /> },
-      ]} />
+      <div className="tabs" role="tablist">
+        {['upcoming', 'past'].map((k) => (
+          <button key={k} type="button" role="tab" className="tabs__tab" aria-selected={tab === k} onClick={() => setPicked(k)}>
+            {t(k === 'past' ? 'studentDash.tabPast' : 'studentDash.tabUpcoming')}
+          </button>
+        ))}
+      </div>
+      <Table rows={q.data?.data} loading={q.isLoading} error={q.error?.message} empty={t(tab === 'past' ? 'studentDash.noPast' : 'studentDash.noClasses')} columns={columns} />
     </>
   );
 }

@@ -115,22 +115,42 @@ class _ExamList extends StatelessWidget {
     final todo = [for (final e in exams) if (!e.locked && (e.openAttemptId != null || (e.bestPct == null && e.attemptsLeft != 0))) e];
     final locked = [for (final e in exams) if (e.locked) e];
     final done = [for (final e in exams) if (!todo.contains(e) && !locked.contains(e)) e];
-    Widget group(String title, List<ExamCard> list, {bool primary = false}) => list.isEmpty
+    // Each group has its own colour: orange = act now, green = finished, grey = locked.
+    Widget group(String title, List<ExamCard> list, Color dot, {bool primary = false}) => list.isEmpty
         ? const SizedBox.shrink()
         : Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
-                padding: const EdgeInsets.only(top: AppTokens.spaceS3, bottom: AppTokens.spaceS2),
-                child: Semantics(header: true, child: Text('$title · ${list.length}', style: const TextStyle(color: AppTokens.textSecondary, fontSize: AppTokens.textSm, fontWeight: FontWeight.w800))),
+                padding: const EdgeInsets.only(top: AppTokens.spaceS4, bottom: AppTokens.spaceS2),
+                child: Semantics(
+                  header: true,
+                  child: Row(
+                    children: [
+                      Container(width: 10, height: 10, decoration: BoxDecoration(color: dot, shape: BoxShape.circle)),
+                      const SizedBox(width: AppTokens.spaceS2),
+                      Text(title, style: const TextStyle(color: AppTokens.heading, fontSize: AppTokens.textBase, fontWeight: FontWeight.w800)),
+                      const SizedBox(width: AppTokens.spaceS2),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: AppTokens.spaceS2, vertical: 1),
+                        decoration: BoxDecoration(color: AppTokens.brandIce, borderRadius: BorderRadius.circular(AppTokens.radiusPill)),
+                        child: Text('${list.length}', style: const TextStyle(color: AppTokens.text, fontSize: AppTokens.textXs, fontWeight: FontWeight.w800)),
+                      ),
+                    ],
+                  ),
+                ),
               ),
               for (final e in list) _ExamTile(exam: e, primary: primary),
             ],
           );
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(AppTokens.spaceS4, AppTokens.spaceS1, AppTokens.spaceS4, AppTokens.spaceS5),
-      children: [group(l.sExamsTodo, todo, primary: true), group(l.sExamsDone, done), group(l.sExamsLocked, locked)],
+      padding: const EdgeInsets.fromLTRB(AppTokens.spaceS4, 0, AppTokens.spaceS4, AppTokens.spaceS5),
+      children: [
+        group(l.sExamsTodo, todo, AppTokens.brandOrange, primary: true),
+        group(l.sExamsDone, done, AppTokens.brandLime),
+        group(l.sExamsLocked, locked, AppTokens.textDisabled),
+      ],
     );
   }
 }
@@ -153,74 +173,85 @@ class _ExamTile extends ConsumerWidget {
 
     // Each fact is its own piece, so a narrow phone wraps between them and never in the middle of one.
     final facts = [
-      if (e.timeLimitMin != null) '${e.timeLimitMin} min',
-      if (!e.locked && e.attemptsLeft != null && e.attemptsLeft! > 0) l.sAttemptsLeft('${e.attemptsLeft}'),
+      if (e.timeLimitMin != null) (Icons.timer_outlined, '${e.timeLimitMin} min'),
+      // Attempts used out of the limit, e.g. 2/3.
+      if (!e.locked && e.attemptsLeft != null) (Icons.replay_rounded, '${e.attemptsUsed}/${e.attemptsUsed + e.attemptsLeft!}'),
     ];
     final inProgress = e.openAttemptId != null;
     final canStart = !e.locked && !inProgress && e.attemptsLeft != 0;
+    // Icon colour tells the state at a glance: orange to do, green done, grey locked.
+    // A finished exam is green if passed, red if failed, neutral when there is no pass mark.
+    final failed = e.lastPassed == false;
+    final (Color scoreBg, Color scoreFg) = failed
+        ? (AppTokens.statusRejectedBg, AppTokens.statusRejectedFg)
+        : e.lastPassed == true
+            ? (AppTokens.statusApprovedBg, AppTokens.statusApprovedFg)
+            : (AppTokens.statusNeutralBg, AppTokens.statusNeutralFg);
+    final done = !primary && !e.locked;
+    final iconBg = e.locked ? AppTokens.disabledBg : primary ? AppTokens.accentSoft : scoreBg;
+    final iconColor = primary && !e.locked ? AppTokens.brandOrange : done ? scoreFg : AppTokens.text;
+    final icon = e.locked ? Icons.lock_outline_rounded : primary ? Icons.quiz_rounded : failed ? Icons.close_rounded : Icons.check_rounded;
 
+    // One compact row, like a list in a learning app: status dot · title + facts · action. Tapping a finished exam opens its result.
+    final hasResult = e.lastAttemptId != null;
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppTokens.spaceS3),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(color: e.locked ? AppTokens.disabledBg : AppTokens.brandIce, borderRadius: BorderRadius.circular(AppTokens.radiusMd)),
-                  child: Icon(e.locked ? Icons.lock_outline_rounded : Icons.quiz_rounded, size: 22, color: AppTokens.text),
-                ),
-                const SizedBox(width: AppTokens.spaceS3),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(e.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppTokens.heading, fontSize: AppTokens.textBase, fontWeight: FontWeight.w800, height: 1.25)),
-                      if (facts.isNotEmpty || e.bestPct != null) ...[
-                        const SizedBox(height: 4),
-                        Wrap(
-                          spacing: AppTokens.spaceS3,
-                          runSpacing: 4,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            for (final f in facts) Text(f, style: const TextStyle(color: AppTokens.textSecondary, fontSize: AppTokens.textXs)),
-                            // The best score, as a green pill (navy text on lime keeps the contrast).
-                            if (e.bestPct != null)
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: AppTokens.spaceS2, vertical: 2),
-                                decoration: BoxDecoration(color: AppTokens.statusApprovedBg, borderRadius: BorderRadius.circular(AppTokens.radiusPill)),
-                                child: Text(l.sBest(fmtPct(e.bestPct!)), style: const TextStyle(color: AppTokens.statusApprovedFg, fontSize: AppTokens.textXs, fontWeight: FontWeight.w800)),
-                              ),
-                          ],
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            if (e.locked)
-              Padding(padding: const EdgeInsets.only(top: AppTokens.spaceS2), child: Text(l.sFinalLocked, style: const TextStyle(color: AppTokens.textSecondary, fontSize: AppTokens.textSm)))
-            else if (inProgress || canStart || e.lastAttemptId != null || e.attemptsLeft == 0) ...[
-              const SizedBox(height: AppTokens.spaceS3),
-              Row(
-                children: [
-                  if (inProgress)
-                    AppButton(label: l.sResumeExam, variant: primary ? AppButtonVariant.primary : AppButtonVariant.compact, onPressed: open)
-                  else if (canStart)
-                    AppButton(label: l.sStart, variant: primary ? AppButtonVariant.primary : AppButtonVariant.compact, onPressed: open)
-                  else if (e.attemptsLeft == 0)
-                    Flexible(child: Text(l.sNoAttempts, style: const TextStyle(color: AppTokens.textSecondary, fontSize: AppTokens.textSm))),
-                  const Spacer(),
-                  if (e.lastAttemptId != null) TextButton(onPressed: () => context.push('/student/attempts/${e.lastAttemptId}/result'), child: Text(l.sViewResult)),
-                ],
+      margin: const EdgeInsets.only(bottom: AppTokens.spaceS2),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: hasResult ? () => context.push('/student/attempts/${e.lastAttemptId}/result') : null,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: AppTokens.spaceS3, vertical: 10),
+          child: Row(
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(color: iconBg, shape: BoxShape.circle),
+                child: Icon(icon, size: 18, color: iconColor),
               ),
+              const SizedBox(width: AppTokens.spaceS3),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(e.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppTokens.heading, fontSize: AppTokens.textSm, fontWeight: FontWeight.w800, height: 1.25)),
+                    if (facts.isNotEmpty || e.bestPct != null || e.locked || e.attemptsLeft == 0) ...[
+                      const SizedBox(height: 4),
+                      Wrap(
+                        spacing: AppTokens.spaceS3,
+                        runSpacing: 2,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          for (final f in facts)
+                            Row(mainAxisSize: MainAxisSize.min, children: [
+                              Icon(f.$1, size: 14, color: AppTokens.textSecondary),
+                              const SizedBox(width: 3),
+                              Text(f.$2, style: const TextStyle(color: AppTokens.textSecondary, fontSize: AppTokens.textXs)),
+                            ]),
+                          // Score of the latest attempt (the one a tap opens), coloured by pass / fail.
+                          if (e.lastPct != null)
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
+                              decoration: BoxDecoration(color: scoreBg, borderRadius: BorderRadius.circular(AppTokens.radiusPill)),
+                              child: Text('${e.lastPassed == null ? '' : '${e.lastPassed! ? l.sPassed : l.sFailed} · '}${fmtPct(e.lastPct!)}%', style: TextStyle(color: scoreFg, fontSize: AppTokens.textXs, fontWeight: FontWeight.w800)),
+                            ),
+                          if (e.locked)
+                            Text(l.sFinalLocked, style: const TextStyle(color: AppTokens.textSecondary, fontSize: AppTokens.textXs))
+                          else if (e.attemptsLeft == 0)
+                            Text(l.sNoAttempts, style: const TextStyle(color: AppTokens.textSecondary, fontSize: AppTokens.textXs)),
+                        ],
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              if (!e.locked && (inProgress || canStart)) ...[
+                const SizedBox(width: AppTokens.spaceS2),
+                AppButton(label: inProgress ? l.sResumeExam : l.sStart, variant: primary ? AppButtonVariant.primary : AppButtonVariant.compact, dense: true, onPressed: open),
+              ] else if (hasResult)
+                const Icon(Icons.chevron_right_rounded, color: AppTokens.textSecondary),
             ],
-          ],
+          ),
         ),
       ),
     );

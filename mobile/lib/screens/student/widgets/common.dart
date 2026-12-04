@@ -79,7 +79,7 @@ class SectionTitle extends StatelessWidget {
         padding: const EdgeInsets.only(top: AppTokens.spaceS6, bottom: AppTokens.spaceS3),
         child: Semantics(
           header: true,
-          child: Text(text, style: Theme.of(context).textTheme.titleMedium?.copyWith(color: AppTokens.heading, fontWeight: FontWeight.w800, fontSize: 17)),
+          child: Text(text, style: Theme.of(context).textTheme.titleMedium?.copyWith(color: AppTokens.heading, fontWeight: FontWeight.w800)),
         ),
       );
 }
@@ -87,49 +87,90 @@ class SectionTitle extends StatelessWidget {
 /// Join shows only when [meetLink] is set, which the API does only in the join window
 /// (10 min before start until the end). Before that the tile says when Join opens.
 class LiveClassTile extends ConsumerWidget {
-  const LiveClassTile({super.key, this.liveClassId, required this.topic, required this.subtitle, required this.meetLink, this.waitingForLink = false});
+  const LiveClassTile({super.key, this.liveClassId, required this.topic, required this.subtitle, required this.meetLink, this.waitingForLink = false, this.ended = false, this.onWatch, this.when, this.attended});
   final int? liveClassId;
+
+  /// Optional date/time line and (past classes) attendance, shown as a chip row under the subtitle.
+  final String? when;
+  final bool? attended;
   final String topic;
   final String subtitle;
   final String? meetLink;
 
   /// Class time, but the teacher has not added the Meet link yet.
   final bool waitingForLink;
+  final bool ended;
+  /// Past class with a recording: opens it.
+  final VoidCallback? onWatch;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     final link = meetLink;
+    final statusText = ended ? l.sLiveEnded : waitingForLink ? l.sLiveWaitingForLink : l.sLiveJoinSoon;
+    final present = attended;
     return Card(
+      margin: const EdgeInsets.only(bottom: AppTokens.spaceS2),
       child: Padding(
-        padding: const EdgeInsets.all(AppTokens.spaceS3),
+        padding: const EdgeInsets.symmetric(horizontal: AppTokens.spaceS3, vertical: 10),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const CoverBadge(size: 48, icon: Icons.videocam_rounded),
+            const CoverBadge(size: 44, icon: Icons.videocam_rounded),
             const SizedBox(width: AppTokens.spaceS3),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(topic, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: AppTokens.textBase, fontWeight: FontWeight.w800, color: AppTokens.heading, height: 1.25)),
+                  // Title on the left, status pills side by side on the right.
+                  SizedBox(width: double.infinity, child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Expanded(child: Text(topic, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: AppTokens.textBase, fontWeight: FontWeight.w800, color: AppTokens.heading, height: 1.25))),
+                    if ((onWatch == null && link == null) || present != null) ...[
+                      const SizedBox(width: AppTokens.spaceS2),
+                      if (onWatch == null && link == null) ConstrainedBox(constraints: const BoxConstraints(maxWidth: 104), child: _pill(statusText, AppTokens.error, AppTokens.errorText)),
+                      if (present != null) ...[
+                        const SizedBox(width: 6),
+                        _pill(present ? l.sPresent : l.sAbsent, present ? AppTokens.success : AppTokens.error, present ? _greenText : AppTokens.errorText, icon: present ? Icons.check_circle_rounded : Icons.cancel_rounded),
+                      ],
+                    ],
+                  ])),
                   const SizedBox(height: 2),
                   Text(subtitle, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: AppTokens.textSm, color: AppTokens.textSecondary)),
+                  if (when != null) ...[
+                    const SizedBox(height: 4),
+                    Row(children: [
+                      const Icon(Icons.calendar_today_outlined, size: 13, color: AppTokens.textSecondary),
+                      const SizedBox(width: 4),
+                      Expanded(child: Text(when!, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: AppTokens.textXs, color: AppTokens.textSecondary))),
+                    ]),
+                  ],
+                  if (onWatch != null || link != null) ...[
+                    const SizedBox(height: AppTokens.spaceS2),
+                    if (onWatch != null)
+                      AppButton(label: l.sWatchRecording, variant: AppButtonVariant.compact, onPressed: onWatch)
+                    else
+                      AppButton(label: l.join, variant: AppButtonVariant.compact, onPressed: () => joinLiveClass(ref, liveClassId, link!, title: topic)),
+                  ],
                 ],
               ),
             ),
-            const SizedBox(width: AppTokens.spaceS2),
-            if (link != null)
-              AppButton(label: l.join, variant: AppButtonVariant.compact, onPressed: () => joinLiveClass(ref, liveClassId, link, title: topic))
-            else
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 96),
-                child: Text(waitingForLink ? l.sLiveWaitingForLink : l.sLiveJoinSoon, textAlign: TextAlign.end, style: const TextStyle(fontSize: AppTokens.textXs, color: AppTokens.textSecondary)),
-              ),
           ],
         ),
       ),
     );
   }
+
+  /// Readable green for text: the success token darkened with the brand navy (no token for dark green).
+  static final Color _greenText = Color.lerp(AppTokens.success, AppTokens.brandNavy, 0.45)!;
+
+  static Widget _pill(String text, Color tint, Color fg, {IconData? icon}) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        decoration: BoxDecoration(color: tint.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(999), border: Border.all(color: tint.withValues(alpha: 0.4))),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          if (icon != null) ...[Icon(icon, size: 14, color: fg), const SizedBox(width: 4)],
+          Flexible(child: Text(text, textAlign: TextAlign.center, style: TextStyle(fontSize: AppTokens.textXs, fontWeight: FontWeight.w700, color: fg))),
+        ]),
+      );
 }
 
 /// Photo of a worked solution (e.g. a maths sum solved on paper), shown with the explanation.

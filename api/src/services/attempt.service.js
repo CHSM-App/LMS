@@ -260,6 +260,8 @@ async function result(publicId, studentId) {
   };
 }
 
+const lastScore = (a) => ({ pct: a.max_score > 0 ? round2((a.score / a.max_score) * 100) : 0, passed: a.passed });
+
 async function examsForCourse(courseId, studentId) {
   const { enrollment } = await requireWritable(studentId, courseId);
   const rows = await query(
@@ -295,6 +297,8 @@ async function examsForCourse(courseId, studentId) {
       lastAttemptLate: submitted.length ? startedLate(e, submitted[submitted.length - 1]) : false,
       openAttemptId: open ? open.public_id : null,
       lastAttemptId: submitted.length ? submitted[submitted.length - 1].public_id : null,
+      // The latest submitted attempt: what the list shows, and what its tap opens.
+      last: submitted.length ? lastScore(submitted[submitted.length - 1]) : null,
       best: best ? { score: Number(best.score), max: Number(best.max_score), pct: best.max_score > 0 ? round2((best.score / best.max_score) * 100) : 0 } : null,
     });
   }

@@ -53,3 +53,18 @@ class PushRegistrar {
 
   Future<void> dispose() async => _refresh?.cancel();
 }
+
+/// The API stores web paths; this turns them into the app's own routes, or null when the app has no such screen
+/// (teacher/admin links). Home and its tabs are reached with go (not push) so the stack never holds two homes.
+String? appRouteFor(String? link) {
+  if (link == null) return null;
+  final path = link.split('?').first;
+  if (path.startsWith('/student/courses/')) return link; // keeps ?lesson= so the player opens that lesson
+  return switch (path) {
+    '/student' => '/student',
+    '/student/exams' => '/student?tab=1',
+    '/student/live-classes' => '/student?tab=2',
+    '/student/doubts' => '/student/doubts',
+    _ => null,
+  };
+}

@@ -567,6 +567,7 @@
   "tEditLiveClass": "Edit live class",
   "tAllBatches": "All batches",
   "tAllCourses": "All courses",
+  "tAllDates": "Filter by date",
   "tTopic": "Topic",
   "tWhen": "Date and time",
   "tDuration": "Duration (minutes)",
@@ -598,5 +599,42 @@
   "liveYou": "You",
   "liveFlip": "Flip",
   "liveParticipants": "{n, plural, =1{1 participant} other{{n} participants}}",
-  "@liveParticipants": { "placeholders": { "n": { "type": "int" } } }
+  "@liveParticipants": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "fFilters": "Filters",
+  "fReset": "Reset",
+  "fShowResults": "Show results ({n})",
+  "@fShowResults": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "fTeacher": "Teacher",
+  "pMore": "More",
+  "mSecLearning": "Learning",
+  "mSecSettings": "Help & settings",
+  "mViewProfile": "View profile",
+  "mLogoutTitle": "Log out?",
+  "mLogoutBody": "You will need your mobile number and an OTP to log in again.",
+  "pfEdit": "Edit",
+  "sAgoNow": "Just now",
+  "sAgoMin": "{n}m ago",
+  "@sAgoMin": { "placeholders": { "n": { "type": "int" } } },
+  "sAgoHour": "{n}h ago",
+  "@sAgoHour": { "placeholders": { "n": { "type": "int" } } },
+  "sAgoDay": "{n}d ago",
+  "@sAgoDay": { "placeholders": { "n": { "type": "int" } } },
+  "sTabUpcoming": "Upcoming",
+  "sTabPast": "Past",
+  "sNoPast": "No past classes in the last 90 days",
+  "sPresent": "Present",
+  "sAbsent": "Absent",
+  "sWatchRecording": "Watch recording"
 }

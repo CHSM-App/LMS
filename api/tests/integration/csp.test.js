@@ -4,7 +4,20 @@ const request = require('supertest');
 const { createApp } = require('../../src/app');
 
 const csp = async () => (await request(createApp()).get('/api/v1/health')).headers['content-security-policy'];
-afterEach(() => { delete process.env.LIVEKIT_URL; });
+const savedEnv = process.env.NODE_ENV;
+afterEach(() => { delete process.env.LIVEKIT_URL; process.env.NODE_ENV = savedEnv; });
+
+// A phone testing against the dev PC loads the page over plain http. "upgrade-insecure-requests" would make it fetch the
+// scripts over https, which the dev server does not speak, and the page stays white. Production is always https and keeps it.
+test('development does not upgrade http requests to https', async () => {
+  process.env.NODE_ENV = 'development';
+  expect(await csp()).not.toContain('upgrade-insecure-requests');
+});
+
+test('production keeps upgrade-insecure-requests', async () => {
+  process.env.NODE_ENV = 'production';
+  expect(await csp()).toContain('upgrade-insecure-requests');
+});
 
 test('the page may connect to the LiveKit server (https and wss) and to itself', async () => {
   process.env.LIVEKIT_URL = 'wss://lms-test.livekit.cloud';

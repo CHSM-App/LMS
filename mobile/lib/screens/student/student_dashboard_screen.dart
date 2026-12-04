@@ -140,7 +140,7 @@ class _Header extends StatelessWidget {
       padding: const EdgeInsets.only(top: AppTokens.spaceS4, bottom: AppTokens.spaceS1),
       child: Row(
         children: [
-          Expanded(child: Semantics(header: true, child: Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800, fontSize: 17)))),
+          Expanded(child: Semantics(header: true, child: Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)))),
           if (action != null) TextButton(onPressed: onAction, child: Text(action!)),
         ],
       ),

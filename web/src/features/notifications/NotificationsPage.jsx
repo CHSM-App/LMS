@@ -28,7 +28,7 @@ function timeAgo(value, lang) {
   return null;
 }
 
-function NotificationItem({ n, onRead }) {
+function NotificationItem({ n, onRead, onDelete }) {
   const { t, i18n } = useTranslation();
   const full = formatDateTime(n.createdAt, i18n.language);
   const body = (
@@ -53,6 +53,7 @@ function NotificationItem({ n, onRead }) {
             {t('notifications.markRead')}
           </button>
         )}
+        <button type="button" className="notif__delete" onClick={() => onDelete(n.id)} aria-label={`${t('notifications.delete')}: ${n.title}`} title={t('notifications.delete')}><Icon name="trash" size={18} /></button>
       </div>
     </li>
   );
@@ -77,6 +78,7 @@ export default function NotificationsPage() {
   const refresh = () => qc.invalidateQueries({ queryKey: ['notifications'] });
   const markAll = useMutation({ mutationFn: () => api.post('/notifications/read-all'), onSuccess: refresh });
   const markOne = useMutation({ mutationFn: (id) => api.post(`/notifications/${id}/read`), onSuccess: refresh });
+  const remove = useMutation({ mutationFn: (id) => api.del(`/notifications/${id}`), onSuccess: refresh });
   const pick = (v) => { setUnread(v); setPage(1); };
 
   const items = q.data?.data || [];
@@ -106,7 +108,7 @@ export default function NotificationsPage() {
           <div key={g.key} className="notif-group">
             <h2 className="notif-group__title">{t(`notifications.group.${g.key}`)}</h2>
             <ul className="notif-list">
-              {g.rows.map((n) => <NotificationItem key={n.id} n={n} onRead={(id) => markOne.mutate(id)} />)}
+              {g.rows.map((n) => <NotificationItem key={n.id} n={n} onRead={(id) => markOne.mutate(id)} onDelete={(id) => remove.mutate(id)} />)}
             </ul>
           </div>
         ))}

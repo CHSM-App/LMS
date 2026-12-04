@@ -15,14 +15,15 @@ import 'student_more_screens.dart';
 /// Student app shell: Home · Exams · Classes · Courses (the catalogue) · More (Doubts is inside More). Starts licence renewal and offline
 /// progress sync (now, and whenever the phone comes back online).
 class StudentHomeScreen extends ConsumerStatefulWidget {
-  const StudentHomeScreen({super.key});
+  const StudentHomeScreen({super.key, this.initialTab = 0});
+  final int initialTab;
 
   @override
   ConsumerState<StudentHomeScreen> createState() => _StudentHomeScreenState();
 }
 
 class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
-  int _tab = 0;
+  late int _tab = widget.initialTab.clamp(0, 4);
 
   @override
   void initState() {
@@ -40,7 +41,6 @@ class _StudentHomeScreenState extends ConsumerState<StudentHomeScreen> {
         title: _tab == 0 ? AvatarTitle(name: ref.watch(sessionProvider).user?.name ?? l.appName) : Text(titles[_tab]),
         actions: [
           NotificationBell(tooltip: l.sNotifications, onPressed: () => context.push('/student/notifications')),
-          IconButton(tooltip: l.sDownloads, icon: const Icon(Icons.download_for_offline_outlined), onPressed: () => context.push('/student/downloads')),
           const SizedBox(width: AppTokens.spaceS1),
         ],
       ),

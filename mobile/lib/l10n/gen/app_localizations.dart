@@ -1936,6 +1936,12 @@ abstract class AppLocalizations {
   /// **'All courses'**
   String get tAllCourses;
 
+  /// No description provided for @tAllDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by date'**
+  String get tAllDates;
+
   /// No description provided for @tTopic.
   ///
   /// In en, this message translates to:
@@ -2121,6 +2127,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{n, plural, =1{1 participant} other{{n} participants}}'**
   String liveParticipants(int n);
+
+  /// No description provided for @fFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get fFilters;
+
+  /// No description provided for @fReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get fReset;
+
+  /// No description provided for @fShowResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Show results ({n})'**
+  String fShowResults(String n);
+
+  /// No description provided for @fTeacher.
+  ///
+  /// In en, this message translates to:
+  /// **'Teacher'**
+  String get fTeacher;
+
+  /// No description provided for @pMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get pMore;
+
+  /// No description provided for @mSecLearning.
+  ///
+  /// In en, this message translates to:
+  /// **'Learning'**
+  String get mSecLearning;
+
+  /// No description provided for @mSecSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Help & settings'**
+  String get mSecSettings;
+
+  /// No description provided for @mViewProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'View profile'**
+  String get mViewProfile;
+
+  /// No description provided for @mLogoutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out?'**
+  String get mLogoutTitle;
+
+  /// No description provided for @mLogoutBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You will need your mobile number and an OTP to log in again.'**
+  String get mLogoutBody;
+
+  /// No description provided for @pfEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get pfEdit;
+
+  /// No description provided for @sAgoNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Just now'**
+  String get sAgoNow;
+
+  /// No description provided for @sAgoMin.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}m ago'**
+  String sAgoMin(int n);
+
+  /// No description provided for @sAgoHour.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}h ago'**
+  String sAgoHour(int n);
+
+  /// No description provided for @sAgoDay.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}d ago'**
+  String sAgoDay(int n);
+
+  /// No description provided for @sTabUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get sTabUpcoming;
+
+  /// No description provided for @sTabPast.
+  ///
+  /// In en, this message translates to:
+  /// **'Past'**
+  String get sTabPast;
+
+  /// No description provided for @sNoPast.
+  ///
+  /// In en, this message translates to:
+  /// **'No past classes in the last 90 days'**
+  String get sNoPast;
+
+  /// No description provided for @sPresent.
+  ///
+  /// In en, this message translates to:
+  /// **'Present'**
+  String get sPresent;
+
+  /// No description provided for @sAbsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Absent'**
+  String get sAbsent;
+
+  /// No description provided for @sWatchRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch recording'**
+  String get sWatchRecording;
 }
 
 class _AppLocalizationsDelegate

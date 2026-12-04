@@ -44,7 +44,7 @@ abstract class StudentRepository {
   Future<PracticeFeedback?> saveAnswer(String attemptId, int questionId, Json answer);
   Future<void> submit(String attemptId);
   Future<AttemptResult> result(String attemptId);
-  Future<List<LiveClassItem>> liveClasses();
+  Future<List<LiveClassItem>> liveClasses({bool past = false});
 
   /// Called when the student taps Join: marks them present for that class or live lesson.
   /// Returns the API answer: for a LiveKit class it holds `livekit: {url, token}`.
@@ -54,8 +54,11 @@ abstract class StudentRepository {
   Future<List<CourseProgress>> progress();
   Future<StudentProfile> profile();
   Future<void> saveProfile(StudentProfile p);
-  Future<List<AppNotification>> notifications();
+  Future<NotificationPage> notificationsPage(int page);
+  Future<int> unreadCount();
   Future<void> markAllRead();
+  Future<void> markRead(int id);
+  Future<void> deleteNotification(int id);
   // Offline downloads
   Future<void> registerDevice(String deviceId, String deviceName, String platform);
   Future<List<RegisteredDevice>> devices();
@@ -113,7 +116,8 @@ class ApiStudentRepository implements StudentRepository {
   Future<AttemptResult> result(String attemptId) async => AttemptResult.fromJson(await api.get('/student/attempts/$attemptId/result') as Json);
 
   @override
-  Future<List<LiveClassItem>> liveClasses() async => _list(await api.get('/student/live-classes')).map(LiveClassItem.fromJson).toList();
+  Future<List<LiveClassItem>> liveClasses({bool past = false}) async =>
+      _list(await api.get('/student/live-classes', query: past ? {'past': 'true'} : null)).map(LiveClassItem.fromJson).toList();
 
   @override
   Future<Map<String, dynamic>> joinLiveClass(int liveClassId) async {
@@ -138,11 +142,22 @@ class ApiStudentRepository implements StudentRepository {
   Future<void> saveProfile(StudentProfile p) => api.put('/student/profile', p.toJson());
 
   @override
-  Future<List<AppNotification>> notifications() async =>
-      ((await api.getPage('/notifications', query: {'limit': 50}))['data'] as List).cast<Json>().map(AppNotification.fromJson).toList();
+  Future<NotificationPage> notificationsPage(int page) async {
+    final r = await api.getPage('/notifications', query: {'page': page, 'limit': 20});
+    return NotificationPage((r['data'] as List).cast<Json>().map(AppNotification.fromJson).toList(), (r['pagination']['total'] as num).toInt());
+  }
+
+  // The server counts every unread one, so the badge is right even past the first page.
+  @override
+  Future<int> unreadCount() async =>
+      ((await api.getPage('/notifications', query: {'unread': 'true', 'limit': 1}))['pagination']['total'] as num).toInt();
 
   @override
   Future<void> markAllRead() => api.post('/notifications/read-all');
+  @override
+  Future<void> markRead(int id) => api.post('/notifications/$id/read');
+  @override
+  Future<void> deleteNotification(int id) => api.delete('/notifications/$id');
 
   @override
   Future<void> registerDevice(String deviceId, String deviceName, String platform) =>

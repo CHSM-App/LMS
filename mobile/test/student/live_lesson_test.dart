@@ -58,6 +58,14 @@ void main() {
   });
 
   group('live class tile', () {
+    testWidgets('past class: the status pills sit at the right edge of the card', (tester) async {
+      await tester.pumpWidget(app(const Scaffold(body: LiveClassTile(topic: 'Algebra', subtitle: 'Class 10 Maths (SSC) - Demo', meetLink: null, ended: true, attended: true))));
+      await tester.pumpAndSettle();
+      final card = tester.getRect(find.byType(Card));
+      final pill = tester.getRect(find.text('Present'));
+      expect(card.right - pill.right, lessThan(40)); // card padding + pill padding only
+    });
+
     testWidgets('upcoming class shows when Join opens, no Join button', (tester) async {
       await tester.pumpWidget(app(const Scaffold(body: LiveClassTile(topic: 'Algebra', subtitle: 'Maths', meetLink: null))));
       expect(find.text('Join'), findsNothing);

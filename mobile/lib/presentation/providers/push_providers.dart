@@ -30,7 +30,7 @@ final pushWiringProvider = Provider<void>((ref) {
     if (ctx == null) return;
     scaffoldMessengerKey.currentState?.showSnackBar(SnackBar(
       content: Text(m.title.isEmpty ? m.body : '${m.title}\n${m.body}'),
-      action: link == null ? null : SnackBarAction(label: AppLocalizations.of(ctx).pushOpen, onPressed: () => ref.read(routerProvider).go(link)),
+      action: link == null ? null : SnackBarAction(label: AppLocalizations.of(ctx).pushOpen, onPressed: () => ref.read(routerProvider).go(appRouteFor(link) ?? link)),
     ));
   });
   ref.onDispose(() {
@@ -42,7 +42,7 @@ final pushWiringProvider = Provider<void>((ref) {
     final link = ref.read(pendingPushLinkProvider);
     if (link == null || !ref.read(sessionProvider).isLoggedIn) return;
     ref.read(pendingPushLinkProvider.notifier).state = null;
-    ref.read(routerProvider).go(link);
+    ref.read(routerProvider).go(appRouteFor(link) ?? link);
   }
 
   ref.listen<SessionState>(sessionProvider, (prev, next) {

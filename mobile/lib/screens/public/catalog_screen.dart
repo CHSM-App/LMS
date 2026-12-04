@@ -27,6 +27,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
   String _q = '';
   String? _subject; // null = every subject
   String? _lang; // null = every language
+  String? _teacher; // null = every teacher
 
   Timer? _debounce;
 
@@ -53,6 +54,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
       _q = '';
       _subject = null;
       _lang = null;
+      _teacher = null;
     });
   }
 
@@ -80,10 +82,13 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
     // A filter that no longer matches anything in the current results is ignored, not left stuck on.
     final subject = subjects.contains(_subject) ? _subject : null;
     final lang = languages.contains(_lang) ? _lang : null;
+    final teachers = _distinct(all.map((c) => c.teacherName));
+    final teacher = teachers.contains(_teacher) ? _teacher : null;
+    final activeFilters = (lang != null ? 1 : 0) + (teacher != null ? 1 : 0);
     String langName(String code) => switch (code) { 'en' => l.pLangEn, 'mr' => l.pLangMr, _ => l.pLangHi };
     final filtered = [
       for (final c in all)
-        if ((subject == null || c.subject == subject) && (lang == null || c.language == lang)) c,
+        if ((subject == null || c.subject == subject) && (lang == null || c.language == lang) && (teacher == null || c.teacherName == teacher)) c,
     ];
     return Scaffold(
       backgroundColor: AppTokens.surface,
@@ -97,60 +102,77 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
         children: [
           // Search: a soft grey pill with no outline, and a filter button for language beside it.
           Padding(
-            padding: const EdgeInsets.fromLTRB(AppTokens.spaceS4, AppTokens.spaceS2, AppTokens.spaceS4, AppTokens.spaceS2),
+            padding: const EdgeInsets.fromLTRB(AppTokens.spaceS4, AppTokens.spaceS1, AppTokens.spaceS4, 0),
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 600),
                 child: Row(
                   children: [
                     Expanded(
-                      child: TextField(
+                      // White pill with a thin border and a soft shadow, so it stands out from the page.
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+                          boxShadow: const [BoxShadow(color: AppTokens.shadow, blurRadius: 10, offset: Offset(0, 3))],
+                        ),
+                        child: TextField(
                         controller: _search,
                         textInputAction: TextInputAction.search,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
                         decoration: InputDecoration(
                           hintText: l.pSearch,
                           filled: true,
-                          fillColor: AppTokens.hoverBg,
+                          fillColor: AppTokens.surface,
                           contentPadding: const EdgeInsets.symmetric(vertical: AppTokens.spaceS3),
-                          prefixIcon: const Icon(Icons.search),
+                          prefixIcon: const Icon(Icons.search_rounded, color: AppTokens.brandNavy, size: 24),
                           suffixIcon: _search.text.isEmpty && _q.isEmpty
                               ? null
-                              : IconButton(tooltip: l.pClearSearch, icon: const Icon(Icons.close), onPressed: _clear),
-                          border: _pill(AppTokens.hoverBg, 0),
-                          enabledBorder: _pill(AppTokens.hoverBg, 0),
-                          focusedBorder: _pill(AppTokens.focus, 2),
+                              : IconButton(tooltip: l.pClearSearch, icon: const Icon(Icons.close_rounded), onPressed: _clear),
+                          border: _pill(AppTokens.border, 1),
+                          enabledBorder: _pill(AppTokens.border, 1),
+                          focusedBorder: _pill(AppTokens.interactive, 2),
                         ),
                         onChanged: _onTyping,
                         onSubmitted: (v) {
                           _debounce?.cancel();
                           _apply(v);
                         },
+                        ),
                       ),
                     ),
-                    if (languages.length > 1) ...[
-                      const SizedBox(width: AppTokens.spaceS2),
+                    if (languages.length > 1 || teachers.length > 1) ...[
+                      const SizedBox(width: AppTokens.spaceS3),
                       Badge(
-                        isLabelVisible: lang != null,
+                        isLabelVisible: activeFilters > 0,
                         backgroundColor: AppTokens.actionPrimary,
-                        smallSize: 10,
-                        child: IconButton.filledTonal(
-                          tooltip: l.sLanguage,
-                          style: IconButton.styleFrom(backgroundColor: AppTokens.hoverBg, foregroundColor: AppTokens.text, minimumSize: const Size(48, 48)),
-                          icon: const Icon(Icons.tune_rounded),
+                        textColor: AppTokens.actionPrimaryText,
+                        label: Text('$activeFilters'),
+                        child: IconButton.filled(
+                          tooltip: l.fFilters,
+                          // Solid navy button so the filter is easy to spot (the orange dot says a filter is on).
+                          style: IconButton.styleFrom(backgroundColor: AppTokens.brandNavy, foregroundColor: AppTokens.brandWhite, minimumSize: const Size(46, 46), elevation: 3, shadowColor: AppTokens.shadow),
+                          icon: const Icon(Icons.tune_rounded, size: 24),
                           onPressed: () async {
-                            final picked = await showModalBottomSheet<String>(
+                            final picked = await showModalBottomSheet<(String?, String?)>(
                               context: context,
                               showDragHandle: true,
+                              isScrollControlled: true,
                               backgroundColor: AppTokens.surface,
-                              builder: (_) => _LanguageSheet(
-                                title: l.sLanguage,
-                                allLabel: l.pAllLanguages,
-                                options: [for (final c in languages) (c, langName(c))],
-                                selected: lang,
+                              builder: (_) => _FilterSheet(
+                                courses: [for (final c in all) if (subject == null || c.subject == subject) c],
+                                languages: [for (final c in languages) (c, langName(c))],
+                                teachers: teachers,
+                                lang: lang,
+                                teacher: teacher,
                               ),
                             );
-                            // '' = "All languages"; null = the sheet was dismissed, so nothing changes.
-                            if (picked != null) setState(() => _lang = picked.isEmpty ? null : picked);
+                            // null = the sheet was dismissed, so nothing changes.
+                            if (picked != null) {
+                              setState(() {
+                                _lang = picked.$1;
+                                _teacher = picked.$2;
+                              });
+                            }
                           },
                         ),
                       ),
@@ -163,39 +185,23 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
           if (subjects.length > 1)
             _ChipRow(
               allLabel: l.pAll,
+              moreLabel: l.pMore,
               options: [for (final s in subjects) (s, s)],
               selected: subject,
               onSelected: (v) => setState(() => _subject = v),
             ),
-          // The language chosen in the filter sheet stays visible here, and one tap removes it.
-          if (lang != null)
+          // Filters chosen in the sheet stay visible here, and one tap removes each.
+          if (lang != null || teacher != null)
             Padding(
               padding: const EdgeInsets.fromLTRB(AppTokens.spaceS4, 0, AppTokens.spaceS4, AppTokens.spaceS2),
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: Semantics(
-                  button: true,
-                  label: '${langName(lang)}, ${l.pClearSearch}',
-                  child: InkWell(
-                    onTap: () => setState(() => _lang = null),
-                    borderRadius: BorderRadius.circular(AppTokens.radiusPill),
-                    child: Container(
-                      padding: const EdgeInsets.fromLTRB(AppTokens.spaceS3, 6, AppTokens.spaceS2, 6),
-                      decoration: BoxDecoration(color: AppTokens.selectedBg, borderRadius: BorderRadius.circular(AppTokens.radiusPill)),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(langName(lang), style: const TextStyle(color: AppTokens.text, fontSize: AppTokens.textSm, fontWeight: FontWeight.w700)),
-                          const SizedBox(width: 4),
-                          const Icon(Icons.close, size: 16, color: AppTokens.text),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
+                child: Wrap(spacing: AppTokens.spaceS2, runSpacing: AppTokens.spaceS1, children: [
+                  if (lang != null) _ActiveChip(label: langName(lang), clearLabel: l.pClearSearch, onClear: () => setState(() => _lang = null)),
+                  if (teacher != null) _ActiveChip(label: teacher, clearLabel: l.pClearSearch, onClear: () => setState(() => _teacher = null)),
+                ]),
               ),
             ),
-          const SizedBox(height: AppTokens.spaceS1),
           const Divider(height: 1),
           Expanded(
             child: courses.when(
@@ -207,7 +213,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                   await ref.read(catalogProvider(_q).future);
                 },
                 child: filtered.isEmpty
-                    ? _NoResults(onClear: (_q.isEmpty && subject == null && lang == null) ? null : _clear)
+                    ? _NoResults(onClear: (_q.isEmpty && subject == null && activeFilters == 0) ? null : _clear)
                     : _CourseList(courses: filtered),
               ),
             ),
@@ -218,56 +224,186 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
   }
 }
 
-/// Bottom sheet that picks one language. Pops '' for "All languages".
-class _LanguageSheet extends StatelessWidget {
-  const _LanguageSheet({required this.title, required this.allLabel, required this.options, required this.selected});
+/// Filter chip shown under the search bar for a chosen filter; one tap removes it.
+class _ActiveChip extends StatelessWidget {
+  const _ActiveChip({required this.label, required this.clearLabel, required this.onClear});
 
-  final String title;
-  final String allLabel;
-  final List<(String, String)> options; // (code, label)
-  final String? selected;
+  final String label;
+  final String clearLabel;
+  final VoidCallback onClear;
 
   @override
   Widget build(BuildContext context) {
-    Widget row(String value, String label) {
-      final on = (selected ?? '') == value;
-      return ListTile(
-        title: Text(label, style: TextStyle(fontWeight: on ? FontWeight.w800 : FontWeight.w500)),
-        trailing: on ? const Icon(Icons.check_circle_rounded, color: AppTokens.actionPrimary) : null,
-        onTap: () => Navigator.of(context).pop(value),
-      );
-    }
+    return Semantics(
+      button: true,
+      label: '$label, $clearLabel',
+      child: InkWell(
+        onTap: onClear,
+        borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(AppTokens.spaceS3, 6, AppTokens.spaceS2, 6),
+          decoration: BoxDecoration(color: AppTokens.selectedBg, borderRadius: BorderRadius.circular(AppTokens.radiusPill)),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(label, style: const TextStyle(color: AppTokens.text, fontSize: AppTokens.textSm, fontWeight: FontWeight.w700)),
+              const SizedBox(width: 4),
+              const Icon(Icons.close, size: 16, color: AppTokens.text),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
 
-    return SafeArea(
+/// The filter sheet: language and teacher as chips, Reset, and one button that shows how many courses match. Pops (language, teacher).
+class _FilterSheet extends StatefulWidget {
+  const _FilterSheet({required this.courses, required this.languages, required this.teachers, required this.lang, required this.teacher});
+
+  final List<CourseCard> courses; // already narrowed by the subject chip
+  final List<(String, String)> languages; // (code, label)
+  final List<String> teachers;
+  final String? lang;
+  final String? teacher;
+
+  @override
+  State<_FilterSheet> createState() => _FilterSheetState();
+}
+
+class _FilterSheetState extends State<_FilterSheet> {
+  late String? _lang = widget.lang;
+  late String? _teacher = widget.teacher;
+
+  int get _count => widget.courses.where((c) => (_lang == null || c.language == _lang) && (_teacher == null || c.teacherName == _teacher)).length;
+
+  Widget _group(String title, List<(String, String)> options, String? selected, ValueChanged<String?> onChanged) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppTokens.spaceS4),
       child: Column(
-        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(AppTokens.spaceS4, 0, AppTokens.spaceS4, AppTokens.spaceS2),
-            child: Text(title, style: Theme.of(context).textTheme.titleMedium),
-          ),
-          row('', allLabel),
-          for (final (code, label) in options) row(code, label),
+          Text(title, style: const TextStyle(color: AppTokens.heading, fontSize: AppTokens.textBase, fontWeight: FontWeight.w800)),
           const SizedBox(height: AppTokens.spaceS2),
+          Wrap(
+            spacing: AppTokens.spaceS2,
+            runSpacing: AppTokens.spaceS2,
+            children: [
+              for (final (value, label) in options)
+                ChoiceChip(
+                  label: Text(label),
+                  selected: selected == value,
+                  showCheckmark: false,
+                  selectedColor: AppTokens.brandNavy,
+                  backgroundColor: AppTokens.surface,
+                  side: BorderSide(color: selected == value ? AppTokens.brandNavy : AppTokens.border),
+                  shape: const StadiumBorder(),
+                  labelStyle: TextStyle(color: selected == value ? AppTokens.brandWhite : AppTokens.text, fontSize: AppTokens.textSm, fontWeight: FontWeight.w700),
+                  onSelected: (on) => onChanged(on ? value : null),
+                ),
+            ],
+          ),
         ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final any = _lang != null || _teacher != null;
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(AppTokens.spaceS4, 0, AppTokens.spaceS4, AppTokens.spaceS3),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(child: Text(l.fFilters, style: Theme.of(context).textTheme.titleLarge)),
+                TextButton(onPressed: any ? () => setState(() { _lang = null; _teacher = null; }) : null, child: Text(l.fReset)),
+              ],
+            ),
+            const SizedBox(height: AppTokens.spaceS2),
+            if (widget.languages.length > 1) _group(l.sLanguage, widget.languages, _lang, (v) => setState(() => _lang = v)),
+            if (widget.teachers.length > 1) _group(l.fTeacher, [for (final t in widget.teachers) (t, t)], _teacher, (v) => setState(() => _teacher = v)),
+            AppButton(label: l.fShowResults('$_count'), expand: true, onPressed: _count == 0 ? null : () => Navigator.of(context).pop((_lang, _teacher))),
+          ],
+        ),
       ),
     );
   }
 }
 
 /// One horizontal row of filter chips: "All" first, then the options. Tapping the chosen one again clears it.
-class _ChipRow extends StatelessWidget {
-  const _ChipRow({required this.allLabel, required this.options, required this.selected, required this.onSelected});
+/// The chosen chip carries a tick and is scrolled into view, and the right edge fades out so a long list shows it can be swiped.
+class _ChipRow extends StatefulWidget {
+  const _ChipRow({required this.allLabel, required this.moreLabel, required this.options, required this.selected, required this.onSelected});
 
   final String allLabel;
+  final String moreLabel;
   final List<(String, String)> options; // (value, label)
   final String? selected;
   final ValueChanged<String?> onSelected;
 
   @override
+  State<_ChipRow> createState() => _ChipRowState();
+}
+
+class _ChipRowState extends State<_ChipRow> {
+  final _selectedKey = GlobalKey();
+
+  @override
+  void didUpdateWidget(_ChipRow old) {
+    super.didUpdateWidget(old);
+    if (old.selected != widget.selected) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final ctx = _selectedKey.currentContext;
+        if (ctx != null) Scrollable.ensureVisible(ctx, alignment: 0.5, duration: const Duration(milliseconds: 250), curve: Curves.easeOut);
+      });
+    }
+  }
+
+  static const _maxChips = 6;
+
+  Future<void> _openMore() async {
+    final picked = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      backgroundColor: AppTokens.surface,
+      builder: (c) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(c).height * 0.7),
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              for (final (value, label) in widget.options)
+                ListTile(
+                  title: Text(label, style: TextStyle(fontWeight: widget.selected == value ? FontWeight.w800 : FontWeight.w500)),
+                  trailing: widget.selected == value ? const Icon(Icons.check_circle_rounded, color: AppTokens.actionPrimary) : null,
+                  onTap: () => Navigator.of(c).pop(value),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (picked != null) widget.onSelected(picked);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final shown = widget.options.length > _maxChips
+        ? [
+            ...widget.options.take(_maxChips),
+            // A subject picked from "More" is shown as a chip too, so the choice is visible.
+            ...widget.options.skip(_maxChips).where((o) => o.$1 == widget.selected),
+          ]
+        : widget.options;
     Widget chip(String label, bool on, VoidCallback onTap) => Padding(
+          key: on ? _selectedKey : null,
           padding: const EdgeInsets.only(right: AppTokens.spaceS2),
           child: Semantics(
             button: true,
@@ -286,7 +422,13 @@ class _ChipRow extends StatelessWidget {
                       borderRadius: BorderRadius.circular(AppTokens.radiusPill),
                       border: Border.all(color: on ? AppTokens.brandNavy : AppTokens.border),
                     ),
-                    child: Text(label, style: TextStyle(color: on ? AppTokens.brandWhite : AppTokens.text, fontSize: AppTokens.textSm, fontWeight: on ? FontWeight.w800 : FontWeight.w600)),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (on) ...[const Icon(Icons.check_rounded, size: 16, color: AppTokens.brandWhite), const SizedBox(width: 4)],
+                        Text(label, style: TextStyle(color: on ? AppTokens.brandWhite : AppTokens.text, fontSize: AppTokens.textSm, fontWeight: on ? FontWeight.w800 : FontWeight.w600)),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -295,12 +437,29 @@ class _ChipRow extends StatelessWidget {
         );
     return SizedBox(
       height: AppTokens.sizeTapTarget,
-      child: ListView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: AppTokens.spaceS4),
+      child: Stack(
         children: [
-          chip(allLabel, selected == null, () => onSelected(null)),
-          for (final (value, label) in options) chip(label, selected == value, () => onSelected(selected == value ? null : value)),
+          ListView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.fromLTRB(AppTokens.spaceS4, 0, AppTokens.spaceS7, 0),
+            children: [
+              chip(widget.allLabel, widget.selected == null, () => widget.onSelected(null)),
+              for (final (value, label) in shown) chip(label, widget.selected == value, () => widget.onSelected(widget.selected == value ? null : value)),
+              // Many subjects: the first few as chips, the rest behind "More" (the chosen one always stays visible).
+              if (widget.options.length > _maxChips) chip('${widget.moreLabel} ▾', false, _openMore),
+            ],
+          ),
+          Positioned(
+            right: 0,
+            top: 0,
+            bottom: 0,
+            width: AppTokens.spaceS6,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(gradient: LinearGradient(colors: [AppTokens.surface.withValues(alpha: 0), AppTokens.surface])),
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -317,7 +476,7 @@ class _CourseList extends StatelessWidget {
     final l = AppLocalizations.of(context);
     return ListView.builder(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.only(top: AppTokens.spaceS3, bottom: AppTokens.spaceS6),
+      padding: const EdgeInsets.only(top: AppTokens.spaceS2, bottom: AppTokens.spaceS6),
       itemCount: courses.length + 1,
       itemBuilder: (_, i) => Center(
         child: ConstrainedBox(

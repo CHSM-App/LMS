@@ -80,7 +80,7 @@ class NotificationBell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final unread = ref.watch(notificationsProvider).valueOrNull?.where((n) => !n.isRead).length ?? 0;
+    final unread = ref.watch(unreadCountProvider).valueOrNull ?? 0;
     return IconButton(
       tooltip: tooltip,
       onPressed: onPressed,

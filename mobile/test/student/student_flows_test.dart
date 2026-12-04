@@ -135,7 +135,7 @@ void main() {
   testWidgets('exam list: locked final shows the unlock rule, Start and Resume buttons, result link', (tester) async {
     final repo = FakeStudentRepo()
       ..examCards = const [
-        ExamCard(id: 1, title: 'Unit Test 1', category: 'unit_test_1', mode: 'mock', timeLimitMin: 20, attemptsLeft: 2, lastAttemptId: 'a-9', bestPct: 80),
+        ExamCard(id: 1, title: 'Unit Test 1', category: 'unit_test_1', mode: 'mock', timeLimitMin: 20, attemptsLeft: 2, attemptsUsed: 1, lastAttemptId: 'a-9', bestPct: 80, lastPct: 80, lastPassed: true),
         ExamCard(id: 2, title: 'Unit Test 2', category: 'unit_test_2', mode: 'mock', openAttemptId: 'a-3', attemptsLeft: 1),
         ExamCard(id: 3, title: 'Final', category: 'final', mode: 'mock', locked: true),
         ExamCard(id: 4, title: 'Unit Test 3', category: 'practice', mode: 'mock', attemptsLeft: 0),
@@ -146,8 +146,8 @@ void main() {
     expect(find.text('Start'), findsOneWidget);
     expect(find.text('Resume'), findsOneWidget);
     expect(find.text('No attempts left'), findsOneWidget);
-    expect(find.text('Best: 80%'), findsOneWidget);
-    expect(find.text('View result'), findsOneWidget);
+    expect(find.text('Passed · 80%'), findsOneWidget);
+    expect(find.text('1/3'), findsOneWidget);
   });
 
   testWidgets('result screen: score, rank, pass and answer review', (tester) async {
@@ -157,7 +157,8 @@ void main() {
       ]);
     await tester.pumpWidget(app(const ResultScreen(attemptId: 'a-1'), overrides: [studentRepositoryProvider.overrideWithValue(repo)]));
     await tester.pumpAndSettle();
-    expect(find.text('3 / 4 (75%)'), findsOneWidget);
+    expect(find.text('3 / 4'), findsOneWidget);
+    expect(find.text('75%'), findsOneWidget);
     expect(find.text('Rank 2 of 10'), findsOneWidget);
     expect(find.textContaining('Passed'), findsOneWidget);
     expect(find.text('Submitted automatically when time ran out'), findsOneWidget);
@@ -287,6 +288,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.descendant(of: find.byType(BottomSheet), matching: find.text('Marathi')));
     await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Show results'));
+    await tester.pumpAndSettle();
     expect(find.text('Maths 10th'), findsNothing);
     expect(find.text('Science 10th'), findsOneWidget);
   });
@@ -390,6 +393,9 @@ void main() {
     await tester.tap(find.text('More'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Log out'));
+    await tester.pumpAndSettle();
+    expect(find.text('Log out?'), findsOneWidget); // asks first
+    await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Log out')));
     await tester.pumpAndSettle();
     expect(wiped, 1);
     expect(auth.loggedOutDevice, 'dev-123456');

@@ -32,11 +32,11 @@ abstract final class AppTheme {
           headlineMedium: const TextStyle(fontSize: AppTokens.textLg, fontWeight: FontWeight.w800, height: AppTokens.lineHeightHeading, letterSpacing: -0.3, color: AppTokens.heading),
           headlineSmall: const TextStyle(fontSize: AppTokens.textMd, fontWeight: FontWeight.w800, height: AppTokens.lineHeightHeading, letterSpacing: -0.2, color: AppTokens.heading),
           titleLarge: const TextStyle(fontSize: AppTokens.textMd, fontWeight: FontWeight.w800, height: AppTokens.lineHeightHeading, letterSpacing: -0.2, color: AppTokens.heading),
-          titleMedium: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, height: AppTokens.lineHeightHeading, color: AppTokens.heading),
+          titleMedium: const TextStyle(fontSize: AppTokens.textBase, fontWeight: FontWeight.w800, height: AppTokens.lineHeightHeading, color: AppTokens.heading),
           titleSmall: const TextStyle(fontSize: AppTokens.textBase, fontWeight: FontWeight.w700, height: AppTokens.lineHeightHeading, color: AppTokens.heading),
           bodyLarge: const TextStyle(fontSize: AppTokens.textBase, height: AppTokens.lineHeightBody, color: AppTokens.text),
-          bodyMedium: const TextStyle(fontSize: 15, height: AppTokens.lineHeightBody, color: AppTokens.text),
-          bodySmall: const TextStyle(fontSize: 13.5, height: AppTokens.lineHeightBody, color: AppTokens.textSecondary),
+          bodyMedium: const TextStyle(fontSize: AppTokens.textSm, height: AppTokens.lineHeightBody, color: AppTokens.text),
+          bodySmall: const TextStyle(fontSize: AppTokens.textXs, height: AppTokens.lineHeightBody, color: AppTokens.textSecondary),
           labelLarge: const TextStyle(fontSize: AppTokens.textBase, fontWeight: FontWeight.w600),
         );
 
@@ -56,7 +56,7 @@ abstract final class AppTheme {
         centerTitle: false,
         // A hairline under every app bar separates it from the page without a shadow.
         shape: Border(bottom: BorderSide(color: AppTokens.divider)),
-        titleTextStyle: TextStyle(fontFamily: AppTokens.fontFamily, fontSize: 18, fontWeight: FontWeight.w800, color: AppTokens.heading),
+        titleTextStyle: TextStyle(fontFamily: AppTokens.fontFamily, fontSize: AppTokens.textMd, fontWeight: FontWeight.w800, color: AppTokens.heading),
       ),
       // Flat cards with a hairline edge: what course apps use, instead of heavy shadows.
       cardTheme: CardThemeData(
@@ -138,10 +138,10 @@ abstract final class AppTheme {
         backgroundColor: AppTokens.navBg,
         surfaceTintColor: AppTokens.navBg,
         elevation: 0,
-        height: 68,
+        height: 66,
         indicatorColor: AppTokens.navActiveBg,
         iconTheme: WidgetStateProperty.resolveWith(
-          (s) => IconThemeData(size: 26, color: s.contains(WidgetState.selected) ? AppTokens.brandOrange : AppTokens.navTextMuted),
+          (s) => IconThemeData(size: 24, color: s.contains(WidgetState.selected) ? AppTokens.brandOrange : AppTokens.navTextMuted),
         ),
         labelTextStyle: WidgetStateProperty.resolveWith(
           (s) => TextStyle(

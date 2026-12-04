@@ -1,5 +1,5 @@
-const { one, T, reset, closeAll, asUser } = require('../../setup/helpers');
-const { notify } = require('../../../src/services/notification.service');
+const { one, query, T, reset, closeAll, asUser } = require('../../setup/helpers');
+const { notify, cleanupOld } = require('../../../src/services/notification.service');
 
 beforeEach(reset);
 afterAll(closeAll);
@@ -22,6 +22,16 @@ test('users see only their own notifications; unread filter; mark read and read-
   expect((await a.get('/api/v1/notifications?unread=true')).body.pagination.total).toBe(1);
   await a.post('/api/v1/notifications/read-all');
   expect((await a.get('/api/v1/notifications?unread=true')).body.pagination.total).toBe(0);
+});
+
+test('notifications older than 30 days are not listed or counted', async () => {
+  const a = await asUser({ role: 'student' });
+  await notify(a.user.user_id, { title: 'Old', message: 'm' });
+  await notify(a.user.user_id, { title: 'New', message: 'm' });
+  await query("UPDATE dbo.notifications SET created_at = DATEADD(day, -31, SYSUTCDATETIME()) WHERE title = 'Old'");
+  const res = await a.get('/api/v1/notifications');
+  expect(res.body.data.map((n) => n.title)).toEqual(['New']);
+  expect(res.body.pagination.total).toBe(1);
 });
 
 test('notifications use the user language', async () => {
@@ -51,4 +61,28 @@ test('the app database role cannot update or delete audit rows', async () => {
     WHERE r.name = 'lms_app' AND p.state_desc = 'DENY' AND p.major_id = OBJECT_ID('dbo.admin_audit_log')
       AND p.permission_name IN ('UPDATE', 'DELETE')`);
   expect(perms.n).toBe(2);
+});
+
+test('a user can delete only their own notification', async () => {
+  const a = await asUser({ role: 'student' });
+  const b = await asUser({ role: 'student' });
+  await notify(a.user.user_id, { title: 'Mine', message: 'm' });
+  await notify(b.user.user_id, { title: 'Theirs', message: 'm' });
+  const mine = (await a.get('/api/v1/notifications')).body.data[0].id;
+  const theirs = (await b.get('/api/v1/notifications')).body.data[0].id;
+
+  expect((await a.del(`/api/v1/notifications/${theirs}`)).status).toBe(404);
+  expect((await a.del(`/api/v1/notifications/${mine}`)).status).toBe(200);
+  expect((await a.get('/api/v1/notifications')).body.pagination.total).toBe(0);
+  expect((await b.get('/api/v1/notifications')).body.pagination.total).toBe(1);
+});
+
+test('cleanup deletes notifications older than 90 days and keeps newer ones', async () => {
+  const a = await asUser({ role: 'student' });
+  await notify(a.user.user_id, { title: 'Ancient', message: 'm' });
+  await notify(a.user.user_id, { title: 'Recent', message: 'm' });
+  await query("UPDATE dbo.notifications SET created_at = DATEADD(day, -91, SYSUTCDATETIME()) WHERE title = 'Ancient'");
+  await cleanupOld();
+  const rows = await query('SELECT title FROM dbo.notifications');
+  expect(rows.map((r) => r.title)).toEqual(['Recent']);
 });

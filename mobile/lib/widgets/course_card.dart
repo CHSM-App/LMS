@@ -16,7 +16,7 @@ class CourseTile extends StatelessWidget {
   /// enrolled | pending when I already joined or asked to join this course (shown instead of the demo mark).
   final String? status;
 
-  static const double _thumbWidth = 128;
+  static const double _thumbWidth = 124;
 
   @override
   Widget build(BuildContext context) {
@@ -34,13 +34,14 @@ class CourseTile extends StatelessWidget {
     ].join(' · ');
     return Semantics(
       button: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          InkWell(
+      // Same rounded card as the exam list, so the app looks like one piece.
+      child: Card(
+        margin: const EdgeInsets.symmetric(horizontal: AppTokens.spaceS4, vertical: 4),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
             onTap: onTap,
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppTokens.spaceS4, vertical: AppTokens.spaceS3),
+              padding: const EdgeInsets.all(AppTokens.spaceS3),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -61,23 +62,6 @@ class CourseTile extends StatelessWidget {
                                     excludeFromSemantics: true,
                                     errorBuilder: (_, _, _) => _GeneratedCover(subject: course.subject),
                                   ),
-                            // My state with this course (Enrolled / Requested), else the free-demo mark every course has.
-                            Positioned(
-                              left: 4,
-                              bottom: 4,
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                decoration: BoxDecoration(color: status == 'enrolled' ? AppTokens.statusApprovedBg : status == 'pending' ? AppTokens.statusPendingBg : AppTokens.surface, borderRadius: BorderRadius.circular(AppTokens.radiusPill)),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(status == 'enrolled' ? Icons.check_circle_rounded : status == 'pending' ? Icons.hourglass_top_rounded : Icons.videocam_rounded, size: 12, color: AppTokens.text),
-                                    const SizedBox(width: 3),
-                                    Text(status == 'enrolled' ? l.pEnrolledBadge : status == 'pending' ? l.pRequestedBadge : l.pDemoBadge, style: const TextStyle(color: AppTokens.text, fontSize: 11, fontWeight: FontWeight.w700, height: 1.2)),
-                                  ],
-                                ),
-                              ),
-                            ),
                           ],
                         ),
                       ),
@@ -99,7 +83,25 @@ class CourseTile extends StatelessWidget {
                         if (meta.isNotEmpty)
                           Text(meta, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppTokens.textSecondary, fontSize: AppTokens.textXs)),
                         const SizedBox(height: AppTokens.spaceS2),
-                        if (course.feeDisplay != null && course.feeDisplay!.isNotEmpty) FeeText(text: course.feeDisplay!),
+                        // Fee on the left, my state with the course (Enrolled / Requested / Free demo) on the right, so every card has the same shape
+                        // and the badge never covers the cover image.
+                        Row(
+                          children: [
+                            Expanded(child: course.feeDisplay != null && course.feeDisplay!.isNotEmpty ? FeeText(text: course.feeDisplay!) : const SizedBox.shrink()),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                              decoration: BoxDecoration(color: status == 'enrolled' ? AppTokens.statusApprovedBg : status == 'pending' ? AppTokens.statusPendingBg : AppTokens.brandIce, borderRadius: BorderRadius.circular(AppTokens.radiusPill)),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(status == 'enrolled' ? Icons.check_circle_rounded : status == 'pending' ? Icons.hourglass_top_rounded : Icons.videocam_rounded, size: 13, color: AppTokens.text),
+                                  const SizedBox(width: 4),
+                                  Text(status == 'enrolled' ? l.pEnrolledBadge : status == 'pending' ? l.pRequestedBadge : l.pDemoBadge, style: const TextStyle(color: AppTokens.text, fontSize: AppTokens.textXs, fontWeight: FontWeight.w700, height: 1.2)),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
                       ],
                     ),
                   ),
@@ -107,8 +109,6 @@ class CourseTile extends StatelessWidget {
               ),
             ),
           ),
-          const Divider(height: 1, indent: AppTokens.spaceS4, endIndent: AppTokens.spaceS4),
-        ],
       ),
     );
   }

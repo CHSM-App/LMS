@@ -5,9 +5,9 @@ import '../../core/network/api_client.dart';
 import '../../core/theme/app_tokens.g.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../presentation/providers/core_providers.dart';
-import '../../presentation/providers/student_providers.dart';
 import '../../presentation/viewModels/login_viewmodel.dart';
 import '../../widgets/app_widgets.dart';
+import '../../widgets/logout_dialog.dart';
 
 /// Change mobile number and delete account (DECISIONS.md; required by Google Play).
 class AccountScreen extends ConsumerStatefulWidget {
@@ -120,7 +120,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
             ),
           ],
           const SizedBox(height: AppTokens.spaceS6),
-          AppButton(label: l.logout, variant: AppButtonVariant.secondary, onPressed: () => logoutStudent(ref)),
+          AppButton(label: l.logout, variant: AppButtonVariant.secondary, onPressed: () => confirmLogout(context, ref)),
         ],
       ),
     );

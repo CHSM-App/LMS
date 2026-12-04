@@ -110,8 +110,8 @@ class _LiveRoomScreenState extends ConsumerState<LiveRoomScreen> {
         title: ListenableBuilder(
           listenable: _session,
           builder: (_, _) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-            Text('${_elapsed()} · ${l.liveParticipants(_session.tiles.where((t) => !t.isScreen).length)}', style: const TextStyle(fontSize: 12, color: AppTokens.navTextMuted)),
+            Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: AppTokens.textBase, fontWeight: FontWeight.w700)),
+            Text('${_elapsed()} · ${l.liveParticipants(_session.tiles.where((t) => !t.isScreen).length)}', style: const TextStyle(fontSize: AppTokens.textXs, color: AppTokens.navTextMuted)),
           ]),
         ),
         leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: _leave),
@@ -120,7 +120,7 @@ class _LiveRoomScreenState extends ConsumerState<LiveRoomScreen> {
             margin: const EdgeInsets.only(right: AppTokens.spaceS3),
             padding: const EdgeInsets.symmetric(horizontal: AppTokens.spaceS2, vertical: 4),
             decoration: BoxDecoration(color: AppTokens.error, borderRadius: BorderRadius.circular(AppTokens.radiusPill)),
-            child: Text(AppLocalizations.of(context).liveBadge, style: TextStyle(color: AppTokens.textOnError, fontSize: 12, fontWeight: FontWeight.w800)),
+            child: Text(AppLocalizations.of(context).liveBadge, style: TextStyle(color: AppTokens.textOnError, fontSize: AppTokens.textXs, fontWeight: FontWeight.w800)),
           ),
         ],
       ),
@@ -221,7 +221,7 @@ class _Tile extends StatelessWidget {
                 child: CircleAvatar(
                   radius: 34,
                   backgroundColor: AppTokens.navActive,
-                  child: Text(_initial(tile.name), style: const TextStyle(color: AppTokens.navText, fontSize: 28, fontWeight: FontWeight.w800)),
+                  child: Text(_initial(tile.name), style: const TextStyle(color: AppTokens.navText, fontSize: AppTokens.textXl, fontWeight: FontWeight.w800)),
                 ),
               ),
             Positioned(
@@ -275,7 +275,7 @@ class _Controls extends StatelessWidget {
               child: Container(width: 48, height: 48, decoration: BoxDecoration(color: bg, shape: BoxShape.circle), child: Icon(icon, color: fg)),
             ),
             const SizedBox(height: AppTokens.spaceS1),
-            Text(label, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppTokens.navTextMuted, fontSize: 12)),
+            Text(label, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppTokens.navTextMuted, fontSize: AppTokens.textXs)),
           ]),
         ),
       ),

@@ -156,6 +156,7 @@
     "title": "Notifications",
     "markAll": "Mark all as read",
     "markRead": "Mark as read",
+    "delete": "Delete",
     "empty": "You're all caught up",
     "unread": "Unread",
     "subtitle": "Updates about your requests, classes and doubts.",
@@ -908,6 +909,7 @@
     "viewResult": "View result",
     "finalResult": "Final result",
     "bestScore": "Best score {{pct}}%",
+    "lastScore": "Latest score {{pct}}%",
     "status": {
       "locked": "Locked",
       "inProgress": "In progress",
@@ -970,6 +972,12 @@
     "until": "Access until {{date}}",
     "open": "Open course",
     "noClasses": "No upcoming live classes",
+    "tabUpcoming": "Upcoming",
+    "tabPast": "Past",
+    "noPast": "No past classes in the last 90 days",
+    "present": "Present",
+    "absent": "Absent",
+    "watch": "Watch recording",
     "requests": "Requests you sent",
     "summary": "Your summary",
     "statCourses": "Enrolled courses",
@@ -1101,5 +1109,10 @@
     "invalid": "This demo link is not valid. Ask your teacher to send it again.",
     "unavailable": "The live room is not available right now. Please try again in a moment.",
     "badge": "Live class invitation"
+  },
+  "liveRoom": {
+    "title": "Live class",
+    "invalid": "This live class link is not valid. Go back to the app and tap Join again.",
+    "left": "You left the class. Go back to the app and tap Join to enter again."
   }
 }

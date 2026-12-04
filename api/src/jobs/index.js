@@ -28,6 +28,11 @@ const jobs = [
     run: () => require('../services/upload.service').cleanupExpired(),
   },
   {
+    name: 'notification-cleanup',
+    schedule: '20 21 * * *', // 02:50 IST daily
+    run: () => require('../services/notification.service').cleanupOld(),
+  },
+  {
     name: 'otp-cleanup',
     schedule: '15 * * * *',
     run: () => require('../db/query').query("DELETE FROM dbo.otp_codes WHERE created_at < DATEADD(DAY, -2, SYSUTCDATETIME())"),

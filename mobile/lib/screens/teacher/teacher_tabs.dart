@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -13,8 +15,8 @@ import '../../widgets/app_widgets.dart';
 import '../../widgets/skeleton.dart';
 import '../live/live_room_screen.dart';
 import '../student/widgets/common.dart' show externalOpenerProvider;
+import 'date_range_dialog.dart';
 import 'live_class_form_screen.dart';
-import 'live_schedule_screen.dart';
 import 'demo_link_dialog.dart';
 
 String _when(BuildContext context, DateTime d) => DateFormat.yMMMd(Localizations.localeOf(context).toString()).add_jm().format(d.toLocal());
@@ -423,6 +425,17 @@ class ClassesTab extends ConsumerStatefulWidget {
 
 class _ClassesTabState extends ConsumerState<ClassesTab> {
   int? _courseFilter; // null = all courses
+  DateTimeRange? _range; // null = all dates; one day = start == end
+
+  String _rangeLabel(BuildContext context, DateTimeRange r) {
+    final f = DateFormat.MMMd(Localizations.localeOf(context).toString());
+    return DateUtils.isSameDay(r.start, r.end) ? f.format(r.start) : '${f.format(r.start)} – ${f.format(r.end)}';
+  }
+
+  Future<void> _pickRange() async {
+    final picked = await showDateRangeDialog(context, initial: _range);
+    if (picked != null && mounted) setState(() => _range = DateTimeRange(start: DateUtils.dateOnly(picked.start), end: DateUtils.dateOnly(picked.end)));
+  }
 
   @override
   void initState() {
@@ -461,7 +474,33 @@ class _ClassesTabState extends ConsumerState<ClassesTab> {
       // Same as the website: filter by course (only courses that have classes), add a class, open a batch's schedule.
       final courses = <int, String>{for (final c in all) c.courseId: c.courseTitle};
       final filter = courses.containsKey(_courseFilter) ? _courseFilter : null;
-      final list = filter == null ? all : all.where((c) => c.courseId == filter).toList();
+      final r = _range;
+      bool inRange(LiveClass c) {
+        if (r == null) return true;
+        final d = DateUtils.dateOnly(c.startsAt.toLocal());
+        return !d.isBefore(r.start) && !d.isAfter(r.end);
+      }
+
+      final list = all.where((c) => (filter == null || c.courseId == filter) && inRange(c)).toList();
+      // One card for a class, shared by this list and the calendar page.
+      Widget card(LiveClass c) => _ClassCard(
+            c: c,
+            // A finished or cancelled class cannot be started again.
+            onJoin: (c.status == 'scheduled' || c.status == 'live') && c.meetLink != null ? () => _joinClass(context, ref, id: c.id, topic: c.topic, link: c.meetLink!) : null,
+            joinLabel: c.meetLink == null ? l.join : _joinLabel(l, c.meetLink!),
+            onAddLink: !c.needsMeetLink
+                ? null
+                : () async {
+                    final link = await _askMeetLink(context);
+                    if (link == null) return;
+                    final vm = ref.read(liveClassesProvider.notifier);
+                    final error = link == _generateMarker ? await vm.generateLink(c.id) : await vm.setMeetLink(c.id, link);
+                    if (error != null && context.mounted) _snack(context, error);
+                  },
+            onAttendance: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => AttendanceScreen(liveClass: c))),
+            onEdit: c.status == 'cancelled' ? null : () => _openForm(c),
+            onCancel: c.status == 'scheduled' ? () => _cancel(c) : null,
+          );
       final header = Row(
         children: [
           Expanded(
@@ -469,7 +508,18 @@ class _ClassesTabState extends ConsumerState<ClassesTab> {
               key: ValueKey('filter-$filter-${courses.length}'),
               initialValue: filter,
               isExpanded: true,
-              decoration: const InputDecoration(prefixIcon: Icon(Icons.filter_list_rounded), contentPadding: EdgeInsets.symmetric(horizontal: AppTokens.spaceS2, vertical: AppTokens.spaceS2)),
+              icon: const Icon(Icons.keyboard_arrow_down_rounded, color: AppTokens.textSecondary),
+              borderRadius: BorderRadius.circular(AppTokens.radiusMd),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600, color: AppTokens.text),
+              decoration: InputDecoration(
+                filled: true,
+                fillColor: AppTokens.surface,
+                isDense: true,
+                prefixIcon: const Icon(Icons.tune_rounded, size: 20, color: AppTokens.textSecondary),
+                contentPadding: const EdgeInsets.symmetric(horizontal: AppTokens.spaceS2, vertical: 14),
+                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(AppTokens.radiusMd), borderSide: const BorderSide(color: AppTokens.border)),
+                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(AppTokens.radiusMd), borderSide: const BorderSide(color: AppTokens.actionPrimary, width: 1.5)),
+              ),
               items: [
                 DropdownMenuItem<int?>(value: null, child: Text(l.tAllCourses, overflow: TextOverflow.ellipsis)),
                 for (final e in courses.entries) DropdownMenuItem<int?>(value: e.key, child: Text(e.value, overflow: TextOverflow.ellipsis)),
@@ -478,46 +528,70 @@ class _ClassesTabState extends ConsumerState<ClassesTab> {
             ),
           ),
           const SizedBox(width: AppTokens.spaceS2),
-          IconButton.filledTonal(
-            tooltip: l.tLiveSchedule,
-            icon: const Icon(Icons.calendar_month_rounded),
-            onPressed: () => showModalBottomSheet<void>(context: context, isScrollControlled: true, builder: (_) => const LiveSchedulePicker()),
+          IconButton.outlined(
+            tooltip: l.tAllDates,
+            style: IconButton.styleFrom(
+              fixedSize: const Size(48, 48),
+              backgroundColor: _range == null ? AppTokens.surface : AppTokens.brandIce,
+              foregroundColor: AppTokens.heading,
+              side: BorderSide(color: _range == null ? AppTokens.border : AppTokens.actionPrimary),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTokens.radiusMd)),
+            ),
+            icon: const Icon(Icons.calendar_month_outlined),
+            onPressed: _pickRange,
           ),
-          const SizedBox(width: AppTokens.spaceS1),
+          const SizedBox(width: AppTokens.spaceS2),
           IconButton.filled(
             tooltip: l.tAddLiveClass,
-            style: IconButton.styleFrom(backgroundColor: AppTokens.actionPrimary, foregroundColor: AppTokens.actionPrimaryText),
+            style: IconButton.styleFrom(
+              fixedSize: const Size(48, 48),
+              backgroundColor: AppTokens.actionPrimary,
+              foregroundColor: AppTokens.actionPrimaryText,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTokens.radiusMd)),
+            ),
             icon: const Icon(Icons.add_rounded),
             onPressed: _openForm,
           ),
         ],
       );
-      return ListView(
-        padding: const EdgeInsets.all(AppTokens.spaceS3),
-        children: [
-          header,
-          if (list.isEmpty) EmptyState(title: l.tNoClasses, actionLabel: l.tAddLiveClass, onAction: _openForm),
-          for (final c in list)
-            _ClassCard(
-              c: c,
-              when: _when(context, c.startsAt),
-              onJoin: c.status != 'cancelled' && c.meetLink != null ? () => _joinClass(context, ref, id: c.id, topic: c.topic, link: c.meetLink!) : null,
-              joinLabel: c.meetLink == null ? l.join : _joinLabel(l, c.meetLink!),
-              onAddLink: !c.needsMeetLink
-                  ? null
-                  : () async {
-                      final link = await _askMeetLink(context);
-                      if (link == null) return;
-                      final vm = ref.read(liveClassesProvider.notifier);
-                      final error = link == _generateMarker ? await vm.generateLink(c.id) : await vm.setMeetLink(c.id, link);
-                      if (error != null && context.mounted) _snack(context, error);
-                    },
-              onAttendance: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => AttendanceScreen(liveClass: c))),
-              onEdit: c.status == 'cancelled' ? null : () => _openForm(c),
-              onCancel: c.status == 'scheduled' ? () => _cancel(c) : null,
+      // Two columns on tablets / landscape, one on phones; content never stretches past 1100.
+      final cards = [for (final c in list) card(c)];
+      return LayoutBuilder(builder: (context, box) {
+        final cols = box.maxWidth >= 700 ? 2 : 1;
+        final gap = AppTokens.spaceS3;
+        final w = (math.min(box.maxWidth, 1100) - gap * 2 - gap * (cols - 1)) / cols;
+        return ListView(
+          padding: EdgeInsets.fromLTRB(gap, gap, gap, gap * 2),
+          children: [
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1100),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    header,
+                    if (_range != null)
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: AppTokens.spaceS2),
+                          child: InputChip(
+                            avatar: const Icon(Icons.event_rounded, size: 18),
+                            label: Text(_rangeLabel(context, _range!)),
+                            onDeleted: () => setState(() => _range = null),
+                          ),
+                        ),
+                      ),
+                    if (list.isEmpty) EmptyState(title: l.tNoClasses, actionLabel: l.tAddLiveClass, onAction: _openForm),
+                    const SizedBox(height: AppTokens.spaceS1),
+                    Wrap(spacing: gap, runSpacing: 0, children: [for (final c in cards) SizedBox(width: w, child: c)]),
+                  ],
+                ),
+              ),
             ),
-        ],
-      );
+          ],
+        );
+      });
     });
   }
 }
@@ -699,12 +773,35 @@ class _StatTile extends StatelessWidget {
   }
 }
 
-/// One live class: topic and status, time, course and batch, then the actions in a row.
+/// Accent per class status: upcoming blue, live orange, done green, cancelled red.
+Color classStatusColor(String status) => switch (status) {
+      'live' => AppTokens.brandOrange,
+      'completed' => AppTokens.brandLime,
+      'cancelled' => AppTokens.functionalError,
+      _ => AppTokens.brandBlue,
+    };
+
+Widget _linkAction(IconData icon, String label, VoidCallback onTap) => TextButton.icon(
+      onPressed: onTap,
+      icon: Icon(icon, size: 18),
+      label: Text(label),
+      style: TextButton.styleFrom(
+        foregroundColor: AppTokens.brandNavy,
+        backgroundColor: AppTokens.brandIce,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTokens.radiusPill)),
+        visualDensity: VisualDensity.compact,
+        minimumSize: const Size(0, 32),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        padding: const EdgeInsets.symmetric(horizontal: AppTokens.spaceS2),
+        textStyle: const TextStyle(fontSize: AppTokens.textSm, fontWeight: FontWeight.w600),
+      ),
+    );
+
+/// One live class: a date tile, topic + status, time range, course and batch, then the actions.
 class _ClassCard extends StatelessWidget {
-  const _ClassCard({required this.c, required this.when, required this.onJoin, required this.joinLabel, required this.onAddLink, required this.onAttendance, this.onEdit, this.onCancel});
+  const _ClassCard({required this.c, required this.onJoin, required this.joinLabel, required this.onAddLink, required this.onAttendance, this.onEdit, this.onCancel});
 
   final LiveClass c;
-  final String when;
   final VoidCallback? onJoin;
   final String joinLabel;
   final VoidCallback? onAddLink;
@@ -716,63 +813,90 @@ class _ClassCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
+    final loc = Localizations.localeOf(context).toString();
+    final start = c.startsAt.toLocal();
+    final end = start.add(Duration(minutes: c.durationMin));
+    final time = DateFormat.jm(loc);
+    final accent = classStatusColor(c.status);
     final where = '${c.courseTitle} · ${c.batchName ?? l.tAllBatches}';
     return Card(
       margin: const EdgeInsets.only(top: AppTokens.spaceS2),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(AppTokens.spaceS3, AppTokens.spaceS2, AppTokens.spaceS1, AppTokens.spaceS2),
-        child: Column(
+      clipBehavior: Clip.antiAlias,
+      child: IntrinsicHeight(
+        child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Expanded(child: Text(c.topic, style: text.titleMedium)),
-                const SizedBox(width: AppTokens.spaceS2),
-                StatusBadge(status: c.status, label: c.status),
-                if (onEdit != null || onCancel != null)
-                  PopupMenuButton<String>(
-                    tooltip: '',
-                    icon: const Icon(Icons.more_vert_rounded, color: AppTokens.textSecondary),
-                    onSelected: (v) => v == 'edit' ? onEdit?.call() : onCancel?.call(),
-                    itemBuilder: (_) => [
-                      if (onEdit != null) PopupMenuItem(value: 'edit', child: Text(l.tEditClass)),
-                      if (onCancel != null) PopupMenuItem(value: 'cancel', child: Text(l.tCancelClass)),
-                    ],
-                  )
-                else
-                  const SizedBox(width: AppTokens.spaceS2),
-              ],
-            ),
-            Padding(
-              padding: const EdgeInsets.only(right: AppTokens.spaceS2),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      const Icon(Icons.schedule_rounded, size: 16, color: AppTokens.textSecondary),
-                      const SizedBox(width: 4),
-                      Text(when, style: text.bodySmall?.copyWith(color: AppTokens.text, fontWeight: FontWeight.w600)),
-                    ],
-                  ),
-                  const SizedBox(height: 2),
-                  Text(where, style: text.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
-                  const SizedBox(height: AppTokens.spaceS2),
-                  Row(
-                    children: [
-                      if (onJoin != null) ...[
-                        Expanded(child: AppButton(label: joinLabel, expand: true, dense: true, onPressed: onJoin)),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(AppTokens.spaceS3, AppTokens.spaceS3, AppTokens.spaceS1, AppTokens.spaceS2),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          width: 40,
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          decoration: BoxDecoration(color: accent.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(AppTokens.radiusSm)),
+                          child: Column(children: [
+                            Text(DateFormat('d').format(start), style: const TextStyle(color: AppTokens.heading, fontSize: AppTokens.textMd, fontWeight: FontWeight.w800, height: 1.1)),
+                            Text(DateFormat.MMM(loc).format(start), style: text.bodySmall?.copyWith(fontWeight: FontWeight.w700, fontSize: AppTokens.textXs, height: 1.2)),
+                          ]),
+                        ),
                         const SizedBox(width: AppTokens.spaceS2),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(c.topic, style: text.titleMedium, maxLines: 2, overflow: TextOverflow.ellipsis),
+                              const SizedBox(height: 4),
+                              Row(children: [
+                                const Icon(Icons.schedule_rounded, size: 16, color: AppTokens.textSecondary),
+                                const SizedBox(width: 4),
+                                Flexible(child: Text('${time.format(start)} – ${time.format(end)}', style: text.bodySmall?.copyWith(color: AppTokens.text, fontWeight: FontWeight.w600), overflow: TextOverflow.ellipsis)),
+                              ]),
+                              const SizedBox(height: 2),
+                              Row(children: [
+                                const Icon(Icons.menu_book_rounded, size: 16, color: AppTokens.textSecondary),
+                                const SizedBox(width: 4),
+                                Expanded(child: Text(where, style: text.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                              ]),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: AppTokens.spaceS1),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            StatusBadge(status: c.status, label: c.status),
+                            if (onCancel != null)
+                              PopupMenuButton<String>(
+                                tooltip: '',
+                                padding: EdgeInsets.zero,
+                                icon: const Icon(Icons.more_horiz_rounded, color: AppTokens.textSecondary),
+                                onSelected: (_) => onCancel?.call(),
+                                itemBuilder: (_) => [PopupMenuItem(value: 'cancel', child: Text(l.tCancelClass))],
+                              ),
+                          ],
+                        ),
                       ],
-                      if (onAddLink != null) ...[
-                        Expanded(child: AppButton(label: l.tAddMeetLink, expand: true, dense: true, variant: AppButtonVariant.secondary, onPressed: onAddLink)),
-                        const SizedBox(width: AppTokens.spaceS2),
+                    ),
+                    const SizedBox(height: 2),
+                    // Main actions are filled buttons; the rest are light icon links.
+                    Wrap(
+                      spacing: AppTokens.spaceS1,
+                      runSpacing: 0,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        if (onJoin != null) AppButton(label: joinLabel, dense: true, onPressed: onJoin),
+                        if (onAddLink != null) AppButton(label: l.tAddMeetLink, dense: true, variant: AppButtonVariant.secondary, onPressed: onAddLink),
+                        _linkAction(Icons.fact_check_outlined, l.attendance, onAttendance),
+                        if (onEdit != null) _linkAction(Icons.edit_outlined, l.tEditClass, onEdit!),
                       ],
-                      Expanded(child: AppButton(label: l.attendance, expand: true, dense: true, variant: AppButtonVariant.secondary, onPressed: onAttendance)),
-                    ],
-                  ),
-                ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ],

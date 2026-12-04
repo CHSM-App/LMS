@@ -134,11 +134,14 @@ const courseOut = (r) => ({
   nextLesson: r.next_content_id ? { id: r.next_content_id, title: r.next_title } : null,
 });
 
-async function liveClasses(studentId, { upcomingOnly = true } = {}) {
+// past: only classes that ended in the last 90 days, newest first, with this student's attendance (the Past tab). Otherwise upcoming only (or all, when upcomingOnly is false).
+async function liveClasses(studentId, { upcomingOnly = true, past = false } = {}) {
   const now = clock.now();
   const rows = await query(
     `SELECT l.live_class_id, l.course_id, l.topic, l.starts_at, l.duration_min, l.meet_link, l.status, c.title AS course_title, b.name AS batch_name,
-            x.content_id, x.video_source
+            x.content_id, x.video_source,
+            (SELECT a.present FROM dbo.attendance a WHERE a.live_class_id = l.live_class_id AND a.student_id = @s) AS my_present,
+            CASE WHEN EXISTS (SELECT 1 FROM dbo.attendance a WHERE a.live_class_id = l.live_class_id) THEN 1 ELSE 0 END AS att_taken
      FROM dbo.live_classes l
      LEFT JOIN dbo.contents x ON x.live_class_id = l.live_class_id
      JOIN dbo.enrollments e ON e.course_id = l.course_id AND e.student_id = @s AND e.status = 'approved'
@@ -147,9 +150,10 @@ async function liveClasses(studentId, { upcomingOnly = true } = {}) {
      JOIN dbo.users t ON t.user_id = c.teacher_id AND t.status = 'approved'
      LEFT JOIN dbo.batches b ON b.batch_id = l.batch_id
      WHERE ${forBatchSql('l', 'e.batch_id')} AND l.status <> 'cancelled'
-       AND (@up = 0 OR DATEADD(MINUTE, l.duration_min, l.starts_at) >= @now)
-     ORDER BY l.starts_at`,
-    { s: T.int(studentId), now: T.datetime(now), up: T.bit(upcomingOnly) },
+       AND (@past = 1 AND DATEADD(MINUTE, l.duration_min, l.starts_at) < @now AND l.starts_at >= DATEADD(DAY, -90, @now)
+            OR @past = 0 AND (@up = 0 OR DATEADD(MINUTE, l.duration_min, l.starts_at) >= @now))
+     ORDER BY CASE WHEN @past = 1 THEN l.starts_at END DESC, l.starts_at`,
+    { s: T.int(studentId), now: T.datetime(now), up: T.bit(upcomingOnly), past: T.bit(past) },
   );
   return rows.map((r) => {
     const stage = liveStage({ status: r.status, startsAt: r.starts_at, durationMin: r.duration_min, hasRecording: !!r.video_source }, now);
@@ -166,6 +170,8 @@ async function liveClasses(studentId, { upcomingOnly = true } = {}) {
       status: r.status,
       stage,
       canJoin,
+      // Past tab: did I attend? null = the teacher has not taken attendance for this class.
+      attended: r.att_taken ? !!r.my_present : null,
       // Class time, but the teacher has not added the Meet link yet.
       waitingForLink: stage === 'live' && !r.meet_link,
       // The Meet link is shared only during the join window.

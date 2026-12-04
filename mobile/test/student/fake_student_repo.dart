@@ -107,7 +107,7 @@ class FakeStudentRepo implements StudentRepository {
   @override
   Future<void> askDoubt(int courseId, String question, {String? attachmentPath}) async => doubtsAsked.add('$courseId:$question');
   @override
-  Future<List<LiveClassItem>> liveClasses() async => const [];
+  Future<List<LiveClassItem>> liveClasses({bool past = false}) async => const [];
   final joined = <int>[];
   ApiException? joinError;
   @override
@@ -124,7 +124,9 @@ class FakeStudentRepo implements StudentRepository {
   @override
   Future<void> saveProfile(StudentProfile p) async => savedProfile = p;
   @override
-  Future<List<AppNotification>> notifications() async => const [];
+  Future<NotificationPage> notificationsPage(int page) async => const NotificationPage([], 0);
+  @override
+  Future<int> unreadCount() async => 0;
   @override
   Future<List<RegisteredDevice>> devices() async => const [];
 

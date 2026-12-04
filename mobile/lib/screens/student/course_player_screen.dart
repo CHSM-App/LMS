@@ -16,8 +16,10 @@ import 'widgets/video_view.dart';
 
 /// Course player: progress, the open lesson (video / notes / link) and the lesson list with downloads.
 class CoursePlayerScreen extends ConsumerStatefulWidget {
-  const CoursePlayerScreen({super.key, required this.courseId});
+  const CoursePlayerScreen({super.key, required this.courseId, this.lessonId});
   final int courseId;
+  /// From a notification: open this lesson first (if it exists and is not locked).
+  final int? lessonId;
 
   @override
   ConsumerState<CoursePlayerScreen> createState() => _CoursePlayerScreenState();
@@ -43,7 +45,7 @@ class _CoursePlayerScreenState extends ConsumerState<CoursePlayerScreen> {
         onRetry: () => ref.invalidate(courseViewProvider(widget.courseId)),
         builder: (c) {
           final lessons = c.lessons;
-          _current ??= (lessons.where((x) => !x.completed && !x.locked).firstOrNull ?? lessons.where((x) => !x.locked).firstOrNull)?.id;
+          _current ??= lessons.where((x) => x.id == widget.lessonId && !x.locked).firstOrNull?.id ?? (lessons.where((x) => !x.completed && !x.locked).firstOrNull ?? lessons.where((x) => !x.locked).firstOrNull)?.id;
           final anyDownloadable = lessons.any((x) => x.downloadable);
           final downloads = anyDownloadable ? ref.watch(downloadsProvider) : null;
           return ListView(

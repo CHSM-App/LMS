@@ -103,7 +103,7 @@ class MyCourse {
 
 @immutable
 class LiveClassItem {
-  const LiveClassItem({required this.id, required this.topic, required this.course, required this.startsAt, this.meetLink, this.canJoin = false, this.waitingForLink = false, this.batch, this.durationMin = 60, this.stage = 'upcoming'});
+  const LiveClassItem({required this.id, required this.topic, required this.course, required this.startsAt, this.meetLink, this.canJoin = false, this.waitingForLink = false, this.batch, this.durationMin = 60, this.stage = 'upcoming', this.courseId, this.contentId, this.attended});
   final int id;
   final String topic;
   final String course;
@@ -117,6 +117,11 @@ class LiveClassItem {
 
   /// Class time, but the teacher has not added the Meet link yet.
   final bool waitingForLink;
+
+  final int? courseId;
+  final int? contentId; // the lesson that holds the recording
+  /// Past classes: did I attend? null = no attendance taken.
+  final bool? attended;
 
   /// upcoming | live | ended ...: "live" means the class is running now.
   final String stage;
@@ -132,6 +137,9 @@ class LiveClassItem {
         canJoin: j['canJoin'] == true && j['meetLink'] != null,
         waitingForLink: j['waitingForLink'] == true,
         stage: (j['stage'] ?? 'upcoming') as String,
+        courseId: j['courseId'] == null ? null : _int(j['courseId']),
+        contentId: j['contentId'] == null ? null : _int(j['contentId']),
+        attended: j['attended'] as bool?,
       );
 }
 
@@ -348,7 +356,7 @@ class LessonDetail {
 // ---------- Exams ----------
 @immutable
 class ExamCard {
-  const ExamCard({required this.id, required this.title, required this.category, required this.mode, this.timeLimitMin, this.locked = false, this.attemptsLeft, this.openAttemptId, this.lastAttemptId, this.bestPct});
+  const ExamCard({required this.id, required this.title, required this.category, required this.mode, this.timeLimitMin, this.locked = false, this.attemptsLeft, this.openAttemptId, this.lastAttemptId, this.bestPct, this.lastPct, this.lastPassed, this.attemptsUsed = 0});
   final int id;
   final String title;
   final String category;
@@ -359,6 +367,11 @@ class ExamCard {
   final String? openAttemptId;
   final String? lastAttemptId;
   final double? bestPct;
+
+  /// Score of the latest submitted attempt (the one the list opens) and whether it passed (null = no pass mark).
+  final double? lastPct;
+  final bool? lastPassed;
+  final int attemptsUsed;
 
   bool get canStart => !locked && (openAttemptId != null || attemptsLeft != 0);
 
@@ -373,6 +386,9 @@ class ExamCard {
         openAttemptId: j['openAttemptId'] as String?,
         lastAttemptId: j['lastAttemptId'] as String?,
         bestPct: (j['best'] as Json?) == null ? null : _num((j['best'] as Json)['pct']),
+        lastPct: (j['last'] as Json?) == null ? null : _num((j['last'] as Json)['pct']),
+        lastPassed: (j['last'] as Json?)?['passed'] as bool?,
+        attemptsUsed: (j['attemptsUsed'] as num?)?.toInt() ?? 0,
       );
 }
 
@@ -560,8 +576,9 @@ class StudentProfile {
 
 @immutable
 class AppNotification {
-  const AppNotification({required this.id, required this.title, required this.message, required this.createdAt, this.isRead = false});
+  const AppNotification({required this.id, required this.title, required this.message, required this.createdAt, this.isRead = false, this.link});
   final int id;
+  final String? link;
   final String title;
   final String message;
   final DateTime createdAt;
@@ -573,7 +590,16 @@ class AppNotification {
         message: (j['message'] ?? '') as String,
         createdAt: _date(j['createdAt'])!,
         isRead: j['isRead'] == true || j['readAt'] != null,
+        link: j['link'] as String?,
       );
+}
+
+/// One page of notifications plus the total (so the screen knows whether more pages exist).
+@immutable
+class NotificationPage {
+  const NotificationPage(this.items, this.total);
+  final List<AppNotification> items;
+  final int total;
 }
 
 // ---------- Offline downloads ----------

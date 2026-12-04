@@ -178,7 +178,7 @@ test('exams: grouped by type, with a status badge, score and summary per exam', 
   vi.spyOn(client.api, 'get').mockImplementation(async (path) => {
     if (path === '/student/dashboard') return { data: { myCourses: [{ courseId: 3, title: 'Maths', readOnly: false }], upcomingLiveClasses: [], requests: [] } };
     return { data: [
-      { id: 1, title: 'Unit Test 1', category: 'unit_test_1', mode: 'mock', timeLimitMin: 15, locked: false, attemptsLeft: 0, best: { pct: 80 }, lastAttemptId: 'a-1', openAttemptId: null },
+      { id: 1, title: 'Unit Test 1', category: 'unit_test_1', mode: 'mock', timeLimitMin: 15, locked: false, attemptsLeft: 0, best: { pct: 80 }, last: { pct: 80, passed: true }, lastAttemptId: 'a-1', openAttemptId: null },
       { id: 2, title: 'Final', category: 'final', mode: 'mock', locked: false, attemptsLeft: 1, best: null, openAttemptId: 'a-9' },
       { id: 3, title: 'Circles', category: 'practice', mode: 'practice', locked: false, attemptsLeft: null, best: null, openAttemptId: null },
     ] };
@@ -190,7 +190,7 @@ test('exams: grouped by type, with a status badge, score and summary per exam', 
   expect(screen.getByText('Completed')).toBeInTheDocument();
   expect(screen.getByText('In progress')).toBeInTheDocument();
   expect(screen.getByText('Not started')).toBeInTheDocument();
-  expect(screen.getByRole('img', { name: 'Best score 80%' })).toBeInTheDocument();
+  expect(screen.getByRole('img', { name: 'Latest score 80%' })).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'View result' })).toHaveAttribute('href', '/student/attempts/a-1/result');
   expect(screen.getByRole('link', { name: 'Resume' })).toBeInTheDocument();
   expect(screen.getByText('Exams done')).toBeInTheDocument();
@@ -302,4 +302,18 @@ test('dashboard latest exam: closed or not-yet-open exams show a status and no S
     expect(screen.queryByRole('link', { name: 'Start' })).not.toBeInTheDocument();
     unmount();
   }
+});
+
+test('with nothing upcoming, the live classes page opens on Past with attendance and a recording link', async () => {
+  const past = [
+    { id: 9, topic: 'Yesterday algebra', course: 'Maths', courseId: 3, contentId: 7, startsAt: '2026-06-14T12:30:00Z', stage: 'recorded', attended: true },
+    { id: 8, topic: 'Old geometry', course: 'Maths', courseId: 3, contentId: null, startsAt: '2026-06-10T12:30:00Z', stage: 'ended', attended: false },
+  ];
+  const get = vi.spyOn(client.api, 'get').mockImplementation(async (_p, params) => ({ data: params?.past ? past : [] }));
+  wrap(<StudentLiveClassesPage />);
+  expect(await screen.findByText('Yesterday algebra')).toBeInTheDocument();
+  expect(get).toHaveBeenCalledWith('/student/live-classes', { past: 'true' });
+  expect(screen.getByText('Present')).toBeInTheDocument();
+  expect(screen.getByText('Absent')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Watch recording' })).toHaveAttribute('href', '/student/courses/3?lesson=7');
 });

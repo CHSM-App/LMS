@@ -520,7 +520,7 @@ paths:
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/Limit'
       responses:
-        '200': { description: The caller's notifications }
+        '200': { description: "The caller's notifications from the last 30 days, newest first" }
   /push-tokens:
     post:
       tags: [notifications]
@@ -568,6 +568,15 @@ paths:
       responses:
         '200': { description: Marked read }
         '404': { description: Not the caller's notification }
+  /notifications/{id}:
+    delete:
+      tags: [notifications]
+      summary: Delete one of the caller's own notifications.
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses:
+        '200': { description: Deleted }
+        '404': { description: "Not found, or not the caller's" }
   /teacher/courses:
     get:
       tags: [teacher-content]
@@ -1585,6 +1594,8 @@ paths:
     get:
       tags: [student]
       security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: past, in: query, schema: { type: string, enum: ['true', 'false'] }, description: 'true = classes that ended in the last 90 days, newest first, with my attendance (attended: true/false, or null when none was taken)' }
       responses:
         '200': { description: 'Upcoming classes for my courses and batch, each with stage and canJoin; meetLink only while canJoin (10 min before start until the end and the teacher has added it); waitingForLink when it is class time but no link yet' }
   /student/live-classes/{id}/join:
