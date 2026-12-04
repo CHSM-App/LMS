@@ -253,4 +253,32 @@ async function setAccess(teacherId, studentPublicId, courseId, body) {
   return { startDate, endDate, accessEnabled };
 }
 
-module.exports = { list, approve, reject, moveBatch, students, studentAttendance, setAccess, accessStatus };
+// Tells each student once, the day after their access end date (looks back 3 days in case a run was missed).
+async function runStudentExpiryNotices() {
+  const today = todayIST();
+  const day = (n) => iso(new Date(Date.parse(`${today}T00:00:00Z`) + n * 86400000));
+  const due = await query(
+    `SELECT ss.student_subscription_id, ss.end_date, e.student_id, c.title
+     FROM dbo.student_subscriptions ss
+     JOIN dbo.enrollments e ON e.enrollment_id = ss.enrollment_id AND e.status = 'approved'
+     JOIN dbo.courses c ON c.course_id = e.course_id
+     WHERE ss.access_enabled = 1 AND ss.expiry_notified_at IS NULL AND ss.end_date BETWEEN @from AND @to`,
+    { from: T.date(day(-3)), to: T.date(day(-1)) },
+  );
+  let sent = 0;
+  for (const r of due) {
+    await withTransaction(async (tx) => {
+      const claimed = await query(
+        'UPDATE dbo.student_subscriptions SET expiry_notified_at = @now OUTPUT INSERTED.student_subscription_id WHERE student_subscription_id = @id AND expiry_notified_at IS NULL',
+        { id: T.int(r.student_subscription_id), now: T.datetime(clock.now()) },
+        tx,
+      );
+      if (!claimed.length) return;
+      await notify(r.student_id, { key: 'student.expired', vars: { course: r.title, end: iso(r.end_date) }, link: '/student' }, tx);
+      sent += 1;
+    });
+  }
+  return sent;
+}
+
+module.exports = { runStudentExpiryNotices, list, approve, reject, moveBatch, students, studentAttendance, setAccess, accessStatus };

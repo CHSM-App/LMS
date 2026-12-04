@@ -8,6 +8,11 @@ const jobs = [
     run: () => require('../services/teacherSubscription.service').runSubscriptionReminders(),
   },
   {
+    name: 'student-expiry-notices',
+    schedule: '30 3 * * *', // 09:00 IST daily
+    run: () => require('../services/enrollment.service').runStudentExpiryNotices(),
+  },
+  {
     name: 'live-class-reminders',
     schedule: '*/5 * * * *',
     run: () => require('../services/liveClass.service').runLiveClassReminders(),
