@@ -80,8 +80,8 @@
   "join": "Join",
   "schedule": "Schedule",
   "reschedule": "Change time",
-  "sendWhatsApp": "Send on WhatsApp",
-  "waSent": "Sent ✓",
+  "sendWhatsApp": "Send link on WhatsApp",
+  "waSent": "Link sent ✓",
   "waNotSent": "WhatsApp message not sent",
   "approve": "Approve",
   "approveStudent": "Approve student",
@@ -626,15 +626,512 @@
   "pfEdit": "Edit",
   "sAgoNow": "Just now",
   "sAgoMin": "{n}m ago",
-  "@sAgoMin": { "placeholders": { "n": { "type": "int" } } },
+  "@sAgoMin": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "sAgoHour": "{n}h ago",
-  "@sAgoHour": { "placeholders": { "n": { "type": "int" } } },
+  "@sAgoHour": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "sAgoDay": "{n}d ago",
-  "@sAgoDay": { "placeholders": { "n": { "type": "int" } } },
+  "@sAgoDay": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
   "sTabUpcoming": "Upcoming",
   "sTabPast": "Past",
   "sNoPast": "No past classes in the last 90 days",
   "sPresent": "Present",
   "sAbsent": "Absent",
-  "sWatchRecording": "Watch recording"
+  "sWatchRecording": "Watch recording",
+  "tEnrolled": "Enrolled",
+  "tCalendar": "Calendar",
+  "tManage": "Manage access",
+  "tAccessOn": "Access is on",
+  "tAccessHint": "Turn access off to pause the student without removing them.",
+  "tNoClassesMonth": "No classes with attendance this month.",
+  "tSave": "Save",
+  "tPrograms": "Programs",
+  "tAddProgram": "Add program",
+  "tEditProgram": "Edit program",
+  "tProgramTitle": "Title",
+  "tNoPrograms": "No programs yet",
+  "tEdit": "Edit",
+  "tDelete": "Delete",
+  "tDeleteAsk": "Delete this? This can't be undone.",
+  "tCourse": "Course",
+  "tOptional": "optional",
+  "tMoreMenu": "Teaching tools",
+  "tProfile": "Public profile",
+  "tProfileSub": "What students see on your public page.",
+  "tAboutYou": "About you",
+  "tName": "Name",
+  "tEmail": "Email",
+  "tSubjects": "Subjects you teach",
+  "tSubjectsHint": "For example: Maths, Science",
+  "tExperience": "Experience in years",
+  "tQualification": "Qualification",
+  "tTeachLangs": "Teaching languages",
+  "tTeachLangsHint": "For example: Marathi, English",
+  "tBio": "About me",
+  "tYourPhoto": "Your photo",
+  "tChoosePhoto": "Choose photo",
+  "tPublicPage": "Public page",
+  "tSlug": "Profile address",
+  "tSlugHint": "Lowercase letters, numbers and dashes, for example suresh-patil",
+  "tIntroVideo": "Intro video link",
+  "tWebsite": "Website",
+  "tYoutube": "YouTube",
+  "tFacebook": "Facebook",
+  "tInstagram": "Instagram",
+  "tLinkedin": "LinkedIn",
+  "tCourseFees": "Course fees",
+  "tFeeHint": "Shown on the course page. No payment happens on this site.",
+  "tFeePlaceholder": "For example: ₹3000 / year",
+  "tSaveFees": "Save fees",
+  "tNoCoursesFee": "Create a course first to set its fee.",
+  "tSaveChanges": "Save changes",
+  "tUploadFailed": "Upload failed. Try again.",
+  "tViewPublic": "View public page",
+  "tCNew": "New course",
+  "tCSearch": "Search courses",
+  "tCFilterAll": "All",
+  "tCNoMatch": "No courses match your search.",
+  "tCStatTotal": "Total courses",
+  "tCStatPublished": "Published",
+  "tCStatDrafts": "Drafts",
+  "tCStatLessons": "Total lessons",
+  "tCCreateDraft": "Create draft",
+  "tCTitle": "Course title",
+  "tCSubject": "Subject",
+  "tCLanguage": "Teaching language",
+  "tCDescription": "Full description",
+  "tCLessons": "Lessons",
+  "tCEmpty": "No courses yet. Create your first course to get started.",
+  "tCLangEn": "English",
+  "tCLangMr": "Marathi",
+  "tCLangHi": "Hindi",
+  "tCLangOther": "Other",
+  "tCBasics": "Course details",
+  "tCDuration": "Duration",
+  "tCDurationHint": "For example: 10 months",
+  "tCFee": "Fee (shown only)",
+  "tCFeeHint": "Shown on the course page. No payment happens on this site.",
+  "tCThumbnail": "Thumbnail",
+  "tCThumbnailUpload": "Upload thumbnail",
+  "tCThumbnailHint": "16:9 image, at least 1280×720, up to 5 MB. Without one, a cover with the course name is made for you.",
+  "tCDemoVideos": "Demo videos",
+  "tCDemoHint": "Demo video 1 is required, demo video 2 is optional. Anyone can watch them without logging in.",
+  "tCDemo1": "Demo video 1",
+  "tCDemo2": "Demo video 2",
+  "tCPublish": "Publish course",
+  "tCUnpublish": "Move back to draft",
+  "tCPublished": "Course published",
+  "tCUnpublished": "Course moved back to draft",
+  "tCLiveNote": "This course is live on the public site.",
+  "tCNotReady": "Finish these before publishing:",
+  "tCMissingTitle": "Add a course title",
+  "tCMissingDescription": "Write a description",
+  "tCMissingDemo": "Add demo video 1",
+  "tCMissingContent": "Add at least one lesson in the curriculum",
+  "tCTabDetails": "Details",
+  "tCTabCurriculum": "Curriculum",
+  "tCTabBatches": "Batches",
+  "tCDuplicate": "Duplicate course",
+  "tCDuplicateBody": "A new draft is made with the same modules and lessons. Live lessons are copied without dates or recordings. Batches, students and exams are not copied.",
+  "tCDuplicated": "Course copied",
+  "tBIntro": "Batches group students by timing. Every batch sees the same lessons; live classes and exams can target one batch.",
+  "tBAdd": "Add batch",
+  "tBEdit": "Edit {name}",
+  "@tBEdit": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tBSave": "Save batch",
+  "tBName": "Batch name",
+  "tBNameHint": "For example: Morning batch",
+  "tBTiming": "Timing",
+  "tBTimingHint": "For example: Mon–Fri 7–8 am",
+  "tBMax": "Maximum students",
+  "tBEmpty": "No batches yet",
+  "tBLiveSchedule": "Live schedule",
+  "tStDraft": "Draft",
+  "tStPublished": "Published",
+  "tStActive": "Active",
+  "tStClosed": "Closed",
+  "tVSource": "Video source",
+  "tVChoose": "Choose how to add the video",
+  "tVUpload": "Upload an MP4 file",
+  "tVLink": "Video link",
+  "tVChooseFile": "Choose an MP4 file",
+  "tVUploadHint": "Up to 500 MB. If the connection drops, the upload continues from where it stopped.",
+  "tVInvalid": "Enter a valid {name} link",
+  "@tVInvalid": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tVOnlyMp4": "Only MP4 videos can be uploaded",
+  "tVTooBig": "Videos can be up to 500 MB. Use a YouTube, Vimeo or Bunny link for longer videos.",
+  "tVUploaded": "Video uploaded",
+  "tCourses": "Courses",
+  "tStatus": "Status",
+  "tKAddSubject": "Add subject",
+  "tKEditSubject": "Edit subject",
+  "tKAddModule": "Add module",
+  "tKEditModule": "Edit module",
+  "tKAddLesson": "Add lesson",
+  "tKEditLesson": "Edit lesson",
+  "tKDescription": "Description",
+  "tKLessonTitle": "Lesson title",
+  "tKType": "Type",
+  "tKTypeVideo": "Video",
+  "tKTypePdf": "PDF notes",
+  "tKTypeLink": "Link",
+  "tKTypeLive": "Live class",
+  "tKPdfFile": "PDF file",
+  "tKPdfHint": "Up to 20 MB",
+  "tKPdfReady": "PDF uploaded",
+  "tKLinkUrl": "Web address",
+  "tKFreePreview": "Free preview (anyone can open it)",
+  "tKFree": "Free preview",
+  "tKNeedVideo": "Add the video first",
+  "tKNeedPdf": "Upload the PDF first",
+  "tKEmpty": "No subjects yet",
+  "tKEmptyBody": "Add a module, then add lessons to it.",
+  "tKModules": "Modules",
+  "tKDefaultSubject": "Course",
+  "tKMoveUp": "Move {name} up",
+  "@tKMoveUp": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tKMoveDown": "Move {name} down",
+  "@tKMoveDown": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tKName": "Name",
+  "tKDateOptionalHint": "Leave empty to set the date for each batch later",
+  "tKNeedDateForBatch": "Choose a date and time for this batch",
+  "tKAddBatch": "Add batch",
+  "tKAddBatchTitle": "Schedule {title} for a batch",
+  "@tKAddBatchTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "tKDeleteLiveTitle": "Delete {title}?",
+  "@tKDeleteLiveTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "tKDeleteLiveBody": "This removes the lesson for every batch: {batches}.",
+  "@tKDeleteLiveBody": {
+    "placeholders": {
+      "batches": {
+        "type": "String"
+      }
+    }
+  },
+  "tKAddRecording": "Add recording",
+  "tKRemoveRecording": "Remove recording",
+  "tKRecording": "Recording",
+  "tKStageUpcoming": "Upcoming",
+  "tKStageLive": "Live now",
+  "tKStageEnded": "Ended",
+  "tKStageRecorded": "Recorded",
+  "tKStageCancelled": "Cancelled",
+  "tKStageUnscheduled": "Not scheduled yet",
+  "tKMeetHint": "Optional. Paste a link, or press Generate link. You can also generate it later from Live classes.",
+  "tKGenerateNeedsDate": "(fill the date first)",
+  "tQBank": "Question bank",
+  "tQAdd": "Add question",
+  "tQEdit": "Edit question",
+  "tQSave": "Save question",
+  "tQSaved": "Question saved",
+  "tQArchivedMsg": "Question archived (it was already used in an exam)",
+  "tQDeletedMsg": "Question deleted",
+  "tQChooseCourse": "Choose a course",
+  "tQChooseModule": "Choose a module",
+  "tQModule": "Module",
+  "tQPickModule": "Choose a course and module to see its question bank",
+  "tQEmpty": "No questions in this module yet",
+  "tQType": "Question type",
+  "tQDifficulty": "Difficulty",
+  "tQQuestion": "Question",
+  "tQTypeMcq": "MCQ",
+  "tQTypeTf": "True / False",
+  "tQTypeFill": "Fill in the blank",
+  "tQTypeMulti": "Multiple correct",
+  "tQEasy": "Easy",
+  "tQMedium": "Medium",
+  "tQHard": "Hard",
+  "tQOptionsMcq": "Options (tick the one correct answer)",
+  "tQOptionsMulti": "Options (tick every correct answer)",
+  "tQOption": "Option {letter}",
+  "@tQOption": {
+    "placeholders": {
+      "letter": {
+        "type": "String"
+      }
+    }
+  },
+  "tQCorrect": "Correct",
+  "tQAddOption": "Add option",
+  "tQSectionBasics": "Question details",
+  "tQSectionScoring": "Marks and solution",
+  "tQCorrectAnswer": "Correct answer",
+  "tQAccepted": "Accepted answers",
+  "tQAcceptedHint": "Separate answers with ; (for example: Mumbai; Bombay). Case and extra spaces are ignored.",
+  "tQMarks": "Marks",
+  "tQNegative": "Negative marks",
+  "tQNegativeHint": "Taken off for a wrong answer when the exam uses negative marking",
+  "tQExplanation": "Explanation",
+  "tQExplanationHint": "Shown to students in the answer review",
+  "tQMarksShort": "{marks} marks, −{neg}",
+  "@tQMarksShort": {
+    "placeholders": {
+      "marks": {
+        "type": "String"
+      },
+      "neg": {
+        "type": "String"
+      }
+    }
+  },
+  "tQAcceptedShort": "Accepted: {list}",
+  "@tQAcceptedShort": {
+    "placeholders": {
+      "list": {
+        "type": "String"
+      }
+    }
+  },
+  "tQVersionNote": "If this question was already used in an exam, saving creates a new version and keeps the old one for past results.",
+  "tQErrText": "Write the question",
+  "tQErrTf": "Choose True or False as the correct answer",
+  "tQErrAccepted": "Add at least one accepted answer",
+  "tQErrMcq": "Tick exactly one correct option",
+  "tQErrMulti": "Tick at least one correct option",
+  "tQErrOptions": "Add at least two options",
+  "tQErrMarks": "Marks must be more than 0",
+  "tQErrNegative": "Negative marks cannot be more than marks",
+  "tQSolutionImage": "Solution image",
+  "tQSolutionImageHint": "Photo of the worked solution, e.g. a sum solved on paper. JPG, PNG or WebP, up to 5 MB. Shown to students in the answer review.",
+  "tQRemoveImage": "Remove image",
+  "tIOpen": "Import from Excel",
+  "tITitle": "Import questions from Excel",
+  "tIIntro": "Download the template, fill one question per row, then upload it here. Valid rows are imported; rows with problems are listed so you can fix them.",
+  "tITemplate": "Download template",
+  "tIFile": "Excel file (.xlsx)",
+  "tIRun": "Import questions",
+  "tISummary": "{imported} questions imported.",
+  "@tISummary": {
+    "placeholders": {
+      "imported": {
+        "type": "String"
+      }
+    }
+  },
+  "tISummaryErrors": "{imported} questions imported. {count} rows need fixing.",
+  "@tISummaryErrors": {
+    "placeholders": {
+      "imported": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "tIDownload": "Download error report",
+  "tIRow": "Row",
+  "tIField": "Column",
+  "tIProblem": "Problem",
+  "tStArchived": "Archived",
+  "tClose": "Close",
+  "tExams": "Exams",
+  "tExNew": "New exam",
+  "tExPickCourse": "Choose a course to see its exams",
+  "tExFinalResults": "Final results",
+  "tExEmpty": "No exams yet",
+  "tExAttempts": "Attempts",
+  "tExResults": "Results",
+  "tExNoFinal": "No students have taken a graded exam yet",
+  "tExWeighted": "Weighted total",
+  "tExResult": "Result",
+  "tExNewTitle": "New exam",
+  "tExUntitled": "Untitled exam",
+  "tExSaveDraft": "Save draft",
+  "tExPublish": "Publish exam",
+  "tExSaved": "Exam saved",
+  "tExPublished": "Exam published. Students in the chosen batches were notified.",
+  "tExProblems": "Fix these before publishing:",
+  "tExSaveFirst": "You have unsaved changes. Save the draft to check it again.",
+  "tExLockedNote": "This exam is published. Create a new exam to change it.",
+  "tExTitle": "Exam title",
+  "tExScope": "Scope",
+  "tExScopeLabel": "Questions come from",
+  "tExScopeModule": "One module",
+  "tExScopeModules": "Several modules",
+  "tExScopeCourse": "The whole course",
+  "tExMode": "Mode",
+  "tExModeMock": "Mock (timed, counted)",
+  "tExModePractice": "Practice (no timer, not counted)",
+  "tExMockHint": "Timer with auto-submit, passing %, attempt limit; results after submit.",
+  "tExPracticeHint": "No timer, answers shown straight away, unlimited attempts, not counted in the final result.",
+  "tExQuestions": "Questions",
+  "tExSelection": "How questions are chosen",
+  "tExSelRandom": "Random for each student",
+  "tExSelManual": "I'll choose them",
+  "tExAvailable": "Available: {easy} easy, {medium} medium, {hard} hard",
+  "@tExAvailable": {
+    "placeholders": {
+      "easy": {
+        "type": "String"
+      },
+      "medium": {
+        "type": "String"
+      },
+      "hard": {
+        "type": "String"
+      }
+    }
+  },
+  "tExTotalMarks": "Total marks",
+  "tExCategory": "Category and weightage",
+  "tExCategoryLabel": "Category",
+  "tExCatUnit1": "Unit Test 1",
+  "tExCatUnit2": "Unit Test 2",
+  "tExCatFinal": "Final Exam",
+  "tExCatPractice": "Practice",
+  "tExWeightage": "Weightage %",
+  "tExWeightHint": "Graded exams of a course must add up to 100% before the Final Exam is published.",
+  "tExPracticeWeight": "Practice tests don't count toward the final result.",
+  "tExBatches": "Batches",
+  "tExBatchesHint": "Leave all unticked to give this exam to every batch.",
+  "tExOptions": "Options",
+  "tExTimeLimit": "Time limit (minutes)",
+  "tExPassing": "Passing %",
+  "tExAttemptLimit": "Attempt limit",
+  "tExAttemptsHint": "Leave empty for unlimited",
+  "tExStartsAt": "Opens at",
+  "tExEndsAt": "Due date",
+  "tExStartsHint": "Students cannot start the exam before this time.",
+  "tExEndsHint": "A due date, not a lock. After it students can still take the exam and it is marked Late. To stop it completely, unpublish the exam.",
+  "tExNegative": "Use negative marking",
+  "tExShuffleQ": "Shuffle question order",
+  "tExShuffleO": "Shuffle option order",
+  "tExAllowLateOff": "After the Due date nobody can start this exam. Students who did not take it will not unlock the Final Exam, so use this carefully.",
+  "tExAfterDue": "After the due date",
+  "tExLateYes": "Students can still take the exam (shown as Late)",
+  "tExLateNo": "Exam is closed (nobody can start it)",
+  "tRsTitle": "Results: {exam}",
+  "@tRsTitle": {
+    "placeholders": {
+      "exam": {
+        "type": "String"
+      }
+    }
+  },
+  "tRsSubtitle": "Best attempt per student. Equal marks rank the earlier submission first.",
+  "tRsEmpty": "No submitted attempts yet",
+  "tRsRank": "Rank",
+  "tRsMarks": "Marks",
+  "tRsLate": "Late",
+  "tExMobile": "Mobile number",
+  "tExDate": "Date",
+  "tStApproved": "Approved",
+  "tStRejected": "Rejected",
+  "tDHello": "Hello, {name}",
+  "@tDHello": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tDNewCourse": "New course",
+  "tDScheduleClass": "Schedule live class",
+  "tDShortcuts": "Shortcuts",
+  "tDShortcutQuestions": "Add questions",
+  "tDShortcutExam": "Create a test",
+  "tDShortcutAttendance": "Check attendance",
+  "tDShortcutProfile": "Edit public profile",
+  "tDSetupTitle": "Get started",
+  "tDSetupSubtitle": "Two quick steps and students can find you.",
+  "tDSetupProgress": "{done} of {total} done",
+  "@tDSetupProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "tDSetupDone": "Done",
+  "tDSetupProfile": "Set up your public profile",
+  "tDSetupProfileHint": "Add a short bio and your subjects. This is what students see first.",
+  "tDSetupCourse": "Publish your first course",
+  "tDSetupCourseHint": "Add lessons to your course, then publish it so students can find and join it.",
+  "tStOpen": "Open",
+  "tStAnswered": "Answered",
+  "tDbEditReply": "Edit reply",
+  "tDbAttachment": "Attachment",
+  "tRqStartDemo": "Start demo",
+  "tRqMarkDone": "Mark done",
+  "tRqRejectDemoTitle": "Reject demo request from {name}",
+  "@tRqRejectDemoTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tRqRejectEnrollTitle": "Reject enrollment of {name}",
+  "@tRqRejectEnrollTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tRqRejectDemoIntro": "The request is closed. You can still contact the student.",
+  "tRqReject": "Reject",
+  "tRqReason": "Reason",
+  "tRqReasonHint": "The student sees this reason.",
+  "tStScheduled": "Scheduled",
+  "tStCompleted": "Completed",
+  "tStPending": "Pending",
+  "tSearchHint": "Name or mobile"
 }

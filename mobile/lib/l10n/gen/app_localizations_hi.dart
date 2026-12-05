@@ -168,10 +168,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get reschedule => 'समय बदलें';
 
   @override
-  String get sendWhatsApp => 'WhatsApp पर भेजें';
+  String get sendWhatsApp => 'WhatsApp पर लिंक भेजें';
 
   @override
-  String get waSent => 'भेजा गया ✓';
+  String get waSent => 'लिंक भेजी गई ✓';
 
   @override
   String get waNotSent => 'WhatsApp संदेश नहीं भेजा गया';
@@ -1199,4 +1199,1088 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get sWatchRecording => 'रिकॉर्डिंग देखें';
+
+  @override
+  String get tEnrolled => 'नामांकन';
+
+  @override
+  String get tCalendar => 'कैलेंडर';
+
+  @override
+  String get tManage => 'एक्सेस प्रबंधित करें';
+
+  @override
+  String get tAccessOn => 'एक्सेस चालू है';
+
+  @override
+  String get tAccessHint => 'छात्र को हटाए बिना रोकने के लिए एक्सेस बंद करें।';
+
+  @override
+  String get tNoClassesMonth => 'इस महीने किसी कक्षा की उपस्थिति नहीं ली गई।';
+
+  @override
+  String get tSave => 'सहेजें';
+
+  @override
+  String get tPrograms => 'कार्यक्रम';
+
+  @override
+  String get tAddProgram => 'कार्यक्रम जोड़ें';
+
+  @override
+  String get tEditProgram => 'कार्यक्रम बदलें';
+
+  @override
+  String get tProgramTitle => 'शीर्षक';
+
+  @override
+  String get tNoPrograms => 'अभी कोई कार्यक्रम नहीं';
+
+  @override
+  String get tEdit => 'बदलें';
+
+  @override
+  String get tDelete => 'हटाएँ';
+
+  @override
+  String get tDeleteAsk => 'इसे हटाएँ? यह वापस नहीं होगा।';
+
+  @override
+  String get tCourse => 'कोर्स';
+
+  @override
+  String get tOptional => 'वैकल्पिक';
+
+  @override
+  String get tMoreMenu => 'शिक्षण टूल';
+
+  @override
+  String get tProfile => 'सार्वजनिक प्रोफ़ाइल';
+
+  @override
+  String get tProfileSub => 'आपके सार्वजनिक पेज पर छात्रों को क्या दिखता है।';
+
+  @override
+  String get tAboutYou => 'आपके बारे में';
+
+  @override
+  String get tName => 'नाम';
+
+  @override
+  String get tEmail => 'ईमेल';
+
+  @override
+  String get tSubjects => 'आप जो विषय पढ़ाते हैं';
+
+  @override
+  String get tSubjectsHint => 'उदाहरण: गणित, विज्ञान';
+
+  @override
+  String get tExperience => 'अनुभव (वर्ष)';
+
+  @override
+  String get tQualification => 'योग्यता';
+
+  @override
+  String get tTeachLangs => 'पढ़ाने की भाषाएँ';
+
+  @override
+  String get tTeachLangsHint => 'उदाहरण: मराठी, अंग्रेज़ी';
+
+  @override
+  String get tBio => 'मेरे बारे में';
+
+  @override
+  String get tYourPhoto => 'आपकी फ़ोटो';
+
+  @override
+  String get tChoosePhoto => 'फ़ोटो चुनें';
+
+  @override
+  String get tPublicPage => 'सार्वजनिक पेज';
+
+  @override
+  String get tSlug => 'प्रोफ़ाइल पता';
+
+  @override
+  String get tSlugHint =>
+      'छोटे अंग्रेज़ी अक्षर, अंक और डैश, उदाहरण suresh-patil';
+
+  @override
+  String get tIntroVideo => 'परिचय वीडियो लिंक';
+
+  @override
+  String get tWebsite => 'वेबसाइट';
+
+  @override
+  String get tYoutube => 'YouTube';
+
+  @override
+  String get tFacebook => 'Facebook';
+
+  @override
+  String get tInstagram => 'Instagram';
+
+  @override
+  String get tLinkedin => 'LinkedIn';
+
+  @override
+  String get tCourseFees => 'कोर्स शुल्क';
+
+  @override
+  String get tFeeHint =>
+      'कोर्स पेज पर दिखेगा। इस साइट पर कोई भुगतान नहीं होता।';
+
+  @override
+  String get tFeePlaceholder => 'उदाहरण: ₹3000 / वर्ष';
+
+  @override
+  String get tSaveFees => 'शुल्क सहेजें';
+
+  @override
+  String get tNoCoursesFee => 'शुल्क तय करने के लिए पहले कोर्स बनाएं।';
+
+  @override
+  String get tSaveChanges => 'बदलाव सहेजें';
+
+  @override
+  String get tUploadFailed => 'अपलोड विफल। फिर कोशिश करें।';
+
+  @override
+  String get tViewPublic => 'सार्वजनिक पेज देखें';
+
+  @override
+  String get tCNew => 'नया कोर्स';
+
+  @override
+  String get tCSearch => 'कोर्स खोजें';
+
+  @override
+  String get tCFilterAll => 'सभी';
+
+  @override
+  String get tCNoMatch => 'आपकी खोज से मेल खाता कोई कोर्स नहीं है।';
+
+  @override
+  String get tCStatTotal => 'कुल कोर्स';
+
+  @override
+  String get tCStatPublished => 'प्रकाशित';
+
+  @override
+  String get tCStatDrafts => 'ड्राफ़्ट';
+
+  @override
+  String get tCStatLessons => 'कुल पाठ';
+
+  @override
+  String get tCCreateDraft => 'ड्राफ़्ट बनाएँ';
+
+  @override
+  String get tCTitle => 'कोर्स का नाम';
+
+  @override
+  String get tCSubject => 'विषय';
+
+  @override
+  String get tCLanguage => 'पढ़ाने की भाषा';
+
+  @override
+  String get tCDescription => 'पूरा विवरण';
+
+  @override
+  String get tCLessons => 'पाठ';
+
+  @override
+  String get tCEmpty =>
+      'अभी कोई कोर्स नहीं। शुरू करने के लिए पहला कोर्स बनाएँ।';
+
+  @override
+  String get tCLangEn => 'अंग्रेज़ी';
+
+  @override
+  String get tCLangMr => 'मराठी';
+
+  @override
+  String get tCLangHi => 'हिंदी';
+
+  @override
+  String get tCLangOther => 'अन्य';
+
+  @override
+  String get tCBasics => 'कोर्स की जानकारी';
+
+  @override
+  String get tCDuration => 'अवधि';
+
+  @override
+  String get tCDurationHint => 'उदाहरण: 10 महीने';
+
+  @override
+  String get tCFee => 'शुल्क (केवल दिखाने के लिए)';
+
+  @override
+  String get tCFeeHint =>
+      'कोर्स पेज पर दिखेगा। इस साइट पर कोई भुगतान नहीं होता।';
+
+  @override
+  String get tCThumbnail => 'थंबनेल';
+
+  @override
+  String get tCThumbnailUpload => 'थंबनेल अपलोड करें';
+
+  @override
+  String get tCThumbnailHint =>
+      '16:9 चित्र, कम से कम 1280×720, 5 MB तक। चित्र न देने पर कोर्स के नाम वाला कवर अपने आप बन जाएगा।';
+
+  @override
+  String get tCDemoVideos => 'डेमो वीडियो';
+
+  @override
+  String get tCDemoHint =>
+      'डेमो वीडियो 1 ज़रूरी है, डेमो वीडियो 2 वैकल्पिक है। बिना लॉग इन कोई भी देख सकता है।';
+
+  @override
+  String get tCDemo1 => 'डेमो वीडियो 1';
+
+  @override
+  String get tCDemo2 => 'डेमो वीडियो 2';
+
+  @override
+  String get tCPublish => 'कोर्स प्रकाशित करें';
+
+  @override
+  String get tCUnpublish => 'ड्राफ़्ट में वापस करें';
+
+  @override
+  String get tCPublished => 'कोर्स प्रकाशित हुआ';
+
+  @override
+  String get tCUnpublished => 'कोर्स ड्राफ़्ट में वापस किया गया';
+
+  @override
+  String get tCLiveNote => 'यह कोर्स सार्वजनिक साइट पर दिख रहा है।';
+
+  @override
+  String get tCNotReady => 'प्रकाशित करने से पहले यह पूरा करें:';
+
+  @override
+  String get tCMissingTitle => 'कोर्स का नाम लिखें';
+
+  @override
+  String get tCMissingDescription => 'विवरण लिखें';
+
+  @override
+  String get tCMissingDemo => 'डेमो वीडियो 1 जोड़ें';
+
+  @override
+  String get tCMissingContent => 'पाठ्यक्रम में कम से कम एक पाठ जोड़ें';
+
+  @override
+  String get tCTabDetails => 'जानकारी';
+
+  @override
+  String get tCTabCurriculum => 'पाठ्यक्रम';
+
+  @override
+  String get tCTabBatches => 'बैच';
+
+  @override
+  String get tCDuplicate => 'कोर्स की कॉपी बनाएँ';
+
+  @override
+  String get tCDuplicateBody =>
+      'उन्हीं मॉड्यूल और पाठों के साथ नया ड्राफ़्ट बनेगा। लाइव पाठ बिना तारीख और रिकॉर्डिंग के आएँगे। बैच, विद्यार्थी और परीक्षाएँ कॉपी नहीं होतीं।';
+
+  @override
+  String get tCDuplicated => 'कोर्स की कॉपी बन गई';
+
+  @override
+  String get tBIntro =>
+      'बैच छात्रों को समय के हिसाब से समूह में रखते हैं। सभी बैच को वही पाठ दिखते हैं; लाइव क्लास और परीक्षा एक बैच के लिए हो सकती हैं।';
+
+  @override
+  String get tBAdd => 'बैच जोड़ें';
+
+  @override
+  String tBEdit(String name) {
+    return '$name बदलें';
+  }
+
+  @override
+  String get tBSave => 'बैच सहेजें';
+
+  @override
+  String get tBName => 'बैच का नाम';
+
+  @override
+  String get tBNameHint => 'उदाहरण: सुबह का बैच';
+
+  @override
+  String get tBTiming => 'समय';
+
+  @override
+  String get tBTimingHint => 'उदाहरण: सोम–शुक्र सुबह 7–8';
+
+  @override
+  String get tBMax => 'अधिकतम छात्र';
+
+  @override
+  String get tBEmpty => 'अभी कोई बैच नहीं';
+
+  @override
+  String get tBLiveSchedule => 'लाइव शेड्यूल';
+
+  @override
+  String get tStDraft => 'ड्राफ़्ट';
+
+  @override
+  String get tStPublished => 'प्रकाशित';
+
+  @override
+  String get tStActive => 'सक्रिय';
+
+  @override
+  String get tStClosed => 'बंद';
+
+  @override
+  String get tVSource => 'वीडियो स्रोत';
+
+  @override
+  String get tVChoose => 'वीडियो कैसे जोड़ें चुनें';
+
+  @override
+  String get tVUpload => 'MP4 फ़ाइल अपलोड करें';
+
+  @override
+  String get tVLink => 'वीडियो लिंक';
+
+  @override
+  String get tVChooseFile => 'MP4 फ़ाइल चुनें';
+
+  @override
+  String get tVUploadHint =>
+      '500 MB तक। कनेक्शन टूटने पर अपलोड वहीं से आगे चलेगा जहाँ रुका था।';
+
+  @override
+  String tVInvalid(String name) {
+    return 'सही $name लिंक लिखें';
+  }
+
+  @override
+  String get tVOnlyMp4 => 'केवल MP4 वीडियो अपलोड हो सकते हैं';
+
+  @override
+  String get tVTooBig =>
+      'वीडियो 500 MB तक हो सकते हैं। लंबे वीडियो के लिए YouTube, Vimeo या Bunny लिंक का उपयोग करें।';
+
+  @override
+  String get tVUploaded => 'वीडियो अपलोड हुआ';
+
+  @override
+  String get tCourses => 'कोर्स';
+
+  @override
+  String get tStatus => 'स्थिति';
+
+  @override
+  String get tKAddSubject => 'विषय जोड़ें';
+
+  @override
+  String get tKEditSubject => 'विषय बदलें';
+
+  @override
+  String get tKAddModule => 'मॉड्यूल जोड़ें';
+
+  @override
+  String get tKEditModule => 'मॉड्यूल बदलें';
+
+  @override
+  String get tKAddLesson => 'पाठ जोड़ें';
+
+  @override
+  String get tKEditLesson => 'पाठ बदलें';
+
+  @override
+  String get tKDescription => 'विवरण';
+
+  @override
+  String get tKLessonTitle => 'पाठ का नाम';
+
+  @override
+  String get tKType => 'प्रकार';
+
+  @override
+  String get tKTypeVideo => 'वीडियो';
+
+  @override
+  String get tKTypePdf => 'PDF नोट्स';
+
+  @override
+  String get tKTypeLink => 'लिंक';
+
+  @override
+  String get tKTypeLive => 'लाइव क्लास';
+
+  @override
+  String get tKPdfFile => 'PDF फ़ाइल';
+
+  @override
+  String get tKPdfHint => '20 MB तक';
+
+  @override
+  String get tKPdfReady => 'PDF अपलोड हुई';
+
+  @override
+  String get tKLinkUrl => 'वेब पता';
+
+  @override
+  String get tKFreePreview => 'मुफ़्त पूर्वावलोकन (कोई भी खोल सकता है)';
+
+  @override
+  String get tKFree => 'मुफ़्त पूर्वावलोकन';
+
+  @override
+  String get tKNeedVideo => 'पहले वीडियो जोड़ें';
+
+  @override
+  String get tKNeedPdf => 'पहले PDF अपलोड करें';
+
+  @override
+  String get tKEmpty => 'अभी कोई विषय नहीं';
+
+  @override
+  String get tKEmptyBody => 'मॉड्यूल जोड़ें, फिर उसमें पाठ जोड़ें।';
+
+  @override
+  String get tKModules => 'मॉड्यूल';
+
+  @override
+  String get tKDefaultSubject => 'कोर्स';
+
+  @override
+  String tKMoveUp(String name) {
+    return '$name ऊपर करें';
+  }
+
+  @override
+  String tKMoveDown(String name) {
+    return '$name नीचे करें';
+  }
+
+  @override
+  String get tKName => 'नाम';
+
+  @override
+  String get tKDateOptionalHint =>
+      'हर बैच की तारीख बाद में तय करनी हो तो खाली छोड़ें';
+
+  @override
+  String get tKNeedDateForBatch => 'इस बैच के लिए तारीख और समय चुनें';
+
+  @override
+  String get tKAddBatch => 'बैच जोड़ें';
+
+  @override
+  String tKAddBatchTitle(String title) {
+    return '$title किसी बैच के लिए तय करें';
+  }
+
+  @override
+  String tKDeleteLiveTitle(String title) {
+    return '$title हटाएँ?';
+  }
+
+  @override
+  String tKDeleteLiveBody(String batches) {
+    return 'यह पाठ हर बैच के लिए हट जाएगा: $batches.';
+  }
+
+  @override
+  String get tKAddRecording => 'रिकॉर्डिंग जोड़ें';
+
+  @override
+  String get tKRemoveRecording => 'रिकॉर्डिंग हटाएँ';
+
+  @override
+  String get tKRecording => 'रिकॉर्डिंग';
+
+  @override
+  String get tKStageUpcoming => 'आने वाली';
+
+  @override
+  String get tKStageLive => 'अभी लाइव';
+
+  @override
+  String get tKStageEnded => 'समाप्त';
+
+  @override
+  String get tKStageRecorded => 'रिकॉर्ड की गई';
+
+  @override
+  String get tKStageCancelled => 'रद्द';
+
+  @override
+  String get tKStageUnscheduled => 'अभी समय तय नहीं';
+
+  @override
+  String get tKMeetHint =>
+      'वैकल्पिक। लिंक पेस्ट करें या \"लिंक बनाएँ\" दबाएँ। बाद में Live classes से भी बना सकते हैं।';
+
+  @override
+  String get tKGenerateNeedsDate => '(पहले तारीख भरें)';
+
+  @override
+  String get tQBank => 'प्रश्न बैंक';
+
+  @override
+  String get tQAdd => 'प्रश्न जोड़ें';
+
+  @override
+  String get tQEdit => 'प्रश्न बदलें';
+
+  @override
+  String get tQSave => 'प्रश्न सहेजें';
+
+  @override
+  String get tQSaved => 'प्रश्न सहेजा गया';
+
+  @override
+  String get tQArchivedMsg =>
+      'प्रश्न संग्रहीत किया गया (यह पहले से परीक्षा में इस्तेमाल हुआ था)';
+
+  @override
+  String get tQDeletedMsg => 'प्रश्न हटाया गया';
+
+  @override
+  String get tQChooseCourse => 'कोर्स चुनें';
+
+  @override
+  String get tQChooseModule => 'मॉड्यूल चुनें';
+
+  @override
+  String get tQModule => 'मॉड्यूल';
+
+  @override
+  String get tQPickModule => 'प्रश्न बैंक देखने के लिए कोर्स और मॉड्यूल चुनें';
+
+  @override
+  String get tQEmpty => 'इस मॉड्यूल में अभी कोई प्रश्न नहीं';
+
+  @override
+  String get tQType => 'प्रश्न का प्रकार';
+
+  @override
+  String get tQDifficulty => 'कठिनाई';
+
+  @override
+  String get tQQuestion => 'प्रश्न';
+
+  @override
+  String get tQTypeMcq => 'बहुविकल्पीय';
+
+  @override
+  String get tQTypeTf => 'सही / गलत';
+
+  @override
+  String get tQTypeFill => 'रिक्त स्थान भरें';
+
+  @override
+  String get tQTypeMulti => 'एक से अधिक सही';
+
+  @override
+  String get tQEasy => 'आसान';
+
+  @override
+  String get tQMedium => 'मध्यम';
+
+  @override
+  String get tQHard => 'कठिन';
+
+  @override
+  String get tQOptionsMcq => 'विकल्प (एक सही उत्तर चुनें)';
+
+  @override
+  String get tQOptionsMulti => 'विकल्प (सभी सही उत्तर चुनें)';
+
+  @override
+  String tQOption(String letter) {
+    return 'विकल्प $letter';
+  }
+
+  @override
+  String get tQCorrect => 'सही';
+
+  @override
+  String get tQAddOption => 'विकल्प जोड़ें';
+
+  @override
+  String get tQSectionBasics => 'प्रश्न का विवरण';
+
+  @override
+  String get tQSectionScoring => 'अंक और स्पष्टीकरण';
+
+  @override
+  String get tQCorrectAnswer => 'सही उत्तर';
+
+  @override
+  String get tQAccepted => 'स्वीकार्य उत्तर';
+
+  @override
+  String get tQAcceptedHint =>
+      'उत्तरों को ; से अलग करें (उदाहरण: मुंबई; Mumbai)। अक्षर का प्रकार और अतिरिक्त जगह अनदेखी।';
+
+  @override
+  String get tQMarks => 'अंक';
+
+  @override
+  String get tQNegative => 'नकारात्मक अंक';
+
+  @override
+  String get tQNegativeHint =>
+      'परीक्षा में नकारात्मक अंकन होने पर गलत उत्तर पर कटते हैं';
+
+  @override
+  String get tQExplanation => 'व्याख्या';
+
+  @override
+  String get tQExplanationHint => 'उत्तर समीक्षा में छात्रों को दिखती है';
+
+  @override
+  String tQMarksShort(String marks, String neg) {
+    return '$marks अंक, −$neg';
+  }
+
+  @override
+  String tQAcceptedShort(String list) {
+    return 'स्वीकार्य: $list';
+  }
+
+  @override
+  String get tQVersionNote =>
+      'अगर यह प्रश्न किसी परीक्षा में इस्तेमाल हो चुका है, तो सहेजने पर नया संस्करण बनेगा और पुराने परिणामों के लिए पुराना रहेगा।';
+
+  @override
+  String get tQErrText => 'प्रश्न लिखें';
+
+  @override
+  String get tQErrTf => 'सही उत्तर के रूप में सही या गलत चुनें';
+
+  @override
+  String get tQErrAccepted => 'कम से कम एक स्वीकार्य उत्तर जोड़ें';
+
+  @override
+  String get tQErrMcq => 'ठीक एक सही विकल्प चुनें';
+
+  @override
+  String get tQErrMulti => 'कम से कम एक सही विकल्प चुनें';
+
+  @override
+  String get tQErrOptions => 'कम से कम दो विकल्प जोड़ें';
+
+  @override
+  String get tQErrMarks => 'अंक 0 से अधिक होने चाहिए';
+
+  @override
+  String get tQErrNegative => 'नकारात्मक अंक अंकों से अधिक नहीं हो सकते';
+
+  @override
+  String get tQSolutionImage => 'हल की फ़ोटो';
+
+  @override
+  String get tQSolutionImageHint =>
+      'हल किए गए सवाल की फ़ोटो (जैसे कागज़ पर हल किया गया गणित)। JPG, PNG या WebP, 5 MB तक। उत्तर समीक्षा में छात्रों को दिखेगी।';
+
+  @override
+  String get tQRemoveImage => 'फ़ोटो हटाएँ';
+
+  @override
+  String get tIOpen => 'Excel से आयात करें';
+
+  @override
+  String get tITitle => 'Excel से प्रश्न आयात करें';
+
+  @override
+  String get tIIntro =>
+      'टेम्पलेट डाउनलोड करें, हर पंक्ति में एक प्रश्न भरें और यहाँ अपलोड करें। सही पंक्तियाँ आयात होंगी; गलत पंक्तियाँ सुधारने के लिए दिखेंगी।';
+
+  @override
+  String get tITemplate => 'टेम्पलेट डाउनलोड करें';
+
+  @override
+  String get tIFile => 'Excel फ़ाइल (.xlsx)';
+
+  @override
+  String get tIRun => 'प्रश्न आयात करें';
+
+  @override
+  String tISummary(String imported) {
+    return '$imported प्रश्न आयात हुए।';
+  }
+
+  @override
+  String tISummaryErrors(String imported, String count) {
+    return '$imported प्रश्न आयात हुए। $count पंक्तियाँ सुधारनी हैं।';
+  }
+
+  @override
+  String get tIDownload => 'त्रुटि रिपोर्ट डाउनलोड करें';
+
+  @override
+  String get tIRow => 'पंक्ति';
+
+  @override
+  String get tIField => 'कॉलम';
+
+  @override
+  String get tIProblem => 'समस्या';
+
+  @override
+  String get tStArchived => 'संग्रहीत';
+
+  @override
+  String get tClose => 'बंद करें';
+
+  @override
+  String get tExams => 'परीक्षाएँ';
+
+  @override
+  String get tExNew => 'नई परीक्षा';
+
+  @override
+  String get tExPickCourse => 'परीक्षाएँ देखने के लिए कोर्स चुनें';
+
+  @override
+  String get tExFinalResults => 'अंतिम परिणाम';
+
+  @override
+  String get tExEmpty => 'अभी कोई परीक्षा नहीं';
+
+  @override
+  String get tExAttempts => 'प्रयास';
+
+  @override
+  String get tExResults => 'परिणाम';
+
+  @override
+  String get tExNoFinal => 'अभी किसी ने अंकित परीक्षा नहीं दी है';
+
+  @override
+  String get tExWeighted => 'भारित कुल';
+
+  @override
+  String get tExResult => 'परिणाम';
+
+  @override
+  String get tExNewTitle => 'नई परीक्षा';
+
+  @override
+  String get tExUntitled => 'बिना नाम की परीक्षा';
+
+  @override
+  String get tExSaveDraft => 'ड्राफ़्ट सहेजें';
+
+  @override
+  String get tExPublish => 'परीक्षा प्रकाशित करें';
+
+  @override
+  String get tExSaved => 'परीक्षा सहेजी गई';
+
+  @override
+  String get tExPublished =>
+      'परीक्षा प्रकाशित हुई। चुने गए बैच के छात्रों को सूचित किया गया।';
+
+  @override
+  String get tExProblems => 'प्रकाशित करने से पहले इन्हें ठीक करें:';
+
+  @override
+  String get tExSaveFirst =>
+      'बदलाव सहेजे नहीं गए हैं। दोबारा जाँचने के लिए ड्राफ़्ट सहेजें।';
+
+  @override
+  String get tExLockedNote =>
+      'यह परीक्षा प्रकाशित है। बदलने के लिए नई परीक्षा बनाएँ।';
+
+  @override
+  String get tExTitle => 'परीक्षा का नाम';
+
+  @override
+  String get tExScope => 'दायरा';
+
+  @override
+  String get tExScopeLabel => 'प्रश्न कहाँ से';
+
+  @override
+  String get tExScopeModule => 'एक मॉड्यूल';
+
+  @override
+  String get tExScopeModules => 'कई मॉड्यूल';
+
+  @override
+  String get tExScopeCourse => 'पूरा कोर्स';
+
+  @override
+  String get tExMode => 'प्रकार';
+
+  @override
+  String get tExModeMock => 'मॉक (समय सीमा, अंक गिने जाते हैं)';
+
+  @override
+  String get tExModePractice => 'अभ्यास (कोई समय नहीं, अंक नहीं गिने जाते)';
+
+  @override
+  String get tExMockHint =>
+      'समय खत्म होने पर अपने-आप सबमिट, उत्तीर्ण %, प्रयास सीमा; परिणाम सबमिट के बाद।';
+
+  @override
+  String get tExPracticeHint =>
+      'कोई समय नहीं, उत्तर तुरंत दिखते हैं, असीमित प्रयास, अंतिम परिणाम में नहीं गिना जाता।';
+
+  @override
+  String get tExQuestions => 'प्रश्न';
+
+  @override
+  String get tExSelection => 'प्रश्न कैसे चुने जाएँ';
+
+  @override
+  String get tExSelRandom => 'हर छात्र के लिए यादृच्छिक';
+
+  @override
+  String get tExSelManual => 'मैं चुनूँगा';
+
+  @override
+  String tExAvailable(String easy, String medium, String hard) {
+    return 'उपलब्ध: $easy आसान, $medium मध्यम, $hard कठिन';
+  }
+
+  @override
+  String get tExTotalMarks => 'कुल अंक';
+
+  @override
+  String get tExCategory => 'श्रेणी और भार';
+
+  @override
+  String get tExCategoryLabel => 'श्रेणी';
+
+  @override
+  String get tExCatUnit1 => 'यूनिट टेस्ट 1';
+
+  @override
+  String get tExCatUnit2 => 'यूनिट टेस्ट 2';
+
+  @override
+  String get tExCatFinal => 'अंतिम परीक्षा';
+
+  @override
+  String get tExCatPractice => 'अभ्यास';
+
+  @override
+  String get tExWeightage => 'भार %';
+
+  @override
+  String get tExWeightHint =>
+      'अंतिम परीक्षा प्रकाशित करने से पहले कोर्स की अंकित परीक्षाओं का भार 100% होना चाहिए।';
+
+  @override
+  String get tExPracticeWeight =>
+      'अभ्यास टेस्ट अंतिम परिणाम में नहीं गिने जाते।';
+
+  @override
+  String get tExBatches => 'बैच';
+
+  @override
+  String get tExBatchesHint => 'सभी बैच को देने के लिए कुछ भी न चुनें।';
+
+  @override
+  String get tExOptions => 'विकल्प';
+
+  @override
+  String get tExTimeLimit => 'समय सीमा (मिनट)';
+
+  @override
+  String get tExPassing => 'उत्तीर्ण %';
+
+  @override
+  String get tExAttemptLimit => 'प्रयास सीमा';
+
+  @override
+  String get tExAttemptsHint => 'असीमित के लिए खाली छोड़ें';
+
+  @override
+  String get tExStartsAt => 'खुलने का समय';
+
+  @override
+  String get tExEndsAt => 'अंतिम तिथि';
+
+  @override
+  String get tExStartsHint =>
+      'इस समय से पहले विद्यार्थी परीक्षा शुरू नहीं कर सकते।';
+
+  @override
+  String get tExEndsHint =>
+      'यह केवल अंतिम तिथि है, ताला नहीं। इसके बाद भी विद्यार्थी परीक्षा दे सकते हैं और उसे \"देर से\" चिह्नित किया जाता है। पूरी तरह रोकने के लिए परीक्षा अनपब्लिश करें।';
+
+  @override
+  String get tExNegative => 'नकारात्मक अंकन लागू करें';
+
+  @override
+  String get tExShuffleQ => 'प्रश्नों का क्रम बदलें';
+
+  @override
+  String get tExShuffleO => 'विकल्पों का क्रम बदलें';
+
+  @override
+  String get tExAllowLateOff =>
+      'अंतिम तिथि के बाद कोई यह परीक्षा शुरू नहीं कर सकेगा। जिन्होंने नहीं दी, उनके लिए फाइनल परीक्षा नहीं खुलेगी, इसलिए सोच-समझकर चुनें।';
+
+  @override
+  String get tExAfterDue => 'अंतिम तिथि के बाद';
+
+  @override
+  String get tExLateYes =>
+      'विद्यार्थी फिर भी परीक्षा दे सकते हैं (\"देर से\" दिखेगा)';
+
+  @override
+  String get tExLateNo => 'परीक्षा बंद (कोई शुरू नहीं कर सकता)';
+
+  @override
+  String tRsTitle(String exam) {
+    return 'परिणाम: $exam';
+  }
+
+  @override
+  String get tRsSubtitle =>
+      'हर छात्र का सबसे अच्छा प्रयास। बराबर अंक होने पर पहले सबमिट करने वाला आगे।';
+
+  @override
+  String get tRsEmpty => 'अभी कोई सबमिट किया गया प्रयास नहीं';
+
+  @override
+  String get tRsRank => 'रैंक';
+
+  @override
+  String get tRsMarks => 'अंक';
+
+  @override
+  String get tRsLate => 'देर से';
+
+  @override
+  String get tExMobile => 'मोबाइल नंबर';
+
+  @override
+  String get tExDate => 'तारीख';
+
+  @override
+  String get tStApproved => 'स्वीकृत';
+
+  @override
+  String get tStRejected => 'अस्वीकृत';
+
+  @override
+  String tDHello(String name) {
+    return 'नमस्ते, $name';
+  }
+
+  @override
+  String get tDNewCourse => 'नया कोर्स';
+
+  @override
+  String get tDScheduleClass => 'लाइव क्लास तय करें';
+
+  @override
+  String get tDShortcuts => 'शॉर्टकट';
+
+  @override
+  String get tDShortcutQuestions => 'प्रश्न जोड़ें';
+
+  @override
+  String get tDShortcutExam => 'टेस्ट बनाएँ';
+
+  @override
+  String get tDShortcutAttendance => 'हाज़िरी देखें';
+
+  @override
+  String get tDShortcutProfile => 'सार्वजनिक प्रोफ़ाइल बदलें';
+
+  @override
+  String get tDSetupTitle => 'शुरुआत करें';
+
+  @override
+  String get tDSetupSubtitle =>
+      'बस दो आसान कदम, फिर विद्यार्थी आपको ढूँढ पाएँगे।';
+
+  @override
+  String tDSetupProgress(String done, int total) {
+    return '$total में से $done पूरे';
+  }
+
+  @override
+  String get tDSetupDone => 'पूरा';
+
+  @override
+  String get tDSetupProfile => 'अपनी सार्वजनिक प्रोफ़ाइल बनाएँ';
+
+  @override
+  String get tDSetupProfileHint =>
+      'छोटा परिचय और अपने विषय लिखें। विद्यार्थियों को यही सबसे पहले दिखता है।';
+
+  @override
+  String get tDSetupCourse => 'अपना पहला कोर्स प्रकाशित करें';
+
+  @override
+  String get tDSetupCourseHint =>
+      'कोर्स में पाठ जोड़ें और प्रकाशित करें, ताकि विद्यार्थी उसे ढूँढ सकें और दाखिला ले सकें।';
+
+  @override
+  String get tStOpen => 'खुला';
+
+  @override
+  String get tStAnswered => 'उत्तर दिया';
+
+  @override
+  String get tDbEditReply => 'उत्तर बदलें';
+
+  @override
+  String get tDbAttachment => 'संलग्न फ़ाइल';
+
+  @override
+  String get tRqStartDemo => 'डेमो शुरू करें';
+
+  @override
+  String get tRqMarkDone => 'पूरा हुआ';
+
+  @override
+  String tRqRejectDemoTitle(String name) {
+    return '$name का डेमो अनुरोध अस्वीकार करें';
+  }
+
+  @override
+  String tRqRejectEnrollTitle(String name) {
+    return '$name का नामांकन अस्वीकार करें';
+  }
+
+  @override
+  String get tRqRejectDemoIntro =>
+      'अनुरोध बंद हो जाएगा। आप फिर भी छात्र से संपर्क कर सकते हैं।';
+
+  @override
+  String get tRqReject => 'अस्वीकार करें';
+
+  @override
+  String get tRqReason => 'कारण';
+
+  @override
+  String get tRqReasonHint => 'छात्र को यह कारण दिखेगा।';
+
+  @override
+  String get tStScheduled => 'निर्धारित';
+
+  @override
+  String get tStCompleted => 'पूर्ण';
+
+  @override
+  String get tStPending => 'लंबित';
+
+  @override
+  String get tSearchHint => 'नाम या मोबाइल';
 }

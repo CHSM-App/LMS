@@ -5,6 +5,10 @@ import 'package:lms_app/data/repositories/teacher_repository.dart';
 import 'package:lms_app/presentation/viewModels/teacher_viewmodels.dart';
 
 class FakeTeacherRepo implements TeacherRepository {
+  // Methods these tests never call (course editor, uploads ...) are not stubbed one by one.
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError(invocation.memberName.toString());
+
   @override
   Future<void> saveLiveClass({int? id, required int courseId, int? batchId, required String topic, required DateTime startsAt, required int durationMin, String? meetLink, String status = 'scheduled'}) async {}
 
@@ -65,6 +69,38 @@ class FakeTeacherRepo implements TeacherRepository {
 
   @override
   Future<void> setAccess(String studentPublicId, int courseId, {required String startDate, required String endDate, required bool accessEnabled}) async {}
+
+  @override
+  Future<Map<String, dynamic>> profile() async => {};
+
+  @override
+  Future<void> saveProfile(Map<String, dynamic> body) async {}
+
+  @override
+  Future<({String key, String url})> uploadSmall(String kind, String filePath) async => (key: 'k', url: 'u');
+
+  @override
+  Future<List<Map<String, dynamic>>> rawCourses() async => [];
+
+  @override
+  Future<void> updateCourse(int id, Map<String, dynamic> body) async {}
+
+  @override
+  Future<List<ClassProgram>> programs() async => [];
+
+  @override
+  Future<void> saveProgram({int? id, required String title, required DateTime startsAt, int? courseId, int? batchId}) async {}
+
+  @override
+  Future<void> deleteProgram(int id) async {}
+
+  final moves = <(int, int)>[];
+
+  @override
+  Future<void> moveBatch(int enrollmentId, int batchId) async => moves.add((enrollmentId, batchId));
+
+  @override
+  Future<Map<String, dynamic>> studentAttendance(String studentPublicId, String month) async => {'courses': [], 'days': []};
 
   final meetLinks = <int, String>{};
 
@@ -164,6 +200,18 @@ void main() {
     expect(vm.state.data!.single.needsMeetLink, isTrue);
     expect(await vm.setMeetLink(5, 'https://meet.google.com/abc-defg-hij'), isNull);
     expect(vm.state.data!.single.meetLink, 'https://meet.google.com/abc-defg-hij');
+  });
+
+  test('manage access validates dates and moves the batch only when it changed', () async {
+    final repo = FakeTeacherRepo();
+    final vm = StudentsViewModel(repo);
+    const s = StudentRow(publicId: 'p', name: 'Rohan', mobile: '', courseId: 1, courseTitle: 'Maths', subscriptionStatus: 'active', enrollmentId: 9, batchId: 2);
+    expect(await vm.manage(s, startDate: '', endDate: '2027-01-01', enabled: true), 'needDates');
+    expect(await vm.manage(s, startDate: '2027-02-01', endDate: '2027-01-01', enabled: true), 'dateOrder');
+    expect(await vm.manage(s, startDate: '2027-01-01', endDate: '2027-02-01', enabled: true, batchId: 2), isNull);
+    expect(repo.moves, isEmpty);
+    expect(await vm.manage(s, startDate: '2027-01-01', endDate: '2027-02-01', enabled: true, batchId: 3), isNull);
+    expect(repo.moves, [(9, 3)]);
   });
 
   test('ApiException message surfaces as the error', () async {

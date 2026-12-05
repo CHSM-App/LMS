@@ -17,5 +17,8 @@ process.env.OTP_PROVIDER = 'console';
 process.env.WHATSAPP_PROVIDER = 'console';
 // COOKIE_SECURE=false is for local http development; tests expect the production default (Secure cookie).
 delete process.env.COOKIE_SECURE;
+// A dev .env may fix the OTP for demo numbers; tests need real codes to be recorded by the console provider.
+delete process.env.OTP_FIXED_CODE;
+delete process.env.OTP_FIXED_CODE_RANGE;
 process.env.DB_NAME = process.env.DB_TEST_NAME;
 process.env.STORAGE_DIR = path.join(__dirname, '../../storage-test');

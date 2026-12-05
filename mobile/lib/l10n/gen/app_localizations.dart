@@ -397,13 +397,13 @@ abstract class AppLocalizations {
   /// No description provided for @sendWhatsApp.
   ///
   /// In en, this message translates to:
-  /// **'Send on WhatsApp'**
+  /// **'Send link on WhatsApp'**
   String get sendWhatsApp;
 
   /// No description provided for @waSent.
   ///
   /// In en, this message translates to:
-  /// **'Sent ✓'**
+  /// **'Link sent ✓'**
   String get waSent;
 
   /// No description provided for @waNotSent.
@@ -2253,6 +2253,2034 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Watch recording'**
   String get sWatchRecording;
+
+  /// No description provided for @tEnrolled.
+  ///
+  /// In en, this message translates to:
+  /// **'Enrolled'**
+  String get tEnrolled;
+
+  /// No description provided for @tCalendar.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get tCalendar;
+
+  /// No description provided for @tManage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage access'**
+  String get tManage;
+
+  /// No description provided for @tAccessOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Access is on'**
+  String get tAccessOn;
+
+  /// No description provided for @tAccessHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn access off to pause the student without removing them.'**
+  String get tAccessHint;
+
+  /// No description provided for @tNoClassesMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'No classes with attendance this month.'**
+  String get tNoClassesMonth;
+
+  /// No description provided for @tSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get tSave;
+
+  /// No description provided for @tPrograms.
+  ///
+  /// In en, this message translates to:
+  /// **'Programs'**
+  String get tPrograms;
+
+  /// No description provided for @tAddProgram.
+  ///
+  /// In en, this message translates to:
+  /// **'Add program'**
+  String get tAddProgram;
+
+  /// No description provided for @tEditProgram.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit program'**
+  String get tEditProgram;
+
+  /// No description provided for @tProgramTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get tProgramTitle;
+
+  /// No description provided for @tNoPrograms.
+  ///
+  /// In en, this message translates to:
+  /// **'No programs yet'**
+  String get tNoPrograms;
+
+  /// No description provided for @tEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get tEdit;
+
+  /// No description provided for @tDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get tDelete;
+
+  /// No description provided for @tDeleteAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this? This can\'t be undone.'**
+  String get tDeleteAsk;
+
+  /// No description provided for @tCourse.
+  ///
+  /// In en, this message translates to:
+  /// **'Course'**
+  String get tCourse;
+
+  /// No description provided for @tOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'optional'**
+  String get tOptional;
+
+  /// No description provided for @tMoreMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Teaching tools'**
+  String get tMoreMenu;
+
+  /// No description provided for @tProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Public profile'**
+  String get tProfile;
+
+  /// No description provided for @tProfileSub.
+  ///
+  /// In en, this message translates to:
+  /// **'What students see on your public page.'**
+  String get tProfileSub;
+
+  /// No description provided for @tAboutYou.
+  ///
+  /// In en, this message translates to:
+  /// **'About you'**
+  String get tAboutYou;
+
+  /// No description provided for @tName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get tName;
+
+  /// No description provided for @tEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get tEmail;
+
+  /// No description provided for @tSubjects.
+  ///
+  /// In en, this message translates to:
+  /// **'Subjects you teach'**
+  String get tSubjects;
+
+  /// No description provided for @tSubjectsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: Maths, Science'**
+  String get tSubjectsHint;
+
+  /// No description provided for @tExperience.
+  ///
+  /// In en, this message translates to:
+  /// **'Experience in years'**
+  String get tExperience;
+
+  /// No description provided for @tQualification.
+  ///
+  /// In en, this message translates to:
+  /// **'Qualification'**
+  String get tQualification;
+
+  /// No description provided for @tTeachLangs.
+  ///
+  /// In en, this message translates to:
+  /// **'Teaching languages'**
+  String get tTeachLangs;
+
+  /// No description provided for @tTeachLangsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: Marathi, English'**
+  String get tTeachLangsHint;
+
+  /// No description provided for @tBio.
+  ///
+  /// In en, this message translates to:
+  /// **'About me'**
+  String get tBio;
+
+  /// No description provided for @tYourPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Your photo'**
+  String get tYourPhoto;
+
+  /// No description provided for @tChoosePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose photo'**
+  String get tChoosePhoto;
+
+  /// No description provided for @tPublicPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Public page'**
+  String get tPublicPage;
+
+  /// No description provided for @tSlug.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile address'**
+  String get tSlug;
+
+  /// No description provided for @tSlugHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowercase letters, numbers and dashes, for example suresh-patil'**
+  String get tSlugHint;
+
+  /// No description provided for @tIntroVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Intro video link'**
+  String get tIntroVideo;
+
+  /// No description provided for @tWebsite.
+  ///
+  /// In en, this message translates to:
+  /// **'Website'**
+  String get tWebsite;
+
+  /// No description provided for @tYoutube.
+  ///
+  /// In en, this message translates to:
+  /// **'YouTube'**
+  String get tYoutube;
+
+  /// No description provided for @tFacebook.
+  ///
+  /// In en, this message translates to:
+  /// **'Facebook'**
+  String get tFacebook;
+
+  /// No description provided for @tInstagram.
+  ///
+  /// In en, this message translates to:
+  /// **'Instagram'**
+  String get tInstagram;
+
+  /// No description provided for @tLinkedin.
+  ///
+  /// In en, this message translates to:
+  /// **'LinkedIn'**
+  String get tLinkedin;
+
+  /// No description provided for @tCourseFees.
+  ///
+  /// In en, this message translates to:
+  /// **'Course fees'**
+  String get tCourseFees;
+
+  /// No description provided for @tFeeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown on the course page. No payment happens on this site.'**
+  String get tFeeHint;
+
+  /// No description provided for @tFeePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: ₹3000 / year'**
+  String get tFeePlaceholder;
+
+  /// No description provided for @tSaveFees.
+  ///
+  /// In en, this message translates to:
+  /// **'Save fees'**
+  String get tSaveFees;
+
+  /// No description provided for @tNoCoursesFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a course first to set its fee.'**
+  String get tNoCoursesFee;
+
+  /// No description provided for @tSaveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get tSaveChanges;
+
+  /// No description provided for @tUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload failed. Try again.'**
+  String get tUploadFailed;
+
+  /// No description provided for @tViewPublic.
+  ///
+  /// In en, this message translates to:
+  /// **'View public page'**
+  String get tViewPublic;
+
+  /// No description provided for @tCNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New course'**
+  String get tCNew;
+
+  /// No description provided for @tCSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search courses'**
+  String get tCSearch;
+
+  /// No description provided for @tCFilterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get tCFilterAll;
+
+  /// No description provided for @tCNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No courses match your search.'**
+  String get tCNoMatch;
+
+  /// No description provided for @tCStatTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total courses'**
+  String get tCStatTotal;
+
+  /// No description provided for @tCStatPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Published'**
+  String get tCStatPublished;
+
+  /// No description provided for @tCStatDrafts.
+  ///
+  /// In en, this message translates to:
+  /// **'Drafts'**
+  String get tCStatDrafts;
+
+  /// No description provided for @tCStatLessons.
+  ///
+  /// In en, this message translates to:
+  /// **'Total lessons'**
+  String get tCStatLessons;
+
+  /// No description provided for @tCCreateDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Create draft'**
+  String get tCCreateDraft;
+
+  /// No description provided for @tCTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Course title'**
+  String get tCTitle;
+
+  /// No description provided for @tCSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject'**
+  String get tCSubject;
+
+  /// No description provided for @tCLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Teaching language'**
+  String get tCLanguage;
+
+  /// No description provided for @tCDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Full description'**
+  String get tCDescription;
+
+  /// No description provided for @tCLessons.
+  ///
+  /// In en, this message translates to:
+  /// **'Lessons'**
+  String get tCLessons;
+
+  /// No description provided for @tCEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No courses yet. Create your first course to get started.'**
+  String get tCEmpty;
+
+  /// No description provided for @tCLangEn.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get tCLangEn;
+
+  /// No description provided for @tCLangMr.
+  ///
+  /// In en, this message translates to:
+  /// **'Marathi'**
+  String get tCLangMr;
+
+  /// No description provided for @tCLangHi.
+  ///
+  /// In en, this message translates to:
+  /// **'Hindi'**
+  String get tCLangHi;
+
+  /// No description provided for @tCLangOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get tCLangOther;
+
+  /// No description provided for @tCBasics.
+  ///
+  /// In en, this message translates to:
+  /// **'Course details'**
+  String get tCBasics;
+
+  /// No description provided for @tCDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get tCDuration;
+
+  /// No description provided for @tCDurationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: 10 months'**
+  String get tCDurationHint;
+
+  /// No description provided for @tCFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Fee (shown only)'**
+  String get tCFee;
+
+  /// No description provided for @tCFeeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown on the course page. No payment happens on this site.'**
+  String get tCFeeHint;
+
+  /// No description provided for @tCThumbnail.
+  ///
+  /// In en, this message translates to:
+  /// **'Thumbnail'**
+  String get tCThumbnail;
+
+  /// No description provided for @tCThumbnailUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload thumbnail'**
+  String get tCThumbnailUpload;
+
+  /// No description provided for @tCThumbnailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'16:9 image, at least 1280×720, up to 5 MB. Without one, a cover with the course name is made for you.'**
+  String get tCThumbnailHint;
+
+  /// No description provided for @tCDemoVideos.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo videos'**
+  String get tCDemoVideos;
+
+  /// No description provided for @tCDemoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo video 1 is required, demo video 2 is optional. Anyone can watch them without logging in.'**
+  String get tCDemoHint;
+
+  /// No description provided for @tCDemo1.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo video 1'**
+  String get tCDemo1;
+
+  /// No description provided for @tCDemo2.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo video 2'**
+  String get tCDemo2;
+
+  /// No description provided for @tCPublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish course'**
+  String get tCPublish;
+
+  /// No description provided for @tCUnpublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Move back to draft'**
+  String get tCUnpublish;
+
+  /// No description provided for @tCPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Course published'**
+  String get tCPublished;
+
+  /// No description provided for @tCUnpublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Course moved back to draft'**
+  String get tCUnpublished;
+
+  /// No description provided for @tCLiveNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This course is live on the public site.'**
+  String get tCLiveNote;
+
+  /// No description provided for @tCNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish these before publishing:'**
+  String get tCNotReady;
+
+  /// No description provided for @tCMissingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a course title'**
+  String get tCMissingTitle;
+
+  /// No description provided for @tCMissingDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a description'**
+  String get tCMissingDescription;
+
+  /// No description provided for @tCMissingDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Add demo video 1'**
+  String get tCMissingDemo;
+
+  /// No description provided for @tCMissingContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one lesson in the curriculum'**
+  String get tCMissingContent;
+
+  /// No description provided for @tCTabDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get tCTabDetails;
+
+  /// No description provided for @tCTabCurriculum.
+  ///
+  /// In en, this message translates to:
+  /// **'Curriculum'**
+  String get tCTabCurriculum;
+
+  /// No description provided for @tCTabBatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Batches'**
+  String get tCTabBatches;
+
+  /// No description provided for @tCDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate course'**
+  String get tCDuplicate;
+
+  /// No description provided for @tCDuplicateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A new draft is made with the same modules and lessons. Live lessons are copied without dates or recordings. Batches, students and exams are not copied.'**
+  String get tCDuplicateBody;
+
+  /// No description provided for @tCDuplicated.
+  ///
+  /// In en, this message translates to:
+  /// **'Course copied'**
+  String get tCDuplicated;
+
+  /// No description provided for @tBIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Batches group students by timing. Every batch sees the same lessons; live classes and exams can target one batch.'**
+  String get tBIntro;
+
+  /// No description provided for @tBAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add batch'**
+  String get tBAdd;
+
+  /// No description provided for @tBEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit {name}'**
+  String tBEdit(String name);
+
+  /// No description provided for @tBSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save batch'**
+  String get tBSave;
+
+  /// No description provided for @tBName.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch name'**
+  String get tBName;
+
+  /// No description provided for @tBNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: Morning batch'**
+  String get tBNameHint;
+
+  /// No description provided for @tBTiming.
+  ///
+  /// In en, this message translates to:
+  /// **'Timing'**
+  String get tBTiming;
+
+  /// No description provided for @tBTimingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: Mon–Fri 7–8 am'**
+  String get tBTimingHint;
+
+  /// No description provided for @tBMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum students'**
+  String get tBMax;
+
+  /// No description provided for @tBEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No batches yet'**
+  String get tBEmpty;
+
+  /// No description provided for @tBLiveSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'Live schedule'**
+  String get tBLiveSchedule;
+
+  /// No description provided for @tStDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get tStDraft;
+
+  /// No description provided for @tStPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Published'**
+  String get tStPublished;
+
+  /// No description provided for @tStActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get tStActive;
+
+  /// No description provided for @tStClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get tStClosed;
+
+  /// No description provided for @tVSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Video source'**
+  String get tVSource;
+
+  /// No description provided for @tVChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose how to add the video'**
+  String get tVChoose;
+
+  /// No description provided for @tVUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload an MP4 file'**
+  String get tVUpload;
+
+  /// No description provided for @tVLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Video link'**
+  String get tVLink;
+
+  /// No description provided for @tVChooseFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an MP4 file'**
+  String get tVChooseFile;
+
+  /// No description provided for @tVUploadHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 500 MB. If the connection drops, the upload continues from where it stopped.'**
+  String get tVUploadHint;
+
+  /// No description provided for @tVInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid {name} link'**
+  String tVInvalid(String name);
+
+  /// No description provided for @tVOnlyMp4.
+  ///
+  /// In en, this message translates to:
+  /// **'Only MP4 videos can be uploaded'**
+  String get tVOnlyMp4;
+
+  /// No description provided for @tVTooBig.
+  ///
+  /// In en, this message translates to:
+  /// **'Videos can be up to 500 MB. Use a YouTube, Vimeo or Bunny link for longer videos.'**
+  String get tVTooBig;
+
+  /// No description provided for @tVUploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Video uploaded'**
+  String get tVUploaded;
+
+  /// No description provided for @tCourses.
+  ///
+  /// In en, this message translates to:
+  /// **'Courses'**
+  String get tCourses;
+
+  /// No description provided for @tStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get tStatus;
+
+  /// No description provided for @tKAddSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Add subject'**
+  String get tKAddSubject;
+
+  /// No description provided for @tKEditSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit subject'**
+  String get tKEditSubject;
+
+  /// No description provided for @tKAddModule.
+  ///
+  /// In en, this message translates to:
+  /// **'Add module'**
+  String get tKAddModule;
+
+  /// No description provided for @tKEditModule.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit module'**
+  String get tKEditModule;
+
+  /// No description provided for @tKAddLesson.
+  ///
+  /// In en, this message translates to:
+  /// **'Add lesson'**
+  String get tKAddLesson;
+
+  /// No description provided for @tKEditLesson.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit lesson'**
+  String get tKEditLesson;
+
+  /// No description provided for @tKDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get tKDescription;
+
+  /// No description provided for @tKLessonTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson title'**
+  String get tKLessonTitle;
+
+  /// No description provided for @tKType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get tKType;
+
+  /// No description provided for @tKTypeVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get tKTypeVideo;
+
+  /// No description provided for @tKTypePdf.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF notes'**
+  String get tKTypePdf;
+
+  /// No description provided for @tKTypeLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get tKTypeLink;
+
+  /// No description provided for @tKTypeLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Live class'**
+  String get tKTypeLive;
+
+  /// No description provided for @tKPdfFile.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF file'**
+  String get tKPdfFile;
+
+  /// No description provided for @tKPdfHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 20 MB'**
+  String get tKPdfHint;
+
+  /// No description provided for @tKPdfReady.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF uploaded'**
+  String get tKPdfReady;
+
+  /// No description provided for @tKLinkUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Web address'**
+  String get tKLinkUrl;
+
+  /// No description provided for @tKFreePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Free preview (anyone can open it)'**
+  String get tKFreePreview;
+
+  /// No description provided for @tKFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free preview'**
+  String get tKFree;
+
+  /// No description provided for @tKNeedVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the video first'**
+  String get tKNeedVideo;
+
+  /// No description provided for @tKNeedPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload the PDF first'**
+  String get tKNeedPdf;
+
+  /// No description provided for @tKEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No subjects yet'**
+  String get tKEmpty;
+
+  /// No description provided for @tKEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a module, then add lessons to it.'**
+  String get tKEmptyBody;
+
+  /// No description provided for @tKModules.
+  ///
+  /// In en, this message translates to:
+  /// **'Modules'**
+  String get tKModules;
+
+  /// No description provided for @tKDefaultSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Course'**
+  String get tKDefaultSubject;
+
+  /// No description provided for @tKMoveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move {name} up'**
+  String tKMoveUp(String name);
+
+  /// No description provided for @tKMoveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move {name} down'**
+  String tKMoveDown(String name);
+
+  /// No description provided for @tKName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get tKName;
+
+  /// No description provided for @tKDateOptionalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to set the date for each batch later'**
+  String get tKDateOptionalHint;
+
+  /// No description provided for @tKNeedDateForBatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a date and time for this batch'**
+  String get tKNeedDateForBatch;
+
+  /// No description provided for @tKAddBatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Add batch'**
+  String get tKAddBatch;
+
+  /// No description provided for @tKAddBatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule {title} for a batch'**
+  String tKAddBatchTitle(String title);
+
+  /// No description provided for @tKDeleteLiveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {title}?'**
+  String tKDeleteLiveTitle(String title);
+
+  /// No description provided for @tKDeleteLiveBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes the lesson for every batch: {batches}.'**
+  String tKDeleteLiveBody(String batches);
+
+  /// No description provided for @tKAddRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Add recording'**
+  String get tKAddRecording;
+
+  /// No description provided for @tKRemoveRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove recording'**
+  String get tKRemoveRecording;
+
+  /// No description provided for @tKRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording'**
+  String get tKRecording;
+
+  /// No description provided for @tKStageUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get tKStageUpcoming;
+
+  /// No description provided for @tKStageLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Live now'**
+  String get tKStageLive;
+
+  /// No description provided for @tKStageEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get tKStageEnded;
+
+  /// No description provided for @tKStageRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded'**
+  String get tKStageRecorded;
+
+  /// No description provided for @tKStageCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get tKStageCancelled;
+
+  /// No description provided for @tKStageUnscheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Not scheduled yet'**
+  String get tKStageUnscheduled;
+
+  /// No description provided for @tKMeetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional. Paste a link, or press Generate link. You can also generate it later from Live classes.'**
+  String get tKMeetHint;
+
+  /// No description provided for @tKGenerateNeedsDate.
+  ///
+  /// In en, this message translates to:
+  /// **'(fill the date first)'**
+  String get tKGenerateNeedsDate;
+
+  /// No description provided for @tQBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Question bank'**
+  String get tQBank;
+
+  /// No description provided for @tQAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add question'**
+  String get tQAdd;
+
+  /// No description provided for @tQEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit question'**
+  String get tQEdit;
+
+  /// No description provided for @tQSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save question'**
+  String get tQSave;
+
+  /// No description provided for @tQSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Question saved'**
+  String get tQSaved;
+
+  /// No description provided for @tQArchivedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Question archived (it was already used in an exam)'**
+  String get tQArchivedMsg;
+
+  /// No description provided for @tQDeletedMsg.
+  ///
+  /// In en, this message translates to:
+  /// **'Question deleted'**
+  String get tQDeletedMsg;
+
+  /// No description provided for @tQChooseCourse.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a course'**
+  String get tQChooseCourse;
+
+  /// No description provided for @tQChooseModule.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a module'**
+  String get tQChooseModule;
+
+  /// No description provided for @tQModule.
+  ///
+  /// In en, this message translates to:
+  /// **'Module'**
+  String get tQModule;
+
+  /// No description provided for @tQPickModule.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a course and module to see its question bank'**
+  String get tQPickModule;
+
+  /// No description provided for @tQEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No questions in this module yet'**
+  String get tQEmpty;
+
+  /// No description provided for @tQType.
+  ///
+  /// In en, this message translates to:
+  /// **'Question type'**
+  String get tQType;
+
+  /// No description provided for @tQDifficulty.
+  ///
+  /// In en, this message translates to:
+  /// **'Difficulty'**
+  String get tQDifficulty;
+
+  /// No description provided for @tQQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Question'**
+  String get tQQuestion;
+
+  /// No description provided for @tQTypeMcq.
+  ///
+  /// In en, this message translates to:
+  /// **'MCQ'**
+  String get tQTypeMcq;
+
+  /// No description provided for @tQTypeTf.
+  ///
+  /// In en, this message translates to:
+  /// **'True / False'**
+  String get tQTypeTf;
+
+  /// No description provided for @tQTypeFill.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in the blank'**
+  String get tQTypeFill;
+
+  /// No description provided for @tQTypeMulti.
+  ///
+  /// In en, this message translates to:
+  /// **'Multiple correct'**
+  String get tQTypeMulti;
+
+  /// No description provided for @tQEasy.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy'**
+  String get tQEasy;
+
+  /// No description provided for @tQMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get tQMedium;
+
+  /// No description provided for @tQHard.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard'**
+  String get tQHard;
+
+  /// No description provided for @tQOptionsMcq.
+  ///
+  /// In en, this message translates to:
+  /// **'Options (tick the one correct answer)'**
+  String get tQOptionsMcq;
+
+  /// No description provided for @tQOptionsMulti.
+  ///
+  /// In en, this message translates to:
+  /// **'Options (tick every correct answer)'**
+  String get tQOptionsMulti;
+
+  /// No description provided for @tQOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Option {letter}'**
+  String tQOption(String letter);
+
+  /// No description provided for @tQCorrect.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct'**
+  String get tQCorrect;
+
+  /// No description provided for @tQAddOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Add option'**
+  String get tQAddOption;
+
+  /// No description provided for @tQSectionBasics.
+  ///
+  /// In en, this message translates to:
+  /// **'Question details'**
+  String get tQSectionBasics;
+
+  /// No description provided for @tQSectionScoring.
+  ///
+  /// In en, this message translates to:
+  /// **'Marks and solution'**
+  String get tQSectionScoring;
+
+  /// No description provided for @tQCorrectAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct answer'**
+  String get tQCorrectAnswer;
+
+  /// No description provided for @tQAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted answers'**
+  String get tQAccepted;
+
+  /// No description provided for @tQAcceptedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Separate answers with ; (for example: Mumbai; Bombay). Case and extra spaces are ignored.'**
+  String get tQAcceptedHint;
+
+  /// No description provided for @tQMarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Marks'**
+  String get tQMarks;
+
+  /// No description provided for @tQNegative.
+  ///
+  /// In en, this message translates to:
+  /// **'Negative marks'**
+  String get tQNegative;
+
+  /// No description provided for @tQNegativeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken off for a wrong answer when the exam uses negative marking'**
+  String get tQNegativeHint;
+
+  /// No description provided for @tQExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Explanation'**
+  String get tQExplanation;
+
+  /// No description provided for @tQExplanationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown to students in the answer review'**
+  String get tQExplanationHint;
+
+  /// No description provided for @tQMarksShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{marks} marks, −{neg}'**
+  String tQMarksShort(String marks, String neg);
+
+  /// No description provided for @tQAcceptedShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted: {list}'**
+  String tQAcceptedShort(String list);
+
+  /// No description provided for @tQVersionNote.
+  ///
+  /// In en, this message translates to:
+  /// **'If this question was already used in an exam, saving creates a new version and keeps the old one for past results.'**
+  String get tQVersionNote;
+
+  /// No description provided for @tQErrText.
+  ///
+  /// In en, this message translates to:
+  /// **'Write the question'**
+  String get tQErrText;
+
+  /// No description provided for @tQErrTf.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose True or False as the correct answer'**
+  String get tQErrTf;
+
+  /// No description provided for @tQErrAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one accepted answer'**
+  String get tQErrAccepted;
+
+  /// No description provided for @tQErrMcq.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick exactly one correct option'**
+  String get tQErrMcq;
+
+  /// No description provided for @tQErrMulti.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick at least one correct option'**
+  String get tQErrMulti;
+
+  /// No description provided for @tQErrOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least two options'**
+  String get tQErrOptions;
+
+  /// No description provided for @tQErrMarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Marks must be more than 0'**
+  String get tQErrMarks;
+
+  /// No description provided for @tQErrNegative.
+  ///
+  /// In en, this message translates to:
+  /// **'Negative marks cannot be more than marks'**
+  String get tQErrNegative;
+
+  /// No description provided for @tQSolutionImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Solution image'**
+  String get tQSolutionImage;
+
+  /// No description provided for @tQSolutionImageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo of the worked solution, e.g. a sum solved on paper. JPG, PNG or WebP, up to 5 MB. Shown to students in the answer review.'**
+  String get tQSolutionImageHint;
+
+  /// No description provided for @tQRemoveImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove image'**
+  String get tQRemoveImage;
+
+  /// No description provided for @tIOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from Excel'**
+  String get tIOpen;
+
+  /// No description provided for @tITitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import questions from Excel'**
+  String get tITitle;
+
+  /// No description provided for @tIIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Download the template, fill one question per row, then upload it here. Valid rows are imported; rows with problems are listed so you can fix them.'**
+  String get tIIntro;
+
+  /// No description provided for @tITemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Download template'**
+  String get tITemplate;
+
+  /// No description provided for @tIFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Excel file (.xlsx)'**
+  String get tIFile;
+
+  /// No description provided for @tIRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Import questions'**
+  String get tIRun;
+
+  /// No description provided for @tISummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{imported} questions imported.'**
+  String tISummary(String imported);
+
+  /// No description provided for @tISummaryErrors.
+  ///
+  /// In en, this message translates to:
+  /// **'{imported} questions imported. {count} rows need fixing.'**
+  String tISummaryErrors(String imported, String count);
+
+  /// No description provided for @tIDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download error report'**
+  String get tIDownload;
+
+  /// No description provided for @tIRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Row'**
+  String get tIRow;
+
+  /// No description provided for @tIField.
+  ///
+  /// In en, this message translates to:
+  /// **'Column'**
+  String get tIField;
+
+  /// No description provided for @tIProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'Problem'**
+  String get tIProblem;
+
+  /// No description provided for @tStArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get tStArchived;
+
+  /// No description provided for @tClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get tClose;
+
+  /// No description provided for @tExams.
+  ///
+  /// In en, this message translates to:
+  /// **'Exams'**
+  String get tExams;
+
+  /// No description provided for @tExNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New exam'**
+  String get tExNew;
+
+  /// No description provided for @tExPickCourse.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a course to see its exams'**
+  String get tExPickCourse;
+
+  /// No description provided for @tExFinalResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Final results'**
+  String get tExFinalResults;
+
+  /// No description provided for @tExEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No exams yet'**
+  String get tExEmpty;
+
+  /// No description provided for @tExAttempts.
+  ///
+  /// In en, this message translates to:
+  /// **'Attempts'**
+  String get tExAttempts;
+
+  /// No description provided for @tExResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Results'**
+  String get tExResults;
+
+  /// No description provided for @tExNoFinal.
+  ///
+  /// In en, this message translates to:
+  /// **'No students have taken a graded exam yet'**
+  String get tExNoFinal;
+
+  /// No description provided for @tExWeighted.
+  ///
+  /// In en, this message translates to:
+  /// **'Weighted total'**
+  String get tExWeighted;
+
+  /// No description provided for @tExResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Result'**
+  String get tExResult;
+
+  /// No description provided for @tExNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New exam'**
+  String get tExNewTitle;
+
+  /// No description provided for @tExUntitled.
+  ///
+  /// In en, this message translates to:
+  /// **'Untitled exam'**
+  String get tExUntitled;
+
+  /// No description provided for @tExSaveDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Save draft'**
+  String get tExSaveDraft;
+
+  /// No description provided for @tExPublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish exam'**
+  String get tExPublish;
+
+  /// No description provided for @tExSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam saved'**
+  String get tExSaved;
+
+  /// No description provided for @tExPublished.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam published. Students in the chosen batches were notified.'**
+  String get tExPublished;
+
+  /// No description provided for @tExProblems.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix these before publishing:'**
+  String get tExProblems;
+
+  /// No description provided for @tExSaveFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'You have unsaved changes. Save the draft to check it again.'**
+  String get tExSaveFirst;
+
+  /// No description provided for @tExLockedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This exam is published. Create a new exam to change it.'**
+  String get tExLockedNote;
+
+  /// No description provided for @tExTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam title'**
+  String get tExTitle;
+
+  /// No description provided for @tExScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Scope'**
+  String get tExScope;
+
+  /// No description provided for @tExScopeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions come from'**
+  String get tExScopeLabel;
+
+  /// No description provided for @tExScopeModule.
+  ///
+  /// In en, this message translates to:
+  /// **'One module'**
+  String get tExScopeModule;
+
+  /// No description provided for @tExScopeModules.
+  ///
+  /// In en, this message translates to:
+  /// **'Several modules'**
+  String get tExScopeModules;
+
+  /// No description provided for @tExScopeCourse.
+  ///
+  /// In en, this message translates to:
+  /// **'The whole course'**
+  String get tExScopeCourse;
+
+  /// No description provided for @tExMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Mode'**
+  String get tExMode;
+
+  /// No description provided for @tExModeMock.
+  ///
+  /// In en, this message translates to:
+  /// **'Mock (timed, counted)'**
+  String get tExModeMock;
+
+  /// No description provided for @tExModePractice.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice (no timer, not counted)'**
+  String get tExModePractice;
+
+  /// No description provided for @tExMockHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Timer with auto-submit, passing %, attempt limit; results after submit.'**
+  String get tExMockHint;
+
+  /// No description provided for @tExPracticeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No timer, answers shown straight away, unlimited attempts, not counted in the final result.'**
+  String get tExPracticeHint;
+
+  /// No description provided for @tExQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions'**
+  String get tExQuestions;
+
+  /// No description provided for @tExSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'How questions are chosen'**
+  String get tExSelection;
+
+  /// No description provided for @tExSelRandom.
+  ///
+  /// In en, this message translates to:
+  /// **'Random for each student'**
+  String get tExSelRandom;
+
+  /// No description provided for @tExSelManual.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ll choose them'**
+  String get tExSelManual;
+
+  /// No description provided for @tExAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available: {easy} easy, {medium} medium, {hard} hard'**
+  String tExAvailable(String easy, String medium, String hard);
+
+  /// No description provided for @tExTotalMarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Total marks'**
+  String get tExTotalMarks;
+
+  /// No description provided for @tExCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category and weightage'**
+  String get tExCategory;
+
+  /// No description provided for @tExCategoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get tExCategoryLabel;
+
+  /// No description provided for @tExCatUnit1.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit Test 1'**
+  String get tExCatUnit1;
+
+  /// No description provided for @tExCatUnit2.
+  ///
+  /// In en, this message translates to:
+  /// **'Unit Test 2'**
+  String get tExCatUnit2;
+
+  /// No description provided for @tExCatFinal.
+  ///
+  /// In en, this message translates to:
+  /// **'Final Exam'**
+  String get tExCatFinal;
+
+  /// No description provided for @tExCatPractice.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice'**
+  String get tExCatPractice;
+
+  /// No description provided for @tExWeightage.
+  ///
+  /// In en, this message translates to:
+  /// **'Weightage %'**
+  String get tExWeightage;
+
+  /// No description provided for @tExWeightHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Graded exams of a course must add up to 100% before the Final Exam is published.'**
+  String get tExWeightHint;
+
+  /// No description provided for @tExPracticeWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Practice tests don\'t count toward the final result.'**
+  String get tExPracticeWeight;
+
+  /// No description provided for @tExBatches.
+  ///
+  /// In en, this message translates to:
+  /// **'Batches'**
+  String get tExBatches;
+
+  /// No description provided for @tExBatchesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave all unticked to give this exam to every batch.'**
+  String get tExBatchesHint;
+
+  /// No description provided for @tExOptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Options'**
+  String get tExOptions;
+
+  /// No description provided for @tExTimeLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Time limit (minutes)'**
+  String get tExTimeLimit;
+
+  /// No description provided for @tExPassing.
+  ///
+  /// In en, this message translates to:
+  /// **'Passing %'**
+  String get tExPassing;
+
+  /// No description provided for @tExAttemptLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Attempt limit'**
+  String get tExAttemptLimit;
+
+  /// No description provided for @tExAttemptsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty for unlimited'**
+  String get tExAttemptsHint;
+
+  /// No description provided for @tExStartsAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens at'**
+  String get tExStartsAt;
+
+  /// No description provided for @tExEndsAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Due date'**
+  String get tExEndsAt;
+
+  /// No description provided for @tExStartsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Students cannot start the exam before this time.'**
+  String get tExStartsHint;
+
+  /// No description provided for @tExEndsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A due date, not a lock. After it students can still take the exam and it is marked Late. To stop it completely, unpublish the exam.'**
+  String get tExEndsHint;
+
+  /// No description provided for @tExNegative.
+  ///
+  /// In en, this message translates to:
+  /// **'Use negative marking'**
+  String get tExNegative;
+
+  /// No description provided for @tExShuffleQ.
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle question order'**
+  String get tExShuffleQ;
+
+  /// No description provided for @tExShuffleO.
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle option order'**
+  String get tExShuffleO;
+
+  /// No description provided for @tExAllowLateOff.
+  ///
+  /// In en, this message translates to:
+  /// **'After the Due date nobody can start this exam. Students who did not take it will not unlock the Final Exam, so use this carefully.'**
+  String get tExAllowLateOff;
+
+  /// No description provided for @tExAfterDue.
+  ///
+  /// In en, this message translates to:
+  /// **'After the due date'**
+  String get tExAfterDue;
+
+  /// No description provided for @tExLateYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Students can still take the exam (shown as Late)'**
+  String get tExLateYes;
+
+  /// No description provided for @tExLateNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Exam is closed (nobody can start it)'**
+  String get tExLateNo;
+
+  /// No description provided for @tRsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Results: {exam}'**
+  String tRsTitle(String exam);
+
+  /// No description provided for @tRsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Best attempt per student. Equal marks rank the earlier submission first.'**
+  String get tRsSubtitle;
+
+  /// No description provided for @tRsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No submitted attempts yet'**
+  String get tRsEmpty;
+
+  /// No description provided for @tRsRank.
+  ///
+  /// In en, this message translates to:
+  /// **'Rank'**
+  String get tRsRank;
+
+  /// No description provided for @tRsMarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Marks'**
+  String get tRsMarks;
+
+  /// No description provided for @tRsLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Late'**
+  String get tRsLate;
+
+  /// No description provided for @tExMobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile number'**
+  String get tExMobile;
+
+  /// No description provided for @tExDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get tExDate;
+
+  /// No description provided for @tStApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get tStApproved;
+
+  /// No description provided for @tStRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get tStRejected;
+
+  /// No description provided for @tDHello.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello, {name}'**
+  String tDHello(String name);
+
+  /// No description provided for @tDNewCourse.
+  ///
+  /// In en, this message translates to:
+  /// **'New course'**
+  String get tDNewCourse;
+
+  /// No description provided for @tDScheduleClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Schedule live class'**
+  String get tDScheduleClass;
+
+  /// No description provided for @tDShortcuts.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortcuts'**
+  String get tDShortcuts;
+
+  /// No description provided for @tDShortcutQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Add questions'**
+  String get tDShortcutQuestions;
+
+  /// No description provided for @tDShortcutExam.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a test'**
+  String get tDShortcutExam;
+
+  /// No description provided for @tDShortcutAttendance.
+  ///
+  /// In en, this message translates to:
+  /// **'Check attendance'**
+  String get tDShortcutAttendance;
+
+  /// No description provided for @tDShortcutProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit public profile'**
+  String get tDShortcutProfile;
+
+  /// No description provided for @tDSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get tDSetupTitle;
+
+  /// No description provided for @tDSetupSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Two quick steps and students can find you.'**
+  String get tDSetupSubtitle;
+
+  /// No description provided for @tDSetupProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} done'**
+  String tDSetupProgress(String done, int total);
+
+  /// No description provided for @tDSetupDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get tDSetupDone;
+
+  /// No description provided for @tDSetupProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up your public profile'**
+  String get tDSetupProfile;
+
+  /// No description provided for @tDSetupProfileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a short bio and your subjects. This is what students see first.'**
+  String get tDSetupProfileHint;
+
+  /// No description provided for @tDSetupCourse.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish your first course'**
+  String get tDSetupCourse;
+
+  /// No description provided for @tDSetupCourseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add lessons to your course, then publish it so students can find and join it.'**
+  String get tDSetupCourseHint;
+
+  /// No description provided for @tStOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get tStOpen;
+
+  /// No description provided for @tStAnswered.
+  ///
+  /// In en, this message translates to:
+  /// **'Answered'**
+  String get tStAnswered;
+
+  /// No description provided for @tDbEditReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit reply'**
+  String get tDbEditReply;
+
+  /// No description provided for @tDbAttachment.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachment'**
+  String get tDbAttachment;
+
+  /// No description provided for @tRqStartDemo.
+  ///
+  /// In en, this message translates to:
+  /// **'Start demo'**
+  String get tRqStartDemo;
+
+  /// No description provided for @tRqMarkDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark done'**
+  String get tRqMarkDone;
+
+  /// No description provided for @tRqRejectDemoTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject demo request from {name}'**
+  String tRqRejectDemoTitle(String name);
+
+  /// No description provided for @tRqRejectEnrollTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject enrollment of {name}'**
+  String tRqRejectEnrollTitle(String name);
+
+  /// No description provided for @tRqRejectDemoIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'The request is closed. You can still contact the student.'**
+  String get tRqRejectDemoIntro;
+
+  /// No description provided for @tRqReject.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get tRqReject;
+
+  /// No description provided for @tRqReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get tRqReason;
+
+  /// No description provided for @tRqReasonHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The student sees this reason.'**
+  String get tRqReasonHint;
+
+  /// No description provided for @tStScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled'**
+  String get tStScheduled;
+
+  /// No description provided for @tStCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get tStCompleted;
+
+  /// No description provided for @tStPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get tStPending;
+
+  /// No description provided for @tSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Name or mobile'**
+  String get tSearchHint;
 }
 
 class _AppLocalizationsDelegate

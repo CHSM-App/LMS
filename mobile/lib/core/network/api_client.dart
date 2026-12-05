@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'dart:async';
 
 import 'package:dio/dio.dart';
@@ -57,6 +58,21 @@ class ApiClient {
       if (fileField != null && filePath != null) fileField: await MultipartFile.fromFile(filePath),
     });
     return (await _raw('POST', path, body: form))['data'];
+  }
+
+  /// PUT raw bytes (resumable video upload chunks). [contentRange] is "bytes start-end/total".
+  Future<dynamic> putBytes(String path, List<int> bytes, String contentRange) async =>
+      (await _raw('PUT', path, body: Uint8List.fromList(bytes), headers: {'Content-Type': 'application/octet-stream', 'Content-Range': contentRange}))['data'];
+
+  /// Downloads a file (e.g. the Excel import template) with the login token. Returns its bytes.
+  Future<List<int>> download(String path) async {
+    try {
+      final res = await _dio.get<List<int>>(path, options: Options(responseType: ResponseType.bytes, headers: {if (session.current.accessToken != null) 'Authorization': 'Bearer ${session.current.accessToken}'}));
+      if ((res.statusCode ?? 0) != 200) throw const ApiException(0, 'Something went wrong. Try again.');
+      return res.data ?? const [];
+    } on DioException {
+      throw const ApiException(0, "You're offline. Check your connection and try again.", 'NETWORK');
+    }
   }
 
   /// Returns the full envelope (data + pagination) for list endpoints.

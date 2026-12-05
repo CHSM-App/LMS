@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/network/api_client.dart';
+import '../../core/network/file_url.dart';
 import '../../core/theme/app_tokens.g.dart';
 import '../../data/models/teacher_models.dart';
 import '../../l10n/gen/app_localizations.dart';
@@ -16,10 +17,20 @@ import '../../widgets/skeleton.dart';
 import '../live/live_room_screen.dart';
 import '../student/widgets/common.dart' show externalOpenerProvider;
 import 'date_range_dialog.dart';
+import 'courses_screen.dart';
+import 'exams_screen.dart';
 import 'live_class_form_screen.dart';
+import 'question_bank_screen.dart';
+import 'teacher_profile_screen.dart';
 import 'demo_link_dialog.dart';
 
-String _when(BuildContext context, DateTime d) => DateFormat.yMMMd(Localizations.localeOf(context).toString()).add_jm().format(d.toLocal());
+/// Short date for cards: "Dec 1, 3:52 PM" (the year only when it is not this year).
+String _whenShort(BuildContext context, DateTime d) {
+  final loc = Localizations.localeOf(context).toString();
+  final local = d.toLocal();
+  return (local.year == DateTime.now().year ? DateFormat.MMMd(loc) : DateFormat.yMMMd(loc)).add_jm().format(local);
+}
+
 String _iso(DateTime d) => DateFormat('yyyy-MM-dd').format(d);
 
 Future<void> _open(String url) => launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
@@ -117,6 +128,17 @@ class _DashboardTabState extends ConsumerState<DashboardTab> {
       return ListView(
         padding: const EdgeInsets.all(AppTokens.spaceS4),
         children: [
+          Text(DateFormat.yMMMMEEEEd(Localizations.localeOf(context).toString()).format(DateTime.now()), style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: AppTokens.spaceS3),
+          AppButton(label: l.tDScheduleClass, icon: Icons.videocam_rounded, expand: true, onPressed: () => _push(context, const LiveClassFormScreen())),
+          const SizedBox(height: AppTokens.spaceS3),
+          if (d.profileDone != null && d.hasCourse != null && !(d.profileDone! && d.hasCourse!)) ...[
+            _SetupCard(steps: [
+              (d.profileDone!, l.tDSetupProfile, l.tDSetupProfileHint, () => _push(context, const TeacherProfileScreen())),
+              (d.hasCourse!, l.tDSetupCourse, l.tDSetupCourseHint, () => _push(context, const CoursesScreen())),
+            ]),
+            const SizedBox(height: AppTokens.spaceS3),
+          ],
           for (var r = 0; r < tiles.length; r += 2) ...[
             if (r > 0) const SizedBox(height: AppTokens.spaceS3),
             IntrinsicHeight(
@@ -180,9 +202,64 @@ class _DashboardTabState extends ConsumerState<DashboardTab> {
                       ),
               ),
             ),
+          const SizedBox(height: AppTokens.spaceS4),
+          Semantics(header: true, child: Text(l.tDShortcuts, style: Theme.of(context).textTheme.titleMedium)),
+          const SizedBox(height: AppTokens.spaceS2),
+          for (final s in [
+            (Icons.checklist_rounded, l.tDShortcutQuestions, const QuestionBankScreen()),
+            (Icons.assignment_outlined, l.tDShortcutExam, const ExamsScreen()),
+            (Icons.fact_check_outlined, l.tDShortcutAttendance, null),
+            (Icons.badge_outlined, l.tDShortcutProfile, const TeacherProfileScreen()),
+          ])
+            Card(
+              margin: const EdgeInsets.only(bottom: AppTokens.spaceS2),
+              child: ListTile(
+                leading: Icon(s.$1, color: AppTokens.heading),
+                title: Text(s.$2),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => s.$3 == null ? ref.read(teacherTabProvider.notifier).state = 3 : _push(context, s.$3 as Widget),
+              ),
+            ),
         ],
       );
     });
+  }
+}
+
+void _push(BuildContext context, Widget screen) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
+
+/// The website's "Get started" checklist; hidden once every step is done.
+class _SetupCard extends StatelessWidget {
+  const _SetupCard({required this.steps});
+  final List<(bool, String, String, VoidCallback)> steps;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final done = steps.where((s) => s.$1).length;
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(AppTokens.spaceS3),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(l.tDSetupTitle, style: text.titleMedium),
+          Text(l.tDSetupSubtitle, style: text.bodySmall),
+          const SizedBox(height: 4),
+          Text(l.tDSetupProgress('$done', steps.length), style: text.bodySmall?.copyWith(fontWeight: FontWeight.w700)),
+          const SizedBox(height: AppTokens.spaceS2),
+          for (var i = 0; i < steps.length; i++)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              onTap: steps[i].$4,
+              leading: CircleAvatar(radius: 14, backgroundColor: steps[i].$1 ? AppTokens.brandLime : AppTokens.brandIce, child: steps[i].$1 ? const Icon(Icons.check_rounded, size: 16, color: AppTokens.heading) : Text('${i + 1}', style: const TextStyle(color: AppTokens.heading, fontWeight: FontWeight.w800))),
+              title: Text(steps[i].$2),
+              subtitle: Text(steps[i].$3),
+              trailing: steps[i].$1 ? Text(l.tDSetupDone, style: text.bodySmall) : const Icon(Icons.chevron_right_rounded),
+            ),
+        ]),
+      ),
+    );
   }
 }
 
@@ -194,6 +271,9 @@ class RequestsTab extends ConsumerStatefulWidget {
 }
 
 class _RequestsTabState extends ConsumerState<RequestsTab> {
+  String _demoFilter = '';
+  String _enrollFilter = '';
+
   @override
   void initState() {
     super.initState();
@@ -223,6 +303,97 @@ class _RequestsTabState extends ConsumerState<RequestsTab> {
     if (res.fallbackUrl != null) await _open(res.fallbackUrl!);
   }
 
+  Future<void> _startDemo(DemoRequest r) async {
+    final repo = ref.read(teacherRepositoryProvider);
+    try {
+      final room = await repo.startDemo(r.id);
+      if (!mounted) return;
+      await Navigator.of(context).push<void>(MaterialPageRoute(builder: (_) => LiveRoomScreen(url: room.url, token: room.token, title: r.courseTitle, host: true)));
+    } on ApiException catch (e) {
+      if (mounted) _snack(context, e.message);
+    }
+  }
+
+  /// Marks a demo done, or rejects it (after a confirm). Returns after the list reloads.
+  Future<void> _demoStatus(DemoRequest r, String status) async {
+    final l = AppLocalizations.of(context);
+    if (status == 'rejected') {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(l.tRqRejectDemoTitle(r.name)),
+          content: Text(l.tRqRejectDemoIntro),
+          actions: [TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l.cancel)), TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l.tRqReject))],
+        ),
+      );
+      if (ok != true) return;
+    }
+    try {
+      await ref.read(requestsProvider.notifier).setDemoStatus(r.id, status);
+    } on ApiException catch (e) {
+      if (mounted) _snack(context, e.message);
+    }
+  }
+
+  Future<void> _rejectEnrollment(EnrollmentRequest e) async {
+    final l = AppLocalizations.of(context);
+    final ctrl = TextEditingController();
+    String? error;
+    final reason = await showDialog<String>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setD) => AlertDialog(
+          title: Text(l.tRqRejectEnrollTitle(e.studentName)),
+          content: TextField(controller: ctrl, maxLines: 3, decoration: InputDecoration(labelText: l.tRqReason, helperText: l.tRqReasonHint, errorText: error)),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l.cancel)),
+            TextButton(
+              onPressed: () {
+                if (ctrl.text.trim().length < 5) return setD(() => error = l.minReason);
+                Navigator.pop(ctx, ctrl.text.trim());
+              },
+              child: Text(l.tRqReject),
+            ),
+          ],
+        ),
+      ),
+    );
+    ctrl.dispose();
+    if (reason == null || !mounted) return;
+    final err = await ref.read(requestsProvider.notifier).reject(e.id, reason);
+    if (mounted && err != null) _snack(context, _msg(l, err));
+  }
+
+  Widget _filterRow<T>(AppLocalizations l, List<T> all, String Function(T) status, String current, ValueChanged<String> onSet, List<String> options) => SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.only(bottom: AppTokens.spaceS2),
+        child: Row(children: [
+          for (final o in options)
+            Padding(
+              padding: const EdgeInsets.only(right: AppTokens.spaceS2),
+              child: ChoiceChip(
+                showCheckmark: false,
+                visualDensity: VisualDensity.compact,
+                label: Text('${_statusText(l, o)}  ${o.isEmpty ? all.length : all.where((x) => status(x) == o).length}'),
+                selected: current == o,
+                selectedColor: AppTokens.brandNavy,
+                labelStyle: TextStyle(color: current == o ? AppTokens.navText : AppTokens.heading, fontWeight: FontWeight.w700, fontSize: AppTokens.textSm),
+                onSelected: (_) => onSet(o),
+              ),
+            ),
+        ]),
+      );
+
+  String _statusText(AppLocalizations l, String s) => switch (s) {
+        '' => l.tCFilterAll,
+        'pending' => l.tStPending,
+        'scheduled' => l.tStScheduled,
+        'completed' => l.tStCompleted,
+        'approved' => l.tStApproved,
+        'rejected' => l.tStRejected,
+        _ => s,
+      };
+
   Future<void> _approve(EnrollmentRequest e) async {
     final err = await showModalBottomSheet<String?>(context: context, isScrollControlled: true, builder: (_) => ApproveSheet(enrollment: e));
     if (err == null && mounted) _snack(context, AppLocalizations.of(context).approvedMsg);
@@ -248,30 +419,28 @@ class _RequestsTabState extends ConsumerState<RequestsTab> {
                     : ListView(
                         padding: const EdgeInsets.all(AppTokens.spaceS3),
                         children: [
-                          for (final r in s.demos)
-                            Card(
-                              child: Padding(
-                                padding: const EdgeInsets.all(AppTokens.spaceS3),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(children: [Expanded(child: Text(r.name, style: Theme.of(context).textTheme.titleMedium)), StatusBadge(status: r.status, label: r.status)]),
-                                    Text('${r.courseTitle} · ${r.education} · ${r.mobile}', style: Theme.of(context).textTheme.bodySmall),
-                                    if (r.scheduledAt != null) Text(_when(context, r.scheduledAt!)),
-                                    const SizedBox(height: AppTokens.spaceS2),
-                                    Wrap(spacing: AppTokens.spaceS2, runSpacing: AppTokens.spaceS2, children: [
-                                      if (r.status == 'pending' || r.status == 'scheduled')
-                                        AppButton(label: r.status == 'pending' ? l.schedule : l.reschedule, variant: AppButtonVariant.compact, onPressed: () => _schedule(r)),
-                                      if (r.status == 'scheduled')
-                                        AppButton(
-                                          label: s.whatsApp[r.id]?.sent == true || r.whatsappSentAt != null ? l.waSent : l.sendWhatsApp,
-                                          variant: AppButtonVariant.secondary,
-                                          onPressed: s.whatsApp[r.id]?.sent == true ? null : () => _whatsApp(r),
-                                        ),
-                                    ]),
-                                  ],
-                                ),
-                              ),
+                          _filterRow<DemoRequest>(l, s.demos, (x) => x.status, _demoFilter, (v) => setState(() => _demoFilter = v), const ['', 'pending', 'scheduled', 'completed', 'rejected']),
+                          for (final r in s.demos.where((x) => _demoFilter.isEmpty || x.status == _demoFilter))
+                            _RequestCard(
+                              name: r.name,
+                              subtitle: r.courseTitle,
+                              status: r.status,
+                              statusLabel: _statusText(l, r.status),
+                              info: [(Icons.phone_outlined, r.mobile), (Icons.school_outlined, r.education), if (r.scheduledAt != null) (Icons.event_rounded, _whenShort(context, r.scheduledAt!))],
+                              primary: r.status == 'pending'
+                                  ? (l.schedule, Icons.event_available_rounded, () => _schedule(r))
+                                  : r.status == 'scheduled'
+                                      ? ((r.meetLink ?? '').startsWith('livekit:') ? (l.tRqStartDemo, Icons.videocam_rounded, () => _startDemo(r)) : (l.reschedule, Icons.edit_calendar_rounded, () => _schedule(r)))
+                                      : null,
+                              secondary: [
+                                if (r.status == 'scheduled')
+                                  (s.whatsApp[r.id]?.sent == true || r.whatsappSentAt != null ? l.waSent : l.sendWhatsApp, Icons.chat_rounded, s.whatsApp[r.id]?.sent == true ? null : () => _whatsApp(r)),
+                              ],
+                              more: [
+                                if (r.status == 'scheduled' && (r.meetLink ?? '').startsWith('livekit:')) (l.reschedule, Icons.edit_calendar_rounded, () => _schedule(r), false),
+                                if (r.status == 'scheduled') (l.tRqMarkDone, Icons.check_circle_outline_rounded, () => _demoStatus(r, 'completed'), false),
+                                if (r.status == 'pending') (l.tRqReject, Icons.close_rounded, () => _demoStatus(r, 'rejected'), true),
+                              ],
                             ),
                         ],
                       ),
@@ -283,13 +452,17 @@ class _RequestsTabState extends ConsumerState<RequestsTab> {
                     : ListView(
                         padding: const EdgeInsets.all(AppTokens.spaceS3),
                         children: [
-                          for (final e in s.enrollments)
-                            Card(
-                              child: ListTile(
-                                title: Text(e.studentName),
-                                subtitle: Text('${e.courseTitle} · ${e.studentMobile}'),
-                                trailing: AppButton(label: l.approve, variant: AppButtonVariant.compact, onPressed: () => _approve(e)),
-                              ),
+                          _filterRow<EnrollmentRequest>(l, s.enrollments, (x) => x.status, _enrollFilter, (v) => setState(() => _enrollFilter = v), const ['', 'pending', 'approved', 'rejected']),
+                          for (final e in s.enrollments.where((x) => _enrollFilter.isEmpty || x.status == _enrollFilter))
+                            _RequestCard(
+                              name: e.studentName,
+                              subtitle: e.courseTitle,
+                              status: e.status,
+                              statusLabel: _statusText(l, e.status),
+                              info: [(Icons.phone_outlined, e.studentMobile), if (e.batchName != null) (Icons.groups_outlined, e.batchName!)],
+                              primary: e.status == 'pending' ? (l.approve, Icons.check_rounded, () => _approve(e)) : null,
+                              secondary: const [],
+                              more: [if (e.status == 'pending') (l.tRqReject, Icons.close_rounded, () => _rejectEnrollment(e), true)],
                             ),
                         ],
                       ),
@@ -297,6 +470,107 @@ class _RequestsTabState extends ConsumerState<RequestsTab> {
             ]),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// One request (demo or enrollment): avatar, name, status, details, a highlighted time, one main action and a "more" menu.
+class _RequestCard extends StatelessWidget {
+  const _RequestCard({required this.name, required this.subtitle, required this.status, required this.statusLabel, required this.info, required this.secondary, required this.more, this.primary});
+
+  final String name;
+  final String subtitle;
+  final String status;
+  final String statusLabel;
+  final List<(IconData, String)> info;
+  final (String, IconData, VoidCallback?)? primary;
+  final List<(String, IconData, VoidCallback?)> secondary;
+  /// Further actions, shown as pills too: (label, icon, action, danger).
+  final List<(String, IconData, VoidCallback, bool)> more;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final initials = name.trim().split(RegExp(r'\s+')).take(2).map((w) => w.isEmpty ? '' : w.substring(0, 1)).join().toUpperCase();
+    return Card(
+      margin: const EdgeInsets.only(bottom: AppTokens.spaceS2),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(AppTokens.spaceS3, AppTokens.spaceS2 + 2, AppTokens.spaceS3, AppTokens.spaceS2 + 2),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            CircleAvatar(radius: 18, backgroundColor: AppTokens.brandIce, child: Text(initials.isEmpty ? '?' : initials, style: const TextStyle(color: AppTokens.heading, fontWeight: FontWeight.w800))),
+            const SizedBox(width: AppTokens.spaceS3),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(name, style: text.titleMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
+                Text(subtitle, style: text.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+              ]),
+            ),
+            StatusBadge(status: status, label: statusLabel, soft: true),
+          ]),
+          const SizedBox(height: 6),
+          Wrap(spacing: AppTokens.spaceS3, runSpacing: 2, children: [
+            for (final i in info.where((x) => x.$2.trim().isNotEmpty))
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(i.$1, size: 14, color: AppTokens.textSecondary),
+                const SizedBox(width: 4),
+                Text(i.$2, style: text.bodySmall),
+              ]),
+          ]),
+          if (primary != null || secondary.isNotEmpty || more.isNotEmpty) ...[
+            const Divider(height: 14),
+            // Every action is visible: the main one first, then the others. Wraps to a second line when needed.
+            Wrap(spacing: 10, runSpacing: 2, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              if (primary != null) _ActionPill(label: primary!.$1, icon: primary!.$2, onTap: primary!.$3, main: true),
+              for (final a in secondary) _ActionPill(label: a.$1, icon: a.$2, onTap: a.$3),
+              for (final a in more) _ActionPill(label: a.$1, icon: a.$2, onTap: a.$3, danger: a.$4),
+            ]),
+          ],
+        ]),
+      ),
+    );
+  }
+}
+
+/// One action under a request. The main action is an orange chip (like the app's primary button);
+/// the others are plain text: navy, grey when done/disabled, red when destructive.
+class _ActionPill extends StatelessWidget {
+  const _ActionPill({required this.label, required this.icon, required this.onTap, this.main = false, this.danger = false});
+  final String label;
+  final IconData icon;
+  final VoidCallback? onTap;
+  final bool main;
+  final bool danger;
+
+  @override
+  Widget build(BuildContext context) {
+    final on = onTap != null;
+    if (main) {
+      return Material(
+        color: on ? AppTokens.actionPrimary : AppTokens.disabledBg,
+        shape: const StadiumBorder(),
+        child: InkWell(
+          customBorder: const StadiumBorder(),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Icon(icon, size: 16, color: AppTokens.actionPrimaryText),
+              const SizedBox(width: 5),
+              Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppTokens.actionPrimaryText, fontWeight: FontWeight.w800, fontSize: AppTokens.textSm))),
+            ]),
+          ),
+        ),
+      );
+    }
+    final color = !on ? AppTokens.textSecondary : danger ? AppTokens.errorText : AppTokens.interactive;
+    return InkWell(
+      borderRadius: BorderRadius.circular(AppTokens.radiusSm),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+        child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: color, fontWeight: FontWeight.w700, fontSize: AppTokens.textSm)),
       ),
     );
   }
@@ -380,6 +654,9 @@ class StudentsTab extends ConsumerStatefulWidget {
 }
 
 class _StudentsTabState extends ConsumerState<StudentsTab> {
+  int? _courseId;
+  String? _batch; // batch name: students only carry the name of their batch
+
   @override
   void initState() {
     super.initState();
@@ -392,27 +669,289 @@ class _StudentsTabState extends ConsumerState<StudentsTab> {
     final s = ref.watch(studentsProvider);
     return _states(context, s, () => ref.read(studentsProvider.notifier).load(), (List<StudentRow> list) {
       if (list.isEmpty) return ListView(children: [EmptyState(title: l.tNoStudents)]);
+      final courses = {for (final st in list) st.courseId: st.courseTitle};
+      final batches = {for (final st in list.where((x) => x.courseId == _courseId && x.batchName != null)) st.batchName!};
+      final needle = (ref.watch(studentSearchProvider) ?? '').trim().toLowerCase();
+      final shown = list.where((st) => (_courseId == null || st.courseId == _courseId) && (_batch == null || st.batchName == _batch) && (needle.isEmpty || st.name.toLowerCase().contains(needle) || st.mobile.contains(needle))).toList();
       return ListView.separated(
         padding: const EdgeInsets.all(AppTokens.spaceS3),
-        itemCount: list.length,
+        itemCount: shown.length + 1,
         separatorBuilder: (_, _) => const SizedBox(height: AppTokens.spaceS2),
         itemBuilder: (_, i) {
-          final st = list[i];
-          return Card(
-            child: SwitchListTile(
-              title: Text(st.name),
-              subtitle: Text('${st.courseTitle}${st.batchName != null ? ' · ${st.batchName}' : ''}\n${l.accessUntil(st.endDate ?? '—')}'),
-              isThreeLine: true,
-              value: st.accessEnabled,
-              onChanged: (v) async {
-                final err = await ref.read(studentsProvider.notifier).setAccess(st, v);
-                if (err != null && context.mounted) _snack(context, err);
-              },
-            ),
+          if (i == 0) {
+            return Column(children: [
+              Row(children: [
+                Expanded(
+                  child: DropdownButtonFormField<int?>(
+                    initialValue: _courseId,
+                    isExpanded: true,
+                    decoration: InputDecoration(labelText: l.tCourse),
+                    items: [DropdownMenuItem<int?>(value: null, child: Text(l.tCFilterAll)), for (final c in courses.entries) DropdownMenuItem<int?>(value: c.key, child: Text(c.value, overflow: TextOverflow.ellipsis))],
+                    onChanged: (v) => setState(() { _courseId = v; _batch = null; }),
+                  ),
+                ),
+                const SizedBox(width: AppTokens.spaceS2),
+                Expanded(
+                  child: DropdownButtonFormField<String?>(
+                    key: ValueKey('b$_courseId'),
+                    initialValue: _batch,
+                    isExpanded: true,
+                    decoration: InputDecoration(labelText: l.batch),
+                    items: [DropdownMenuItem<String?>(value: null, child: Text(l.tCFilterAll)), for (final b in batches) DropdownMenuItem<String?>(value: b, child: Text(b, overflow: TextOverflow.ellipsis))],
+                    onChanged: _courseId == null ? null : (v) => setState(() => _batch = v),
+                  ),
+                ),
+              ]),
+              if (shown.isEmpty) Padding(padding: const EdgeInsets.all(AppTokens.spaceS4), child: Text(l.tNoStudents)),
+            ]);
+          }
+          final st = shown[i - 1];
+          return _StudentCard(
+            st: st,
+            onCalendar: () => showModalBottomSheet<void>(context: context, isScrollControlled: true, showDragHandle: true, builder: (_) => AttendanceCalendarSheet(student: st)),
+            onManage: () => showModalBottomSheet<void>(context: context, isScrollControlled: true, showDragHandle: true, builder: (_) => ManageAccessSheet(student: st)),
           );
         },
       );
     });
+  }
+}
+
+/// One student, like a row on the website: avatar, name + mobile, course · batch, attendance bar, dates, access switch.
+class _StudentCard extends StatelessWidget {
+  const _StudentCard({required this.st, required this.onCalendar, required this.onManage});
+
+  final StudentRow st;
+  final VoidCallback onCalendar;
+  final VoidCallback onManage;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final initials = st.name.trim().split(RegExp(r'\s+')).take(2).map((w) => w.isEmpty ? '' : w.substring(0, 1)).join().toUpperCase();
+    final tone = st.attPct >= 75 ? AppTokens.brandLime : st.attPct >= 50 ? AppTokens.brandOrange : AppTokens.functionalError;
+    final enrolled = st.enrolledAt == null ? null : DateTime.tryParse(st.enrolledAt!);
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppTokens.spaceS3, vertical: AppTokens.spaceS2),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                CircleAvatar(
+                  radius: 18,
+                  backgroundColor: AppTokens.brandIce,
+                  child: Text(initials.isEmpty ? '?' : initials, style: const TextStyle(color: AppTokens.heading, fontWeight: FontWeight.w800, fontSize: 13)),
+                ),
+                const SizedBox(width: AppTokens.spaceS2),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(st.name, style: text.titleMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      if (st.mobile.isNotEmpty) Text(st.mobile, style: text.bodySmall),
+                    ],
+                  ),
+                ),
+                StatusBadge(status: st.subscriptionStatus, label: st.subscriptionStatus),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Row(children: [
+              const Icon(Icons.menu_book_rounded, size: 15, color: AppTokens.textSecondary),
+              const SizedBox(width: 4),
+              Expanded(child: Text('${st.courseTitle}${st.batchName != null ? ' · ${st.batchName}' : ''}', style: text.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis)),
+            ]),
+            const SizedBox(height: 4),
+            Wrap(spacing: AppTokens.spaceS3, runSpacing: 2, children: [
+              if (st.attHeld > 0) Text('${l.attendance} ${st.attPct}% (${st.attAttended}/${st.attHeld})', style: text.bodySmall?.copyWith(color: tone, fontWeight: FontWeight.w700)),
+              if (enrolled != null) Text('${l.tEnrolled}: ${DateFormat.yMMMd(Localizations.localeOf(context).toString()).format(enrolled.toLocal())}', style: text.bodySmall),
+              Text(l.accessUntil(st.endDate ?? '—'), style: text.bodySmall),
+            ]),
+            const SizedBox(height: 2),
+            Wrap(spacing: AppTokens.spaceS2, children: [
+              _linkAction(Icons.calendar_month_rounded, l.tCalendar, onCalendar),
+              _linkAction(Icons.tune_rounded, l.tManage, onManage),
+            ]),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Website "Manage access": dates, batch and the access switch for one student in one course.
+class ManageAccessSheet extends ConsumerStatefulWidget {
+  const ManageAccessSheet({super.key, required this.student});
+  final StudentRow student;
+  @override
+  ConsumerState<ManageAccessSheet> createState() => _ManageAccessSheetState();
+}
+
+class _ManageAccessSheetState extends ConsumerState<ManageAccessSheet> {
+  late DateTime? _start = DateTime.tryParse(widget.student.startDate ?? '');
+  late DateTime? _end = DateTime.tryParse(widget.student.endDate ?? '');
+  late bool _enabled = widget.student.accessEnabled;
+  late int? _batch = widget.student.batchId;
+  String? _error;
+  bool _busy = false;
+
+  Future<DateTime?> _pick(DateTime? initial) =>
+      showDatePicker(context: context, initialDate: initial ?? DateTime.now(), firstDate: DateTime(2020), lastDate: DateTime(2100));
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final st = widget.student;
+    final batches = ref.watch(batchesProvider(st.courseId));
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(AppTokens.spaceS4, 0, AppTokens.spaceS4, MediaQuery.of(context).viewInsets.bottom + AppTokens.spaceS4),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('${st.name} — ${st.courseTitle}', style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: AppTokens.spaceS3),
+          Row(children: [
+            Expanded(child: OutlinedButton(onPressed: () async { final d = await _pick(_start); if (d != null) setState(() => _start = d); }, child: Text('${l.startDate}: ${_start == null ? '—' : _iso(_start!)}'))),
+            const SizedBox(width: AppTokens.spaceS2),
+            Expanded(child: OutlinedButton(onPressed: () async { final d = await _pick(_end ?? _start); if (d != null) setState(() => _end = d); }, child: Text('${l.endDate}: ${_end == null ? '—' : _iso(_end!)}'))),
+          ]),
+          const SizedBox(height: AppTokens.spaceS3),
+          batches.when(
+            loading: () => const LinearProgressIndicator(),
+            error: (e, _) => Text('$e'),
+            data: (list) => DropdownButtonFormField<int>(
+              initialValue: list.any((b) => b.id == _batch) ? _batch : null,
+              decoration: InputDecoration(labelText: l.batch),
+              items: [for (final b in list.where((b) => b.status == 'active' || b.id == st.batchId)) DropdownMenuItem(value: b.id, child: Text(b.name))],
+              onChanged: (v) => setState(() => _batch = v),
+            ),
+          ),
+          SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(l.tAccessOn), subtitle: Text(l.tAccessHint), value: _enabled, onChanged: (v) => setState(() => _enabled = v)),
+          if (_error != null) Padding(padding: const EdgeInsets.only(bottom: AppTokens.spaceS2), child: Text(_error!, style: const TextStyle(color: AppTokens.errorText))),
+          AppButton(
+            label: l.tSave,
+            loading: _busy,
+            expand: true,
+            onPressed: () async {
+              setState(() => _busy = true);
+              final err = await ref.read(studentsProvider.notifier).manage(st, startDate: _start == null ? '' : _iso(_start!), endDate: _end == null ? '' : _iso(_end!), enabled: _enabled, batchId: _batch);
+              if (!context.mounted) return;
+              if (err == null) {
+                Navigator.of(context).pop();
+                _snack(context, l.saved);
+              } else {
+                setState(() { _busy = false; _error = _msg(l, err); });
+              }
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Website "Calendar": one student's attendance for a month, ✓ present / ✗ absent per class.
+class AttendanceCalendarSheet extends ConsumerStatefulWidget {
+  const AttendanceCalendarSheet({super.key, required this.student});
+  final StudentRow student;
+  @override
+  ConsumerState<AttendanceCalendarSheet> createState() => _AttendanceCalendarSheetState();
+}
+
+class _AttendanceCalendarSheetState extends ConsumerState<AttendanceCalendarSheet> {
+  DateTime _month = DateTime(DateTime.now().year, DateTime.now().month);
+  Map<String, dynamic>? _data;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() { _data = null; _error = null; });
+    final month = _month;
+    try {
+      final d = await ref.read(teacherRepositoryProvider).studentAttendance(widget.student.publicId, DateFormat('yyyy-MM').format(month));
+      if (mounted && month == _month) setState(() => _data = d);
+    } on ApiException catch (e) {
+      if (mounted && month == _month) setState(() => _error = e.message);
+    }
+  }
+
+  void _move(int by) {
+    _month = DateTime(_month.year, _month.month + by);
+    _load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final loc = Localizations.localeOf(context).toString();
+    final days = <String, List<Map<String, dynamic>>>{
+      for (final d in ((_data?['days'] ?? const []) as List).cast<Map<String, dynamic>>()) d['date'] as String: (d['classes'] as List).cast<Map<String, dynamic>>(),
+    };
+    final key = DateFormat('yyyy-MM').format(_month);
+    final lead = DateTime(_month.year, _month.month, 1).weekday % 7; // Sunday first, like the website
+    final count = DateUtils.getDaysInMonth(_month.year, _month.month);
+    Widget mark(bool present) => Icon(present ? Icons.check_circle_rounded : Icons.cancel_rounded, size: 12, color: present ? AppTokens.brandLime : AppTokens.functionalError);
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(AppTokens.spaceS4, 0, AppTokens.spaceS4, AppTokens.spaceS4),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('${l.tCalendar}: ${widget.student.name}', style: text.titleMedium),
+            Row(children: [
+              IconButton(onPressed: () => _move(-1), icon: const Icon(Icons.chevron_left_rounded)),
+              Expanded(child: Text(DateFormat.yMMMM(loc).format(_month), textAlign: TextAlign.center, style: text.titleSmall)),
+              IconButton(onPressed: () => _move(1), icon: const Icon(Icons.chevron_right_rounded)),
+            ]),
+            if (_error != null) Text(_error!, style: const TextStyle(color: AppTokens.errorText)),
+            if (_data == null && _error == null) const Padding(padding: EdgeInsets.all(AppTokens.spaceS4), child: Center(child: CircularProgressIndicator())),
+            if (_data != null) ...[
+              GridView.count(
+                crossAxisCount: 7,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                childAspectRatio: 0.9,
+                children: [
+                  for (var i = 0; i < 7; i++) Center(child: Text(DateFormat.E(loc).format(DateTime(2023, 1, 1 + i)), style: text.bodySmall?.copyWith(fontWeight: FontWeight.w700))),
+                  for (var i = 0; i < lead; i++) const SizedBox.shrink(),
+                  for (var d = 1; d <= count; d++)
+                    Container(
+                      margin: const EdgeInsets.all(1),
+                      decoration: BoxDecoration(color: days.containsKey('$key-${d.toString().padLeft(2, '0')}') ? AppTokens.brandIce : null, borderRadius: BorderRadius.circular(AppTokens.radiusSm)),
+                      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                        Text('$d', style: text.bodySmall?.copyWith(color: AppTokens.heading, fontWeight: FontWeight.w700)),
+                        Wrap(alignment: WrapAlignment.center, children: [for (final c in days['$key-${d.toString().padLeft(2, '0')}'] ?? const <Map<String, dynamic>>[]) mark(c['present'] == true)]),
+                      ]),
+                    ),
+                ],
+              ),
+              if (days.isEmpty) Padding(padding: const EdgeInsets.all(AppTokens.spaceS3), child: Text(l.tNoClassesMonth, style: text.bodySmall)),
+              for (final e in days.entries) ...[
+                const SizedBox(height: AppTokens.spaceS2),
+                for (final c in e.value)
+                  Row(children: [
+                    mark(c['present'] == true),
+                    const SizedBox(width: 6),
+                    Expanded(child: Text('${e.key.substring(8)} ${DateFormat.MMM(loc).format(_month)} · ${c['time']} · ${(c['course'] as Map)['title']} · ${c['topic']}', style: text.bodySmall, maxLines: 2, overflow: TextOverflow.ellipsis)),
+                  ]),
+              ],
+            ],
+          ],
+        ),
+      ),
+    );
   }
 }
 
@@ -686,7 +1225,7 @@ class _DoubtsTabState extends ConsumerState<DoubtsTab> {
 
   Future<void> _reply(Doubt d) async {
     final l = AppLocalizations.of(context);
-    final ctrl = TextEditingController();
+    final ctrl = TextEditingController(text: d.reply ?? '');
     final text = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -712,22 +1251,66 @@ class _DoubtsTabState extends ConsumerState<DoubtsTab> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final s = ref.watch(doubtsProvider);
-    return _states(context, s, () => ref.read(doubtsProvider.notifier).load(), (List<Doubt> list) {
-      if (list.isEmpty) return ListView(children: [EmptyState(title: l.tNoDoubts)]);
-      return ListView(
-        padding: const EdgeInsets.all(AppTokens.spaceS3),
-        children: [
-          for (final d in list)
-            Card(
-              child: ListTile(
-                title: Text(d.question),
-                subtitle: Text('${d.studentName} · ${d.courseTitle}'),
-                trailing: AppButton(label: l.reply, variant: AppButtonVariant.compact, onPressed: () => _reply(d)),
-              ),
-            ),
-        ],
-      );
-    });
+    final vm = ref.read(doubtsProvider.notifier);
+    final text = Theme.of(context).textTheme;
+    final loc = Localizations.localeOf(context).toString();
+    final filter = Padding(
+      padding: const EdgeInsets.fromLTRB(AppTokens.spaceS3, AppTokens.spaceS2, AppTokens.spaceS3, 0),
+      child: Wrap(spacing: AppTokens.spaceS2, children: [
+        for (final f in [('', l.tCFilterAll), ('open', l.tStOpen), ('answered', l.tStAnswered), ('closed', l.tStClosed)])
+          ChoiceChip(label: Text(f.$2), selected: vm.status == f.$1, onSelected: (_) => vm.setStatus(f.$1)),
+      ]),
+    );
+    return Column(children: [
+      filter,
+      Expanded(
+        child: _states(context, s, () => vm.load(), (List<Doubt> list) {
+          if (list.isEmpty) return ListView(children: [EmptyState(title: l.tNoDoubts)]);
+          return ListView(
+            padding: const EdgeInsets.all(AppTokens.spaceS3),
+            children: [
+              for (final d in list)
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppTokens.spaceS3),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Row(children: [
+                        Expanded(child: Text(d.studentName, style: text.titleMedium)),
+                        StatusBadge(status: d.status, label: d.status == 'open' ? l.tStOpen : d.status == 'answered' ? l.tStAnswered : l.tStClosed),
+                      ]),
+                      Text('${d.courseTitle} · ${DateFormat.yMMMd(loc).add_jm().format(d.createdAt.toLocal())}', style: text.bodySmall),
+                      const SizedBox(height: AppTokens.spaceS2),
+                      Text(d.question, style: text.bodyLarge),
+                      if (d.attachmentUrl != null)
+                        TextButton.icon(
+                          onPressed: () => _open(absoluteFileUrl(d.attachmentUrl)!),
+                          icon: const Icon(Icons.attach_file_rounded, size: 18),
+                          label: Text(l.tDbAttachment),
+                        ),
+                      if (d.reply != null && d.reply!.isNotEmpty)
+                        Container(
+                          width: double.infinity,
+                          margin: const EdgeInsets.only(top: AppTokens.spaceS2),
+                          padding: const EdgeInsets.all(AppTokens.spaceS2),
+                          decoration: BoxDecoration(color: AppTokens.brandIce, borderRadius: BorderRadius.circular(AppTokens.radiusSm)),
+                          child: Text(d.reply!),
+                        ),
+                      if (d.status != 'closed')
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Padding(
+                            padding: const EdgeInsets.only(top: AppTokens.spaceS2),
+                            child: AppButton(label: d.reply != null && d.reply!.isNotEmpty ? l.tDbEditReply : l.reply, variant: AppButtonVariant.compact, onPressed: () => _reply(d)),
+                          ),
+                        ),
+                    ]),
+                  ),
+                ),
+            ],
+          );
+        }),
+      ),
+    ]);
   }
 }
 

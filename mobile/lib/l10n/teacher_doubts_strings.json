@@ -1,0 +1,20 @@
+{
+  "en": {
+    "tStOpen": "Open",
+    "tStAnswered": "Answered",
+    "tDbEditReply": "Edit reply",
+    "tDbAttachment": "Attachment"
+  },
+  "mr": {
+    "tStOpen": "खुले",
+    "tStAnswered": "उत्तर दिले",
+    "tDbEditReply": "उत्तर बदला",
+    "tDbAttachment": "जोडलेली फाइल"
+  },
+  "hi": {
+    "tStOpen": "खुला",
+    "tStAnswered": "उत्तर दिया",
+    "tDbEditReply": "उत्तर बदलें",
+    "tDbAttachment": "संलग्न फ़ाइल"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "en": {
+    "tCourses": "Courses",
+    "tStatus": "Status"
+  },
+  "mr": {
+    "tCourses": "अभ्यासक्रम",
+    "tStatus": "स्थिती"
+  },
+  "hi": {
+    "tCourses": "कोर्स",
+    "tStatus": "स्थिति"
+  }
+}

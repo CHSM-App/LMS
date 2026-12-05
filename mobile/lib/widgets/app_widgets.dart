@@ -227,10 +227,13 @@ class _OtpInputState extends State<OtpInput> {
 }
 
 class StatusBadge extends StatelessWidget {
-  const StatusBadge({super.key, required this.status, required this.label});
+  const StatusBadge({super.key, required this.status, required this.label, this.soft = false});
 
   final String status;
   final String label;
+
+  /// Soft look: a pale tint of the status colour, a small coloured dot and dark text (instead of a solid colour block).
+  final bool soft;
 
   static (Color, Color, String) styleFor(String status) {
     const approved = {'approved', 'published', 'completed', 'active', 'answered', 'present', 'recorded'};
@@ -245,6 +248,18 @@ class StatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (bg, fg, icon) = styleFor(status);
+    if (soft) {
+      final dot = bg == AppTokens.statusNeutralBg ? AppTokens.textDisabled : bg;
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+        decoration: BoxDecoration(color: dot.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(AppTokens.radiusPill)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Container(width: 7, height: 7, decoration: BoxDecoration(color: dot, shape: BoxShape.circle)),
+          const SizedBox(width: 6),
+          Text(label, style: TextStyle(color: bg == AppTokens.statusRejectedBg ? AppTokens.errorText : AppTokens.heading, fontSize: AppTokens.textXs + 1, fontWeight: FontWeight.w700)),
+        ]),
+      );
+    }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
       decoration: BoxDecoration(

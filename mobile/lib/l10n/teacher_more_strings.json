@@ -1,0 +1,14 @@
+{
+  "en": {
+    "tPrograms": "Programs", "tAddProgram": "Add program", "tEditProgram": "Edit program", "tProgramTitle": "Title", "tNoPrograms": "No programs yet",
+    "tEdit": "Edit", "tDelete": "Delete", "tDeleteAsk": "Delete this? This can't be undone.", "tCourse": "Course", "tOptional": "optional", "tMoreMenu": "Teaching tools"
+  },
+  "mr": {
+    "tPrograms": "कार्यक्रम", "tAddProgram": "कार्यक्रम जोडा", "tEditProgram": "कार्यक्रम बदला", "tProgramTitle": "शीर्षक", "tNoPrograms": "अद्याप कार्यक्रम नाहीत",
+    "tEdit": "बदला", "tDelete": "हटवा", "tDeleteAsk": "हे हटवायचे? हे परत करता येणार नाही.", "tCourse": "कोर्स", "tOptional": "ऐच्छिक", "tMoreMenu": "शिकवण्याची साधने"
+  },
+  "hi": {
+    "tPrograms": "कार्यक्रम", "tAddProgram": "कार्यक्रम जोड़ें", "tEditProgram": "कार्यक्रम बदलें", "tProgramTitle": "शीर्षक", "tNoPrograms": "अभी कोई कार्यक्रम नहीं",
+    "tEdit": "बदलें", "tDelete": "हटाएँ", "tDeleteAsk": "इसे हटाएँ? यह वापस नहीं होगा।", "tCourse": "कोर्स", "tOptional": "वैकल्पिक", "tMoreMenu": "शिक्षण टूल"
+  }
+}

@@ -88,6 +88,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/student/profile', builder: (_, _) => const StudentProfileScreen()),
       GoRoute(path: '/student/notifications', builder: (_, _) => const NotificationsScreen()),
       GoRoute(path: '/teacher', builder: (_, _) => const TeacherHomeScreen()),
+      GoRoute(path: '/teacher/notifications', builder: (_, _) => const NotificationsScreen()),
       GoRoute(path: '/admin', builder: (_, _) => const AdminWebOnlyScreen()),
       GoRoute(path: '/account', builder: (_, _) => const AccountScreen()),
     ],

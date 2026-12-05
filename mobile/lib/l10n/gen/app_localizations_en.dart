@@ -169,10 +169,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reschedule => 'Change time';
 
   @override
-  String get sendWhatsApp => 'Send on WhatsApp';
+  String get sendWhatsApp => 'Send link on WhatsApp';
 
   @override
-  String get waSent => 'Sent ✓';
+  String get waSent => 'Link sent ✓';
 
   @override
   String get waNotSent => 'WhatsApp message not sent';
@@ -1199,4 +1199,1089 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sWatchRecording => 'Watch recording';
+
+  @override
+  String get tEnrolled => 'Enrolled';
+
+  @override
+  String get tCalendar => 'Calendar';
+
+  @override
+  String get tManage => 'Manage access';
+
+  @override
+  String get tAccessOn => 'Access is on';
+
+  @override
+  String get tAccessHint =>
+      'Turn access off to pause the student without removing them.';
+
+  @override
+  String get tNoClassesMonth => 'No classes with attendance this month.';
+
+  @override
+  String get tSave => 'Save';
+
+  @override
+  String get tPrograms => 'Programs';
+
+  @override
+  String get tAddProgram => 'Add program';
+
+  @override
+  String get tEditProgram => 'Edit program';
+
+  @override
+  String get tProgramTitle => 'Title';
+
+  @override
+  String get tNoPrograms => 'No programs yet';
+
+  @override
+  String get tEdit => 'Edit';
+
+  @override
+  String get tDelete => 'Delete';
+
+  @override
+  String get tDeleteAsk => 'Delete this? This can\'t be undone.';
+
+  @override
+  String get tCourse => 'Course';
+
+  @override
+  String get tOptional => 'optional';
+
+  @override
+  String get tMoreMenu => 'Teaching tools';
+
+  @override
+  String get tProfile => 'Public profile';
+
+  @override
+  String get tProfileSub => 'What students see on your public page.';
+
+  @override
+  String get tAboutYou => 'About you';
+
+  @override
+  String get tName => 'Name';
+
+  @override
+  String get tEmail => 'Email';
+
+  @override
+  String get tSubjects => 'Subjects you teach';
+
+  @override
+  String get tSubjectsHint => 'For example: Maths, Science';
+
+  @override
+  String get tExperience => 'Experience in years';
+
+  @override
+  String get tQualification => 'Qualification';
+
+  @override
+  String get tTeachLangs => 'Teaching languages';
+
+  @override
+  String get tTeachLangsHint => 'For example: Marathi, English';
+
+  @override
+  String get tBio => 'About me';
+
+  @override
+  String get tYourPhoto => 'Your photo';
+
+  @override
+  String get tChoosePhoto => 'Choose photo';
+
+  @override
+  String get tPublicPage => 'Public page';
+
+  @override
+  String get tSlug => 'Profile address';
+
+  @override
+  String get tSlugHint =>
+      'Lowercase letters, numbers and dashes, for example suresh-patil';
+
+  @override
+  String get tIntroVideo => 'Intro video link';
+
+  @override
+  String get tWebsite => 'Website';
+
+  @override
+  String get tYoutube => 'YouTube';
+
+  @override
+  String get tFacebook => 'Facebook';
+
+  @override
+  String get tInstagram => 'Instagram';
+
+  @override
+  String get tLinkedin => 'LinkedIn';
+
+  @override
+  String get tCourseFees => 'Course fees';
+
+  @override
+  String get tFeeHint =>
+      'Shown on the course page. No payment happens on this site.';
+
+  @override
+  String get tFeePlaceholder => 'For example: ₹3000 / year';
+
+  @override
+  String get tSaveFees => 'Save fees';
+
+  @override
+  String get tNoCoursesFee => 'Create a course first to set its fee.';
+
+  @override
+  String get tSaveChanges => 'Save changes';
+
+  @override
+  String get tUploadFailed => 'Upload failed. Try again.';
+
+  @override
+  String get tViewPublic => 'View public page';
+
+  @override
+  String get tCNew => 'New course';
+
+  @override
+  String get tCSearch => 'Search courses';
+
+  @override
+  String get tCFilterAll => 'All';
+
+  @override
+  String get tCNoMatch => 'No courses match your search.';
+
+  @override
+  String get tCStatTotal => 'Total courses';
+
+  @override
+  String get tCStatPublished => 'Published';
+
+  @override
+  String get tCStatDrafts => 'Drafts';
+
+  @override
+  String get tCStatLessons => 'Total lessons';
+
+  @override
+  String get tCCreateDraft => 'Create draft';
+
+  @override
+  String get tCTitle => 'Course title';
+
+  @override
+  String get tCSubject => 'Subject';
+
+  @override
+  String get tCLanguage => 'Teaching language';
+
+  @override
+  String get tCDescription => 'Full description';
+
+  @override
+  String get tCLessons => 'Lessons';
+
+  @override
+  String get tCEmpty =>
+      'No courses yet. Create your first course to get started.';
+
+  @override
+  String get tCLangEn => 'English';
+
+  @override
+  String get tCLangMr => 'Marathi';
+
+  @override
+  String get tCLangHi => 'Hindi';
+
+  @override
+  String get tCLangOther => 'Other';
+
+  @override
+  String get tCBasics => 'Course details';
+
+  @override
+  String get tCDuration => 'Duration';
+
+  @override
+  String get tCDurationHint => 'For example: 10 months';
+
+  @override
+  String get tCFee => 'Fee (shown only)';
+
+  @override
+  String get tCFeeHint =>
+      'Shown on the course page. No payment happens on this site.';
+
+  @override
+  String get tCThumbnail => 'Thumbnail';
+
+  @override
+  String get tCThumbnailUpload => 'Upload thumbnail';
+
+  @override
+  String get tCThumbnailHint =>
+      '16:9 image, at least 1280×720, up to 5 MB. Without one, a cover with the course name is made for you.';
+
+  @override
+  String get tCDemoVideos => 'Demo videos';
+
+  @override
+  String get tCDemoHint =>
+      'Demo video 1 is required, demo video 2 is optional. Anyone can watch them without logging in.';
+
+  @override
+  String get tCDemo1 => 'Demo video 1';
+
+  @override
+  String get tCDemo2 => 'Demo video 2';
+
+  @override
+  String get tCPublish => 'Publish course';
+
+  @override
+  String get tCUnpublish => 'Move back to draft';
+
+  @override
+  String get tCPublished => 'Course published';
+
+  @override
+  String get tCUnpublished => 'Course moved back to draft';
+
+  @override
+  String get tCLiveNote => 'This course is live on the public site.';
+
+  @override
+  String get tCNotReady => 'Finish these before publishing:';
+
+  @override
+  String get tCMissingTitle => 'Add a course title';
+
+  @override
+  String get tCMissingDescription => 'Write a description';
+
+  @override
+  String get tCMissingDemo => 'Add demo video 1';
+
+  @override
+  String get tCMissingContent => 'Add at least one lesson in the curriculum';
+
+  @override
+  String get tCTabDetails => 'Details';
+
+  @override
+  String get tCTabCurriculum => 'Curriculum';
+
+  @override
+  String get tCTabBatches => 'Batches';
+
+  @override
+  String get tCDuplicate => 'Duplicate course';
+
+  @override
+  String get tCDuplicateBody =>
+      'A new draft is made with the same modules and lessons. Live lessons are copied without dates or recordings. Batches, students and exams are not copied.';
+
+  @override
+  String get tCDuplicated => 'Course copied';
+
+  @override
+  String get tBIntro =>
+      'Batches group students by timing. Every batch sees the same lessons; live classes and exams can target one batch.';
+
+  @override
+  String get tBAdd => 'Add batch';
+
+  @override
+  String tBEdit(String name) {
+    return 'Edit $name';
+  }
+
+  @override
+  String get tBSave => 'Save batch';
+
+  @override
+  String get tBName => 'Batch name';
+
+  @override
+  String get tBNameHint => 'For example: Morning batch';
+
+  @override
+  String get tBTiming => 'Timing';
+
+  @override
+  String get tBTimingHint => 'For example: Mon–Fri 7–8 am';
+
+  @override
+  String get tBMax => 'Maximum students';
+
+  @override
+  String get tBEmpty => 'No batches yet';
+
+  @override
+  String get tBLiveSchedule => 'Live schedule';
+
+  @override
+  String get tStDraft => 'Draft';
+
+  @override
+  String get tStPublished => 'Published';
+
+  @override
+  String get tStActive => 'Active';
+
+  @override
+  String get tStClosed => 'Closed';
+
+  @override
+  String get tVSource => 'Video source';
+
+  @override
+  String get tVChoose => 'Choose how to add the video';
+
+  @override
+  String get tVUpload => 'Upload an MP4 file';
+
+  @override
+  String get tVLink => 'Video link';
+
+  @override
+  String get tVChooseFile => 'Choose an MP4 file';
+
+  @override
+  String get tVUploadHint =>
+      'Up to 500 MB. If the connection drops, the upload continues from where it stopped.';
+
+  @override
+  String tVInvalid(String name) {
+    return 'Enter a valid $name link';
+  }
+
+  @override
+  String get tVOnlyMp4 => 'Only MP4 videos can be uploaded';
+
+  @override
+  String get tVTooBig =>
+      'Videos can be up to 500 MB. Use a YouTube, Vimeo or Bunny link for longer videos.';
+
+  @override
+  String get tVUploaded => 'Video uploaded';
+
+  @override
+  String get tCourses => 'Courses';
+
+  @override
+  String get tStatus => 'Status';
+
+  @override
+  String get tKAddSubject => 'Add subject';
+
+  @override
+  String get tKEditSubject => 'Edit subject';
+
+  @override
+  String get tKAddModule => 'Add module';
+
+  @override
+  String get tKEditModule => 'Edit module';
+
+  @override
+  String get tKAddLesson => 'Add lesson';
+
+  @override
+  String get tKEditLesson => 'Edit lesson';
+
+  @override
+  String get tKDescription => 'Description';
+
+  @override
+  String get tKLessonTitle => 'Lesson title';
+
+  @override
+  String get tKType => 'Type';
+
+  @override
+  String get tKTypeVideo => 'Video';
+
+  @override
+  String get tKTypePdf => 'PDF notes';
+
+  @override
+  String get tKTypeLink => 'Link';
+
+  @override
+  String get tKTypeLive => 'Live class';
+
+  @override
+  String get tKPdfFile => 'PDF file';
+
+  @override
+  String get tKPdfHint => 'Up to 20 MB';
+
+  @override
+  String get tKPdfReady => 'PDF uploaded';
+
+  @override
+  String get tKLinkUrl => 'Web address';
+
+  @override
+  String get tKFreePreview => 'Free preview (anyone can open it)';
+
+  @override
+  String get tKFree => 'Free preview';
+
+  @override
+  String get tKNeedVideo => 'Add the video first';
+
+  @override
+  String get tKNeedPdf => 'Upload the PDF first';
+
+  @override
+  String get tKEmpty => 'No subjects yet';
+
+  @override
+  String get tKEmptyBody => 'Add a module, then add lessons to it.';
+
+  @override
+  String get tKModules => 'Modules';
+
+  @override
+  String get tKDefaultSubject => 'Course';
+
+  @override
+  String tKMoveUp(String name) {
+    return 'Move $name up';
+  }
+
+  @override
+  String tKMoveDown(String name) {
+    return 'Move $name down';
+  }
+
+  @override
+  String get tKName => 'Name';
+
+  @override
+  String get tKDateOptionalHint =>
+      'Leave empty to set the date for each batch later';
+
+  @override
+  String get tKNeedDateForBatch => 'Choose a date and time for this batch';
+
+  @override
+  String get tKAddBatch => 'Add batch';
+
+  @override
+  String tKAddBatchTitle(String title) {
+    return 'Schedule $title for a batch';
+  }
+
+  @override
+  String tKDeleteLiveTitle(String title) {
+    return 'Delete $title?';
+  }
+
+  @override
+  String tKDeleteLiveBody(String batches) {
+    return 'This removes the lesson for every batch: $batches.';
+  }
+
+  @override
+  String get tKAddRecording => 'Add recording';
+
+  @override
+  String get tKRemoveRecording => 'Remove recording';
+
+  @override
+  String get tKRecording => 'Recording';
+
+  @override
+  String get tKStageUpcoming => 'Upcoming';
+
+  @override
+  String get tKStageLive => 'Live now';
+
+  @override
+  String get tKStageEnded => 'Ended';
+
+  @override
+  String get tKStageRecorded => 'Recorded';
+
+  @override
+  String get tKStageCancelled => 'Cancelled';
+
+  @override
+  String get tKStageUnscheduled => 'Not scheduled yet';
+
+  @override
+  String get tKMeetHint =>
+      'Optional. Paste a link, or press Generate link. You can also generate it later from Live classes.';
+
+  @override
+  String get tKGenerateNeedsDate => '(fill the date first)';
+
+  @override
+  String get tQBank => 'Question bank';
+
+  @override
+  String get tQAdd => 'Add question';
+
+  @override
+  String get tQEdit => 'Edit question';
+
+  @override
+  String get tQSave => 'Save question';
+
+  @override
+  String get tQSaved => 'Question saved';
+
+  @override
+  String get tQArchivedMsg =>
+      'Question archived (it was already used in an exam)';
+
+  @override
+  String get tQDeletedMsg => 'Question deleted';
+
+  @override
+  String get tQChooseCourse => 'Choose a course';
+
+  @override
+  String get tQChooseModule => 'Choose a module';
+
+  @override
+  String get tQModule => 'Module';
+
+  @override
+  String get tQPickModule =>
+      'Choose a course and module to see its question bank';
+
+  @override
+  String get tQEmpty => 'No questions in this module yet';
+
+  @override
+  String get tQType => 'Question type';
+
+  @override
+  String get tQDifficulty => 'Difficulty';
+
+  @override
+  String get tQQuestion => 'Question';
+
+  @override
+  String get tQTypeMcq => 'MCQ';
+
+  @override
+  String get tQTypeTf => 'True / False';
+
+  @override
+  String get tQTypeFill => 'Fill in the blank';
+
+  @override
+  String get tQTypeMulti => 'Multiple correct';
+
+  @override
+  String get tQEasy => 'Easy';
+
+  @override
+  String get tQMedium => 'Medium';
+
+  @override
+  String get tQHard => 'Hard';
+
+  @override
+  String get tQOptionsMcq => 'Options (tick the one correct answer)';
+
+  @override
+  String get tQOptionsMulti => 'Options (tick every correct answer)';
+
+  @override
+  String tQOption(String letter) {
+    return 'Option $letter';
+  }
+
+  @override
+  String get tQCorrect => 'Correct';
+
+  @override
+  String get tQAddOption => 'Add option';
+
+  @override
+  String get tQSectionBasics => 'Question details';
+
+  @override
+  String get tQSectionScoring => 'Marks and solution';
+
+  @override
+  String get tQCorrectAnswer => 'Correct answer';
+
+  @override
+  String get tQAccepted => 'Accepted answers';
+
+  @override
+  String get tQAcceptedHint =>
+      'Separate answers with ; (for example: Mumbai; Bombay). Case and extra spaces are ignored.';
+
+  @override
+  String get tQMarks => 'Marks';
+
+  @override
+  String get tQNegative => 'Negative marks';
+
+  @override
+  String get tQNegativeHint =>
+      'Taken off for a wrong answer when the exam uses negative marking';
+
+  @override
+  String get tQExplanation => 'Explanation';
+
+  @override
+  String get tQExplanationHint => 'Shown to students in the answer review';
+
+  @override
+  String tQMarksShort(String marks, String neg) {
+    return '$marks marks, −$neg';
+  }
+
+  @override
+  String tQAcceptedShort(String list) {
+    return 'Accepted: $list';
+  }
+
+  @override
+  String get tQVersionNote =>
+      'If this question was already used in an exam, saving creates a new version and keeps the old one for past results.';
+
+  @override
+  String get tQErrText => 'Write the question';
+
+  @override
+  String get tQErrTf => 'Choose True or False as the correct answer';
+
+  @override
+  String get tQErrAccepted => 'Add at least one accepted answer';
+
+  @override
+  String get tQErrMcq => 'Tick exactly one correct option';
+
+  @override
+  String get tQErrMulti => 'Tick at least one correct option';
+
+  @override
+  String get tQErrOptions => 'Add at least two options';
+
+  @override
+  String get tQErrMarks => 'Marks must be more than 0';
+
+  @override
+  String get tQErrNegative => 'Negative marks cannot be more than marks';
+
+  @override
+  String get tQSolutionImage => 'Solution image';
+
+  @override
+  String get tQSolutionImageHint =>
+      'Photo of the worked solution, e.g. a sum solved on paper. JPG, PNG or WebP, up to 5 MB. Shown to students in the answer review.';
+
+  @override
+  String get tQRemoveImage => 'Remove image';
+
+  @override
+  String get tIOpen => 'Import from Excel';
+
+  @override
+  String get tITitle => 'Import questions from Excel';
+
+  @override
+  String get tIIntro =>
+      'Download the template, fill one question per row, then upload it here. Valid rows are imported; rows with problems are listed so you can fix them.';
+
+  @override
+  String get tITemplate => 'Download template';
+
+  @override
+  String get tIFile => 'Excel file (.xlsx)';
+
+  @override
+  String get tIRun => 'Import questions';
+
+  @override
+  String tISummary(String imported) {
+    return '$imported questions imported.';
+  }
+
+  @override
+  String tISummaryErrors(String imported, String count) {
+    return '$imported questions imported. $count rows need fixing.';
+  }
+
+  @override
+  String get tIDownload => 'Download error report';
+
+  @override
+  String get tIRow => 'Row';
+
+  @override
+  String get tIField => 'Column';
+
+  @override
+  String get tIProblem => 'Problem';
+
+  @override
+  String get tStArchived => 'Archived';
+
+  @override
+  String get tClose => 'Close';
+
+  @override
+  String get tExams => 'Exams';
+
+  @override
+  String get tExNew => 'New exam';
+
+  @override
+  String get tExPickCourse => 'Choose a course to see its exams';
+
+  @override
+  String get tExFinalResults => 'Final results';
+
+  @override
+  String get tExEmpty => 'No exams yet';
+
+  @override
+  String get tExAttempts => 'Attempts';
+
+  @override
+  String get tExResults => 'Results';
+
+  @override
+  String get tExNoFinal => 'No students have taken a graded exam yet';
+
+  @override
+  String get tExWeighted => 'Weighted total';
+
+  @override
+  String get tExResult => 'Result';
+
+  @override
+  String get tExNewTitle => 'New exam';
+
+  @override
+  String get tExUntitled => 'Untitled exam';
+
+  @override
+  String get tExSaveDraft => 'Save draft';
+
+  @override
+  String get tExPublish => 'Publish exam';
+
+  @override
+  String get tExSaved => 'Exam saved';
+
+  @override
+  String get tExPublished =>
+      'Exam published. Students in the chosen batches were notified.';
+
+  @override
+  String get tExProblems => 'Fix these before publishing:';
+
+  @override
+  String get tExSaveFirst =>
+      'You have unsaved changes. Save the draft to check it again.';
+
+  @override
+  String get tExLockedNote =>
+      'This exam is published. Create a new exam to change it.';
+
+  @override
+  String get tExTitle => 'Exam title';
+
+  @override
+  String get tExScope => 'Scope';
+
+  @override
+  String get tExScopeLabel => 'Questions come from';
+
+  @override
+  String get tExScopeModule => 'One module';
+
+  @override
+  String get tExScopeModules => 'Several modules';
+
+  @override
+  String get tExScopeCourse => 'The whole course';
+
+  @override
+  String get tExMode => 'Mode';
+
+  @override
+  String get tExModeMock => 'Mock (timed, counted)';
+
+  @override
+  String get tExModePractice => 'Practice (no timer, not counted)';
+
+  @override
+  String get tExMockHint =>
+      'Timer with auto-submit, passing %, attempt limit; results after submit.';
+
+  @override
+  String get tExPracticeHint =>
+      'No timer, answers shown straight away, unlimited attempts, not counted in the final result.';
+
+  @override
+  String get tExQuestions => 'Questions';
+
+  @override
+  String get tExSelection => 'How questions are chosen';
+
+  @override
+  String get tExSelRandom => 'Random for each student';
+
+  @override
+  String get tExSelManual => 'I\'ll choose them';
+
+  @override
+  String tExAvailable(String easy, String medium, String hard) {
+    return 'Available: $easy easy, $medium medium, $hard hard';
+  }
+
+  @override
+  String get tExTotalMarks => 'Total marks';
+
+  @override
+  String get tExCategory => 'Category and weightage';
+
+  @override
+  String get tExCategoryLabel => 'Category';
+
+  @override
+  String get tExCatUnit1 => 'Unit Test 1';
+
+  @override
+  String get tExCatUnit2 => 'Unit Test 2';
+
+  @override
+  String get tExCatFinal => 'Final Exam';
+
+  @override
+  String get tExCatPractice => 'Practice';
+
+  @override
+  String get tExWeightage => 'Weightage %';
+
+  @override
+  String get tExWeightHint =>
+      'Graded exams of a course must add up to 100% before the Final Exam is published.';
+
+  @override
+  String get tExPracticeWeight =>
+      'Practice tests don\'t count toward the final result.';
+
+  @override
+  String get tExBatches => 'Batches';
+
+  @override
+  String get tExBatchesHint =>
+      'Leave all unticked to give this exam to every batch.';
+
+  @override
+  String get tExOptions => 'Options';
+
+  @override
+  String get tExTimeLimit => 'Time limit (minutes)';
+
+  @override
+  String get tExPassing => 'Passing %';
+
+  @override
+  String get tExAttemptLimit => 'Attempt limit';
+
+  @override
+  String get tExAttemptsHint => 'Leave empty for unlimited';
+
+  @override
+  String get tExStartsAt => 'Opens at';
+
+  @override
+  String get tExEndsAt => 'Due date';
+
+  @override
+  String get tExStartsHint =>
+      'Students cannot start the exam before this time.';
+
+  @override
+  String get tExEndsHint =>
+      'A due date, not a lock. After it students can still take the exam and it is marked Late. To stop it completely, unpublish the exam.';
+
+  @override
+  String get tExNegative => 'Use negative marking';
+
+  @override
+  String get tExShuffleQ => 'Shuffle question order';
+
+  @override
+  String get tExShuffleO => 'Shuffle option order';
+
+  @override
+  String get tExAllowLateOff =>
+      'After the Due date nobody can start this exam. Students who did not take it will not unlock the Final Exam, so use this carefully.';
+
+  @override
+  String get tExAfterDue => 'After the due date';
+
+  @override
+  String get tExLateYes => 'Students can still take the exam (shown as Late)';
+
+  @override
+  String get tExLateNo => 'Exam is closed (nobody can start it)';
+
+  @override
+  String tRsTitle(String exam) {
+    return 'Results: $exam';
+  }
+
+  @override
+  String get tRsSubtitle =>
+      'Best attempt per student. Equal marks rank the earlier submission first.';
+
+  @override
+  String get tRsEmpty => 'No submitted attempts yet';
+
+  @override
+  String get tRsRank => 'Rank';
+
+  @override
+  String get tRsMarks => 'Marks';
+
+  @override
+  String get tRsLate => 'Late';
+
+  @override
+  String get tExMobile => 'Mobile number';
+
+  @override
+  String get tExDate => 'Date';
+
+  @override
+  String get tStApproved => 'Approved';
+
+  @override
+  String get tStRejected => 'Rejected';
+
+  @override
+  String tDHello(String name) {
+    return 'Hello, $name';
+  }
+
+  @override
+  String get tDNewCourse => 'New course';
+
+  @override
+  String get tDScheduleClass => 'Schedule live class';
+
+  @override
+  String get tDShortcuts => 'Shortcuts';
+
+  @override
+  String get tDShortcutQuestions => 'Add questions';
+
+  @override
+  String get tDShortcutExam => 'Create a test';
+
+  @override
+  String get tDShortcutAttendance => 'Check attendance';
+
+  @override
+  String get tDShortcutProfile => 'Edit public profile';
+
+  @override
+  String get tDSetupTitle => 'Get started';
+
+  @override
+  String get tDSetupSubtitle => 'Two quick steps and students can find you.';
+
+  @override
+  String tDSetupProgress(String done, int total) {
+    return '$done of $total done';
+  }
+
+  @override
+  String get tDSetupDone => 'Done';
+
+  @override
+  String get tDSetupProfile => 'Set up your public profile';
+
+  @override
+  String get tDSetupProfileHint =>
+      'Add a short bio and your subjects. This is what students see first.';
+
+  @override
+  String get tDSetupCourse => 'Publish your first course';
+
+  @override
+  String get tDSetupCourseHint =>
+      'Add lessons to your course, then publish it so students can find and join it.';
+
+  @override
+  String get tStOpen => 'Open';
+
+  @override
+  String get tStAnswered => 'Answered';
+
+  @override
+  String get tDbEditReply => 'Edit reply';
+
+  @override
+  String get tDbAttachment => 'Attachment';
+
+  @override
+  String get tRqStartDemo => 'Start demo';
+
+  @override
+  String get tRqMarkDone => 'Mark done';
+
+  @override
+  String tRqRejectDemoTitle(String name) {
+    return 'Reject demo request from $name';
+  }
+
+  @override
+  String tRqRejectEnrollTitle(String name) {
+    return 'Reject enrollment of $name';
+  }
+
+  @override
+  String get tRqRejectDemoIntro =>
+      'The request is closed. You can still contact the student.';
+
+  @override
+  String get tRqReject => 'Reject';
+
+  @override
+  String get tRqReason => 'Reason';
+
+  @override
+  String get tRqReasonHint => 'The student sees this reason.';
+
+  @override
+  String get tStScheduled => 'Scheduled';
+
+  @override
+  String get tStCompleted => 'Completed';
+
+  @override
+  String get tStPending => 'Pending';
+
+  @override
+  String get tSearchHint => 'Name or mobile';
 }

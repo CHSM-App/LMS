@@ -25,7 +25,9 @@ class TodayClass {
 }
 
 class TeacherDashboardData {
-  const TeacherDashboardData({required this.pendingDemoRequests, required this.pendingEnrollments, required this.openDoubts, required this.activeStudents, required this.todaysClasses});
+  const TeacherDashboardData({required this.pendingDemoRequests, required this.pendingEnrollments, required this.openDoubts, required this.activeStudents, required this.todaysClasses, this.profileDone, this.hasCourse});
+  final bool? profileDone; // null = the API sent no setup info
+  final bool? hasCourse;
   final int pendingDemoRequests;
   final int pendingEnrollments;
   final int openDoubts;
@@ -38,6 +40,8 @@ class TeacherDashboardData {
         openDoubts: j['openDoubts'] as int,
         activeStudents: j['activeStudents'] as int,
         todaysClasses: (j['todaysClasses'] as List).map((e) => TodayClass.fromJson(e as Map<String, dynamic>)).toList(),
+        profileDone: (j['setup'] as Map<String, dynamic>?)?['profileDone'] as bool?,
+        hasCourse: (j['setup'] as Map<String, dynamic>?)?['hasCourse'] as bool?,
       );
 }
 
@@ -97,12 +101,15 @@ class EnrollmentRequest {
 }
 
 class Batch {
-  const Batch({required this.id, required this.name, required this.status, required this.studentCount, this.maxStudents});
+  const Batch({required this.id, required this.name, required this.status, required this.studentCount, this.maxStudents, this.startDate, this.endDate, this.timingText});
   final int id;
   final String name;
   final String status;
   final int studentCount;
   final int? maxStudents;
+  final String? startDate;
+  final String? endDate;
+  final String? timingText;
 
   factory Batch.fromJson(Map<String, dynamic> j) => Batch(
         id: j['id'] as int,
@@ -110,11 +117,14 @@ class Batch {
         status: j['status'] as String,
         studentCount: (j['studentCount'] ?? 0) as int,
         maxStudents: j['maxStudents'] as int?,
+        startDate: j['startDate'] as String?,
+        endDate: j['endDate'] as String?,
+        timingText: j['timingText'] as String?,
       );
 }
 
 class StudentRow {
-  const StudentRow({required this.publicId, required this.name, required this.mobile, required this.courseId, required this.courseTitle, required this.subscriptionStatus, this.batchName, this.startDate, this.endDate, this.accessEnabled = true});
+  const StudentRow({required this.publicId, required this.name, required this.mobile, required this.courseId, required this.courseTitle, required this.subscriptionStatus, this.batchName, this.startDate, this.endDate, this.accessEnabled = true, this.enrollmentId = 0, this.batchId, this.enrolledAt, this.attHeld = 0, this.attAttended = 0, this.attPct = 0});
   final String publicId;
   final String name;
   final String mobile;
@@ -125,10 +135,17 @@ class StudentRow {
   final String? startDate;
   final String? endDate;
   final bool accessEnabled;
+  final int enrollmentId;
+  final int? batchId;
+  final String? enrolledAt;
+  final int attHeld;
+  final int attAttended;
+  final int attPct;
 
   factory StudentRow.fromJson(Map<String, dynamic> j) {
     final c = j['course'] as Map<String, dynamic>;
     final b = j['batch'] as Map<String, dynamic>?;
+    final a = (j['attendance'] as Map<String, dynamic>?) ?? const <String, dynamic>{};
     return StudentRow(
       publicId: j['publicId'] as String,
       name: j['name'] as String,
@@ -140,6 +157,12 @@ class StudentRow {
       startDate: j['startDate'] as String?,
       endDate: j['endDate'] as String?,
       accessEnabled: (j['accessEnabled'] ?? true) as bool,
+      enrollmentId: (j['enrollmentId'] ?? 0) as int,
+      batchId: b?['id'] as int?,
+      enrolledAt: j['enrolledAt'] as String?,
+      attHeld: (a['held'] ?? 0) as int,
+      attAttended: (a['attended'] ?? 0) as int,
+      attPct: (a['pct'] ?? 0) as int,
     );
   }
 }
@@ -190,7 +213,8 @@ class AttendanceRow {
 }
 
 class Doubt {
-  const Doubt({required this.id, required this.studentName, required this.courseTitle, required this.question, required this.status, this.reply, required this.createdAt});
+  const Doubt({required this.id, required this.studentName, required this.courseTitle, required this.question, required this.status, this.reply, required this.createdAt, this.attachmentUrl});
+  final String? attachmentUrl;
   final int id;
   final String studentName;
   final String courseTitle;
@@ -207,6 +231,7 @@ class Doubt {
         status: j['status'] as String,
         reply: j['reply'] as String?,
         createdAt: DateTime.parse(j['createdAt'] as String),
+        attachmentUrl: j['attachmentUrl'] as String?,
       );
 }
 
@@ -219,6 +244,32 @@ class WhatsAppResult {
 
 /// A course of the teacher (for choosing which course's live schedule to open).
 @immutable
+/// A class programme (website "Programs"): a titled date/time, optionally tied to a course and batch.
+class ClassProgram {
+  const ClassProgram({required this.id, required this.title, required this.startsAt, this.courseId, this.courseTitle, this.batchId, this.batchName});
+  final int id;
+  final String title;
+  final DateTime startsAt;
+  final int? courseId;
+  final String? courseTitle;
+  final int? batchId;
+  final String? batchName;
+
+  factory ClassProgram.fromJson(Map<String, dynamic> j) {
+    final c = j['course'] as Map<String, dynamic>?;
+    final b = j['batch'] as Map<String, dynamic>?;
+    return ClassProgram(
+      id: j['id'] as int,
+      title: j['title'] as String,
+      startsAt: DateTime.parse(j['startsAt'] as String),
+      courseId: c?['id'] as int?,
+      courseTitle: c?['title'] as String?,
+      batchId: b?['id'] as int?,
+      batchName: b?['name'] as String?,
+    );
+  }
+}
+
 class TeacherCourseRef {
   const TeacherCourseRef({required this.id, required this.title});
   final int id;

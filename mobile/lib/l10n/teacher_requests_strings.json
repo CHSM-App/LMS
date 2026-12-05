@@ -1,0 +1,41 @@
+{
+  "en": {
+    "tRqStartDemo": "Start demo",
+    "tRqMarkDone": "Mark done",
+    "tRqRejectDemoTitle": "Reject demo request from {name}",
+    "tRqRejectEnrollTitle": "Reject enrollment of {name}",
+    "tRqRejectDemoIntro": "The request is closed. You can still contact the student.",
+    "tRqReject": "Reject",
+    "tRqReason": "Reason",
+    "tRqReasonHint": "The student sees this reason.",
+    "tStScheduled": "Scheduled",
+    "tStCompleted": "Completed",
+    "tStPending": "Pending"
+  },
+  "mr": {
+    "tRqStartDemo": "डेमो सुरू करा",
+    "tRqMarkDone": "पूर्ण झाले",
+    "tRqRejectDemoTitle": "{name} यांची डेमो विनंती नाकारा",
+    "tRqRejectEnrollTitle": "{name} यांचा प्रवेश नाकारा",
+    "tRqRejectDemoIntro": "विनंती बंद होईल. तुम्ही विद्यार्थ्याशी तरीही संपर्क साधू शकता.",
+    "tRqReject": "नाकारा",
+    "tRqReason": "कारण",
+    "tRqReasonHint": "विद्यार्थ्याला हे कारण दिसेल.",
+    "tStScheduled": "नियोजित",
+    "tStCompleted": "पूर्ण",
+    "tStPending": "प्रलंबित"
+  },
+  "hi": {
+    "tRqStartDemo": "डेमो शुरू करें",
+    "tRqMarkDone": "पूरा हुआ",
+    "tRqRejectDemoTitle": "{name} का डेमो अनुरोध अस्वीकार करें",
+    "tRqRejectEnrollTitle": "{name} का नामांकन अस्वीकार करें",
+    "tRqRejectDemoIntro": "अनुरोध बंद हो जाएगा। आप फिर भी छात्र से संपर्क कर सकते हैं।",
+    "tRqReject": "अस्वीकार करें",
+    "tRqReason": "कारण",
+    "tRqReasonHint": "छात्र को यह कारण दिखेगा।",
+    "tStScheduled": "निर्धारित",
+    "tStCompleted": "पूर्ण",
+    "tStPending": "लंबित"
+  }
+}

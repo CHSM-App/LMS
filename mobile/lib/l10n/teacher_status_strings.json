@@ -1,0 +1,14 @@
+{
+  "en": {
+    "tStApproved": "Approved",
+    "tStRejected": "Rejected"
+  },
+  "mr": {
+    "tStApproved": "मंजूर",
+    "tStRejected": "नाकारले"
+  },
+  "hi": {
+    "tStApproved": "स्वीकृत",
+    "tStRejected": "अस्वीकृत"
+  }
+}

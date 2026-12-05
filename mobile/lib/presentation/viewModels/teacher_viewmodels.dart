@@ -54,7 +54,7 @@ class RequestsViewModel extends StateNotifier<RequestsState> {
     state = state.copyWith(loading: true, clearError: true);
     try {
       final demos = await _repo.demoRequests();
-      final enrollments = await _repo.enrollments(status: 'pending');
+      final enrollments = await _repo.enrollments();
       state = state.copyWith(demos: demos, enrollments: enrollments, loading: false);
     } on ApiException catch (e) {
       state = state.copyWith(loading: false, error: e.message);
@@ -119,6 +119,20 @@ class StudentsViewModel extends StateNotifier<LoadState<List<StudentRow>>> {
       state = LoadState(data: await _repo.students());
     } on ApiException catch (e) {
       state = LoadState(data: state.data, error: e.message);
+    }
+  }
+
+  /// Manage dialog: dates, access switch, and (when changed) the batch. Returns null on success, an l10n key or a server message.
+  Future<String?> manage(StudentRow s, {required String startDate, required String endDate, required bool enabled, int? batchId}) async {
+    if (startDate.isEmpty || endDate.isEmpty) return 'needDates';
+    if (endDate.compareTo(startDate) < 0) return 'dateOrder';
+    try {
+      await _repo.setAccess(s.publicId, s.courseId, startDate: startDate, endDate: endDate, accessEnabled: enabled);
+      if (batchId != null && batchId != s.batchId) await _repo.moveBatch(s.enrollmentId, batchId);
+      await load();
+      return null;
+    } on ApiException catch (e) {
+      return e.message;
     }
   }
 
@@ -215,10 +229,18 @@ class DoubtsViewModel extends StateNotifier<LoadState<List<Doubt>>> {
   DoubtsViewModel(this._repo) : super(const LoadState(loading: true));
   final TeacherRepository _repo;
 
+  /// 'open' | 'answered' | 'closed' | '' (all), like the website's status filter.
+  String status = 'open';
+
+  Future<void> setStatus(String s) {
+    status = s;
+    return load();
+  }
+
   Future<void> load() async {
     state = LoadState(data: state.data, loading: true);
     try {
-      state = LoadState(data: await _repo.doubts(status: 'open'));
+      state = LoadState(data: await _repo.doubts(status: status.isEmpty ? null : status));
     } on ApiException catch (e) {
       state = LoadState(data: state.data, error: e.message);
     }

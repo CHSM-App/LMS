@@ -1,0 +1,29 @@
+{
+  "en": {
+    "tProfile": "Public profile", "tProfileSub": "What students see on your public page.", "tAboutYou": "About you", "tName": "Name", "tEmail": "Email",
+    "tSubjects": "Subjects you teach", "tSubjectsHint": "For example: Maths, Science", "tExperience": "Experience in years", "tQualification": "Qualification",
+    "tTeachLangs": "Teaching languages", "tTeachLangsHint": "For example: Marathi, English", "tBio": "About me", "tYourPhoto": "Your photo", "tChoosePhoto": "Choose photo",
+    "tPublicPage": "Public page", "tSlug": "Profile address", "tSlugHint": "Lowercase letters, numbers and dashes, for example suresh-patil", "tIntroVideo": "Intro video link",
+    "tWebsite": "Website", "tYoutube": "YouTube", "tFacebook": "Facebook", "tInstagram": "Instagram", "tLinkedin": "LinkedIn",
+    "tCourseFees": "Course fees", "tFeeHint": "Shown on the course page. No payment happens on this site.", "tFeePlaceholder": "For example: ₹3000 / year", "tSaveFees": "Save fees",
+    "tNoCoursesFee": "Create a course first to set its fee.", "tSaveChanges": "Save changes", "tUploadFailed": "Upload failed. Try again.", "tViewPublic": "View public page"
+  },
+  "mr": {
+    "tProfile": "सार्वजनिक प्रोफाइल", "tProfileSub": "तुमच्या सार्वजनिक पानावर विद्यार्थ्यांना काय दिसते.", "tAboutYou": "तुमच्याबद्दल", "tName": "नाव", "tEmail": "ईमेल",
+    "tSubjects": "तुम्ही शिकवत असलेले विषय", "tSubjectsHint": "उदा.: गणित, विज्ञान", "tExperience": "अनुभव (वर्षे)", "tQualification": "शैक्षणिक पात्रता",
+    "tTeachLangs": "शिकवण्याच्या भाषा", "tTeachLangsHint": "उदा.: मराठी, इंग्रजी", "tBio": "माझ्याबद्दल", "tYourPhoto": "तुमचा फोटो", "tChoosePhoto": "फोटो निवडा",
+    "tPublicPage": "सार्वजनिक पान", "tSlug": "प्रोफाइल पत्ता", "tSlugHint": "लहान इंग्रजी अक्षरे, अंक आणि डॅश, उदा. suresh-patil", "tIntroVideo": "परिचय व्हिडिओ लिंक",
+    "tWebsite": "वेबसाइट", "tYoutube": "YouTube", "tFacebook": "Facebook", "tInstagram": "Instagram", "tLinkedin": "LinkedIn",
+    "tCourseFees": "अभ्यासक्रम शुल्क", "tFeeHint": "अभ्यासक्रम पृष्ठावर दिसेल. या साइटवर पेमेंट होत नाही.", "tFeePlaceholder": "उदाहरण: ₹3000 / वर्ष", "tSaveFees": "शुल्क जतन करा",
+    "tNoCoursesFee": "शुल्क ठरवण्यासाठी आधी अभ्यासक्रम तयार करा.", "tSaveChanges": "बदल जतन करा", "tUploadFailed": "अपलोड अयशस्वी. पुन्हा प्रयत्न करा.", "tViewPublic": "सार्वजनिक पान पहा"
+  },
+  "hi": {
+    "tProfile": "सार्वजनिक प्रोफ़ाइल", "tProfileSub": "आपके सार्वजनिक पेज पर छात्रों को क्या दिखता है।", "tAboutYou": "आपके बारे में", "tName": "नाम", "tEmail": "ईमेल",
+    "tSubjects": "आप जो विषय पढ़ाते हैं", "tSubjectsHint": "उदाहरण: गणित, विज्ञान", "tExperience": "अनुभव (वर्ष)", "tQualification": "योग्यता",
+    "tTeachLangs": "पढ़ाने की भाषाएँ", "tTeachLangsHint": "उदाहरण: मराठी, अंग्रेज़ी", "tBio": "मेरे बारे में", "tYourPhoto": "आपकी फ़ोटो", "tChoosePhoto": "फ़ोटो चुनें",
+    "tPublicPage": "सार्वजनिक पेज", "tSlug": "प्रोफ़ाइल पता", "tSlugHint": "छोटे अंग्रेज़ी अक्षर, अंक और डैश, उदाहरण suresh-patil", "tIntroVideo": "परिचय वीडियो लिंक",
+    "tWebsite": "वेबसाइट", "tYoutube": "YouTube", "tFacebook": "Facebook", "tInstagram": "Instagram", "tLinkedin": "LinkedIn",
+    "tCourseFees": "कोर्स शुल्क", "tFeeHint": "कोर्स पेज पर दिखेगा। इस साइट पर कोई भुगतान नहीं होता।", "tFeePlaceholder": "उदाहरण: ₹3000 / वर्ष", "tSaveFees": "शुल्क सहेजें",
+    "tNoCoursesFee": "शुल्क तय करने के लिए पहले कोर्स बनाएं।", "tSaveChanges": "बदलाव सहेजें", "tUploadFailed": "अपलोड विफल। फिर कोशिश करें।", "tViewPublic": "सार्वजनिक पेज देखें"
+  }
+}
