@@ -261,6 +261,7 @@
   },
   "sViewResult": "View result",
   "sNoExams": "No exams yet",
+  "sSearchExams": "Search exams",
   "sExamsTodo": "To do",
   "sExamsDone": "Done",
   "sExamsLocked": "Locked",

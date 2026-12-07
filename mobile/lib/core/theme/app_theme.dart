@@ -46,29 +46,34 @@ abstract final class AppTheme {
     );
 
     return base.copyWith(
+      // White page (owner's choice): cards lift off it with a soft shadow and a faint edge.
       scaffoldBackgroundColor: AppTokens.bgPage,
       textTheme: text,
+      // Screens fade forward instead of the default slide-up.
+      pageTransitionsTheme: const PageTransitionsTheme(builders: {
+        TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.windows: FadeForwardsPageTransitionsBuilder(),
+      }),
       appBarTheme: const AppBarTheme(
         backgroundColor: AppTokens.surface,
         foregroundColor: AppTokens.text,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
-        // A hairline under every app bar separates it from the page without a shadow.
-        shape: Border(bottom: BorderSide(color: AppTokens.divider)),
         titleTextStyle: TextStyle(fontFamily: AppTokens.fontFamily, fontSize: AppTokens.textMd, fontWeight: FontWeight.w800, color: AppTokens.heading),
       ),
-      // Flat cards with a hairline edge: what course apps use, instead of heavy shadows.
+      // White cards on the ice page: one soft shadow and a faint edge, larger radius.
       cardTheme: CardThemeData(
         color: AppTokens.surface,
-        elevation: 0,
+        elevation: 2,
         shadowColor: AppTokens.shadow,
         surfaceTintColor: AppTokens.surface,
         margin: EdgeInsets.only(bottom: AppTokens.spaceS3),
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppTokens.radiusLg),
-          side: const BorderSide(color: AppTokens.border),
+          borderRadius: BorderRadius.circular(AppTokens.radiusLg + 4),
+          side: const BorderSide(color: AppTokens.divider),
         ),
       ),
       listTileTheme: const ListTileThemeData(

@@ -940,6 +940,12 @@ abstract class AppLocalizations {
   /// **'No exams yet'**
   String get sNoExams;
 
+  /// No description provided for @sSearchExams.
+  ///
+  /// In en, this message translates to:
+  /// **'Search exams'**
+  String get sSearchExams;
+
   /// No description provided for @sExamsTodo.
   ///
   /// In en, this message translates to:

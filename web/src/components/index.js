@@ -1,4 +1,5 @@
 export { Button } from './Button';
+export { DateField } from './DateField';
 export { Input, Textarea, Select, Checkbox } from './Field';
 export { OtpInput } from './OtpInput';
 export { Table } from './Table';

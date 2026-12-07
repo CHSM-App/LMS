@@ -3,7 +3,10 @@ import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../AuthProvider';
 import { activeItem } from '../nav';
+import { UserMenu } from './UserMenu';
 import { Icon } from '../../components/Icon';
+import { Button } from '../../components/Button';
+import { Modal } from '../../components/Modal';
 import { fileUrl } from '../../api/client';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { NotificationBell } from './NotificationBell';
@@ -22,6 +25,7 @@ export function AppShell({ nav, banner }) {
   const { t } = useTranslation();
   const { user, logout } = useAuth();
   const [open, setOpen] = useState(false);
+  const [confirmLogout, setConfirmLogout] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
   const current = activeItem(nav, location.pathname);
@@ -75,12 +79,6 @@ export function AppShell({ nav, banner }) {
               <span className="shell__me-role">{roleLabel}</span>
             </span>
           </div>
-          <NavLink to="/account" className={({ isActive }) => `shell__link${isActive ? ' shell__link--active' : ''}`}>
-            <Icon name="settings" size={18} /><span>{t('nav.account')}</span>
-          </NavLink>
-          <button type="button" className="shell__link shell__logout" onClick={onLogout}>
-            <Icon name="logout" size={18} /><span>{t('common.logout')}</span>
-          </button>
         </div>
       </aside>
       {open && <div className="shell__scrim" onClick={() => setOpen(false)} aria-hidden="true" />}
@@ -94,10 +92,7 @@ export function AppShell({ nav, banner }) {
           <div className="shell__tools">
             <LanguageSwitcher />
             <NotificationBell />
-            <span className="shell__user-chip">
-              <Avatar user={user} size="sm" />
-              <span className="shell__user-name">{user && user.name}</span>
-            </span>
+            <UserMenu avatar={<Avatar user={user} size="sm" />} user={user} roleLabel={roleLabel} onLogout={() => setConfirmLogout(true)} />
           </div>
         </header>
         <main id="main" className="shell__content" tabIndex={-1}>
@@ -105,6 +100,10 @@ export function AppShell({ nav, banner }) {
           <Outlet />
         </main>
       </div>
+      <Modal open={confirmLogout} title={t('common.logout')} onClose={() => setConfirmLogout(false)}
+        footer={<><Button variant="secondary" onClick={() => setConfirmLogout(false)}>{t('common.cancel')}</Button><Button variant="danger" onClick={onLogout}>{t('common.logout')}</Button></>}>
+        <p>{t('common.logoutConfirm')}</p>
+      </Modal>
     </div>
   );
 }

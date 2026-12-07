@@ -117,7 +117,8 @@ export default function ExamBuilderPage() {
 
   return (
     <div className="stack">
-      <p><BackLink to="/teacher/exams">{t('examBuilder.back')}</BackLink></p>
+      <div className="sticky-head">
+      <BackLink to="/teacher/exams">{t('examBuilder.back')}</BackLink>
       <PageHeader
         title={isNew ? t('examBuilder.newTitle') : f.title || t('examBuilder.untitled')}
         subtitle={!isNew && <StatusBadge status={examQ.data.data.status} />}
@@ -130,6 +131,7 @@ export default function ExamBuilderPage() {
           </>
         }
       />
+      </div>
       {locked && <p className="muted">{t('examBuilder.lockedNote')}</p>}
       {dirty && !isNew && <p className="muted">{t('examBuilder.saveFirst')}</p>}
       {problems && !problems.ok && (

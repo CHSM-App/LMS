@@ -177,43 +177,51 @@ class _QuestionBankScreenState extends ConsumerState<QuestionBankScreen> {
           88,
         ),
         children: [
-          DropdownButtonFormField<int>(
-            initialValue: _courseId,
-            isExpanded: true,
-            decoration: InputDecoration(labelText: l.tCourse),
-            hint: Text(l.tQChooseCourse),
-            items: [
-              for (final c in _courses)
-                DropdownMenuItem(
-                  value: c.id,
-                  child: Text(c.title, overflow: TextOverflow.ellipsis),
+          Row(
+            children: [
+              Expanded(
+                child: DropdownButtonFormField<int>(
+                  initialValue: _courseId,
+                  isExpanded: true,
+                  decoration: InputDecoration(labelText: l.tCourse),
+                  hint: Text(l.tQChooseCourse, overflow: TextOverflow.ellipsis),
+                  items: [
+                    for (final c in _courses)
+                      DropdownMenuItem(
+                        value: c.id,
+                        child: Text(c.title, overflow: TextOverflow.ellipsis),
+                      ),
+                  ],
+                  onChanged: _pickCourse,
                 ),
-            ],
-            onChanged: _pickCourse,
-          ),
-          const SizedBox(height: AppTokens.spaceS3),
-          DropdownButtonFormField<int>(
-            key: ValueKey('m$_courseId${_modules.length}'),
-            initialValue: _moduleId,
-            isExpanded: true,
-            decoration: InputDecoration(labelText: l.tQModule),
-            hint: Text(l.tQChooseModule),
-            items: [
-              for (final m in _modules)
-                DropdownMenuItem(
-                  value: m.id,
-                  child: Text(m.label, overflow: TextOverflow.ellipsis),
+              ),
+              const SizedBox(width: AppTokens.spaceS3),
+              Expanded(
+                child: DropdownButtonFormField<int>(
+                  key: ValueKey('m$_courseId${_modules.length}'),
+                  initialValue: _moduleId,
+                  isExpanded: true,
+                  decoration: InputDecoration(labelText: l.tQModule),
+                  hint: Text(l.tQChooseModule, overflow: TextOverflow.ellipsis),
+                  items: [
+                    for (final m in _modules)
+                      DropdownMenuItem(
+                        value: m.id,
+                        child: Text(m.label, overflow: TextOverflow.ellipsis),
+                      ),
+                  ],
+                  onChanged: _courseId == null
+                      ? null
+                      : (v) {
+                          setState(() {
+                            _moduleId = v;
+                            _questions = null;
+                          });
+                          _load();
+                        },
                 ),
+              ),
             ],
-            onChanged: _courseId == null
-                ? null
-                : (v) {
-                    setState(() {
-                      _moduleId = v;
-                      _questions = null;
-                    });
-                    _load();
-                  },
           ),
           const SizedBox(height: AppTokens.spaceS3),
           Row(

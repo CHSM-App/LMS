@@ -8,6 +8,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../presentation/providers/student_providers.dart';
 import '../../widgets/app_widgets.dart';
 import '../../widgets/course_card.dart';
+import '../../widgets/motion.dart';
 import 'widgets/common.dart';
 
 /// How many live classes the dashboard lists before pointing to the Classes tab (same as the website).
@@ -71,6 +72,17 @@ class StudentDashboardScreen extends ConsumerWidget {
                 ),
               ),
 
+              // At-a-glance numbers, from data the dashboard already has.
+              const SizedBox(height: AppTokens.spaceS3),
+              FadeSlideIn(
+                index: 1,
+                child: Row(children: [
+                  Expanded(child: _StatTile(icon: Icons.menu_book_rounded, value: d.myCourses.length, label: l.sMyCourses)),
+                  const SizedBox(width: AppTokens.spaceS3),
+                  Expanded(child: _StatTile(icon: Icons.videocam_rounded, value: live.length, label: l.sLiveClasses)),
+                ]),
+              ),
+
               // 1. Live classes
               _Header(title: l.sLiveClasses, action: live.length > _liveOnDash && onOpenClasses != null ? l.sAllClasses(live.length) : null, onAction: onOpenClasses),
               if (live.isEmpty)
@@ -104,7 +116,7 @@ class StudentDashboardScreen extends ConsumerWidget {
               // 3. My courses
               _Header(title: l.sMyCourses),
               if (d.myCourses.isEmpty) EmptyState(title: l.sNoCourses, actionLabel: l.sBrowse, onAction: () => context.push('/courses')),
-              for (final c in d.myCourses) _CourseCard(course: c),
+              for (final (i, c) in d.myCourses.indexed) FadeSlideIn(index: i, child: _CourseCard(course: c)),
 
               _Discover(),
               if (d.requests.isNotEmpty) ...[
@@ -126,6 +138,46 @@ class StudentDashboardScreen extends ConsumerWidget {
   }
 }
 
+/// Icon in a soft orange chip, a big counting number and a label.
+class _StatTile extends StatelessWidget {
+  const _StatTile({required this.icon, required this.value, required this.label});
+  final IconData icon;
+  final int value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(AppTokens.spaceS3),
+      decoration: BoxDecoration(
+        color: AppTokens.surface,
+        borderRadius: BorderRadius.circular(AppTokens.radiusLg + 4),
+        boxShadow: const [BoxShadow(color: AppTokens.shadow, blurRadius: 12, offset: Offset(0, 4))],
+      ),
+      child: Row(children: [
+        Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(color: AppTokens.accentSoft, borderRadius: BorderRadius.circular(AppTokens.radiusMd + 2)),
+          child: Icon(icon, size: 22, color: AppTokens.brandOrange),
+        ),
+        const SizedBox(width: AppTokens.spaceS3),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            TweenAnimationBuilder<double>(
+              tween: Tween(end: value.toDouble()),
+              duration: const Duration(milliseconds: 600),
+              curve: Curves.easeOutCubic,
+              builder: (_, v, _) => Text('${v.round()}', style: const TextStyle(fontSize: AppTokens.textLg, fontWeight: FontWeight.w800, color: AppTokens.heading, height: 1.1, fontFeatures: [FontFeature.tabularFigures()])),
+            ),
+            Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: AppTokens.textXs, color: AppTokens.textSecondary)),
+          ]),
+        ),
+      ]),
+    );
+  }
+}
+
 /// Section title with an optional "all" link on the right.
 class _Header extends StatelessWidget {
   const _Header({required this.title, this.action, this.onAction});
@@ -140,6 +192,9 @@ class _Header extends StatelessWidget {
       padding: const EdgeInsets.only(top: AppTokens.spaceS4, bottom: AppTokens.spaceS1),
       child: Row(
         children: [
+          // Small orange bar marks each section start, so the page scans quickly.
+          Container(width: 4, height: 18, decoration: BoxDecoration(color: AppTokens.brandOrange, borderRadius: BorderRadius.circular(2))),
+          const SizedBox(width: AppTokens.spaceS2),
           Expanded(child: Semantics(header: true, child: Text(title, style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)))),
           if (action != null) TextButton(onPressed: onAction, child: Text(action!)),
         ],
@@ -206,11 +261,11 @@ class _LatestExamCard extends StatelessWidget {
               runSpacing: AppTokens.spaceS1,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                if (e.status != 'completed' && e.canStart) AppButton(label: e.status == 'inProgress' ? l.sResumeExam : l.sStart, variant: AppButtonVariant.compact, onPressed: take),
+                if (e.status != 'completed' && e.canStart) AppButton(label: e.status == 'inProgress' ? l.sResumeExam : l.sStart, icon: Icons.play_arrow_rounded, dense: true, onPressed: take),
                 if (e.status == 'completed' && e.lastAttemptId != null)
-                  AppButton(label: l.sViewResult, variant: AppButtonVariant.secondary, onPressed: () => context.push('/student/attempts/${e.lastAttemptId}/result')),
-                if (canRetry) AppButton(label: l.sStart, variant: AppButtonVariant.compact, onPressed: take),
-                if (onAll != null) TextButton(onPressed: onAll, child: Text(l.sAllExams)),
+                  AppButton(label: l.sViewResult, icon: Icons.bar_chart_rounded, variant: AppButtonVariant.dark, dense: true, onPressed: () => context.push('/student/attempts/${e.lastAttemptId}/result')),
+                if (canRetry) AppButton(label: l.sStart, icon: Icons.replay_rounded, dense: true, onPressed: take),
+                if (onAll != null) TextButton.icon(onPressed: onAll, icon: const Icon(Icons.arrow_forward_rounded, size: 18), iconAlignment: IconAlignment.end, label: Text(l.sAllExams), style: TextButton.styleFrom(foregroundColor: AppTokens.heading, textStyle: const TextStyle(fontFamily: AppTokens.fontFamily, fontSize: AppTokens.textBase, fontWeight: FontWeight.w800))),
               ],
             ),
           ],

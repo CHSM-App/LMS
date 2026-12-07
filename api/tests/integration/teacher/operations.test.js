@@ -288,6 +288,10 @@ describe('doubts, programs and profile', () => {
     await activeEnrollment(courseId, t.user.user_id, (await student()).user_id, batch.id);
     const d = await t.get('/api/v1/teacher/dashboard');
     expect(d.body.data).toMatchObject({ pendingDemoRequests: 1, pendingEnrollments: 1, openDoubts: 0, activeStudents: 1, todaysClasses: [] });
+    const r = d.body.data.recentRequests;
+    expect(r).toHaveLength(2);
+    expect(r.map((x) => x.type).sort()).toEqual(['demo', 'enrollment']);
+    expect(r[0]).toEqual(expect.objectContaining({ id: expect.any(Number), name: expect.any(String), course: expect.any(String), createdAt: expect.anything() }));
   });
 
   test('dashboard setup flags: profile needs a bio, and only a published course counts', async () => {

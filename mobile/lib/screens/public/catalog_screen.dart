@@ -12,11 +12,17 @@ import '../../presentation/providers/student_providers.dart';
 import '../../widgets/app_widgets.dart';
 import '../../widgets/course_card.dart';
 
+/// What the shell's app bar needs to show the filter button: how many filters are on, and how to open the sheet.
+typedef CatalogFilterAction = ({int active, VoidCallback open});
+
 class CatalogScreen extends ConsumerStatefulWidget {
-  const CatalogScreen({super.key, this.embedded = false});
+  const CatalogScreen({super.key, this.embedded = false, this.filterAction});
 
   /// Inside the student bottom-bar shell: the shell's app bar and bottom bar are used, so no app bar of its own.
   final bool embedded;
+
+  /// Embedded only: set to the filter button's data (null while there is nothing to filter) so the shell can draw it beside search.
+  final ValueNotifier<CatalogFilterAction?>? filterAction;
 
   @override
   ConsumerState<CatalogScreen> createState() => _CatalogScreenState();
@@ -90,6 +96,36 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
       for (final c in all)
         if ((subject == null || c.subject == subject) && (lang == null || c.language == lang) && (teacher == null || c.teacherName == teacher)) c,
     ];
+    Future<void> openFilters() async {
+      final picked = await showModalBottomSheet<(String?, String?)>(
+        context: context,
+        showDragHandle: true,
+        isScrollControlled: true,
+        backgroundColor: AppTokens.surface,
+        builder: (_) => _FilterSheet(
+          courses: [for (final c in all) if (subject == null || c.subject == subject) c],
+          languages: [for (final c in languages) (c, langName(c))],
+          teachers: teachers,
+          lang: lang,
+          teacher: teacher,
+        ),
+      );
+      // null = the sheet was dismissed, so nothing changes.
+      if (picked != null) {
+        setState(() {
+          _lang = picked.$1;
+          _teacher = picked.$2;
+        });
+      }
+    }
+
+    final canFilter = languages.length > 1 || teachers.length > 1;
+    final notifier = widget.filterAction;
+    if (widget.embedded && notifier != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) notifier.value = canFilter ? (active: activeFilters, open: openFilters) : null;
+      });
+    }
     return Scaffold(
       backgroundColor: AppTokens.surface,
       appBar: widget.embedded
@@ -101,6 +137,8 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
       body: Column(
         children: [
           // Search: a soft grey pill with no outline, and a filter button for language beside it.
+          // Embedded: search and the filter button both live in the shell's app bar, so there is no row here.
+          if (!widget.embedded)
           Padding(
             padding: const EdgeInsets.fromLTRB(AppTokens.spaceS4, AppTokens.spaceS1, AppTokens.spaceS4, 0),
             child: Center(
@@ -140,7 +178,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                         ),
                       ),
                     ),
-                    if (languages.length > 1 || teachers.length > 1) ...[
+                    if (canFilter) ...[
                       const SizedBox(width: AppTokens.spaceS3),
                       Badge(
                         isLabelVisible: activeFilters > 0,
@@ -152,28 +190,7 @@ class _CatalogScreenState extends ConsumerState<CatalogScreen> {
                           // Solid navy button so the filter is easy to spot (the orange dot says a filter is on).
                           style: IconButton.styleFrom(backgroundColor: AppTokens.brandNavy, foregroundColor: AppTokens.brandWhite, minimumSize: const Size(46, 46), elevation: 3, shadowColor: AppTokens.shadow),
                           icon: const Icon(Icons.tune_rounded, size: 24),
-                          onPressed: () async {
-                            final picked = await showModalBottomSheet<(String?, String?)>(
-                              context: context,
-                              showDragHandle: true,
-                              isScrollControlled: true,
-                              backgroundColor: AppTokens.surface,
-                              builder: (_) => _FilterSheet(
-                                courses: [for (final c in all) if (subject == null || c.subject == subject) c],
-                                languages: [for (final c in languages) (c, langName(c))],
-                                teachers: teachers,
-                                lang: lang,
-                                teacher: teacher,
-                              ),
-                            );
-                            // null = the sheet was dismissed, so nothing changes.
-                            if (picked != null) {
-                              setState(() {
-                                _lang = picked.$1;
-                                _teacher = picked.$2;
-                              });
-                            }
-                          },
+                          onPressed: openFilters,
                         ),
                       ),
                     ],

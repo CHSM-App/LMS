@@ -62,7 +62,7 @@ export function Table({ columns, rows, empty, loading = false, error, onRetry, r
           {sorted.map((r, i) => (
             <tr key={rowKey(r, i)} className={rowClassName ? rowClassName(r) : undefined}>
               {columns.map((c) => (
-                <td key={c.key} data-label={c.header} className={c.align ? `align-${c.align}` : undefined}>
+                <td key={c.key} data-label={c.label ?? c.header} className={c.align ? `align-${c.align}` : undefined}>
                   {c.render ? c.render(r) : r[c.key]}
                 </td>
               ))}

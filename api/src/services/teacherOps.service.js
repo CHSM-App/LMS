@@ -198,12 +198,24 @@ async function dashboard(teacherId) {
      ORDER BY l.starts_at`,
     { t: T.int(teacherId), s: T.datetime(start), e: T.datetime(end), now: T.datetime(clock.now()) },
   );
+  // Latest 5 pending demo + enrollment requests, newest first.
+  const recent = await query(
+    `SELECT TOP 5 * FROM (
+       SELECT 'demo' AS type, d.demo_request_id AS id, d.name, c.title AS course_title, d.created_at
+       FROM dbo.demo_requests d JOIN dbo.courses c ON c.course_id = d.course_id WHERE d.teacher_id = @t AND d.status = 'pending'
+       UNION ALL
+       SELECT 'enrollment', e.enrollment_id, u.name, c.title, e.requested_at
+       FROM dbo.enrollments e JOIN dbo.courses c ON c.course_id = e.course_id JOIN dbo.users u ON u.user_id = e.student_id WHERE e.teacher_id = @t AND e.status = 'pending'
+     ) r ORDER BY created_at DESC`,
+    { t: T.int(teacherId) },
+  );
   const active = await studentCount.countActiveByTeacher([teacherId]);
   const { profileDone, hasCourse, ...tiles } = counts;
   return {
     ...tiles,
     setup: { profileDone: !!profileDone, hasCourse: !!hasCourse },
     activeStudents: active.get(teacherId) || 0,
+    recentRequests: recent.map((r) => ({ type: r.type, id: r.id, name: r.name, course: r.course_title, createdAt: r.created_at })),
     todaysClasses: classes.map((c) => ({ id: c.live_class_id, topic: c.topic, startsAt: c.starts_at, durationMin: c.duration_min, meetLink: c.meet_link, status: c.status, course: c.course_title, batch: c.batch_name })),
   };
 }

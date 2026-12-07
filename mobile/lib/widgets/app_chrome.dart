@@ -95,7 +95,7 @@ class NotificationBell extends ConsumerWidget {
   }
 }
 
-/// Wraps a [NavigationBar] so its top corners are rounded, like a sheet sitting under the page.
+/// Wraps a [NavigationBar] as a floating rounded pill with a soft shadow, clear of the screen edges.
 class RoundedNavBar extends StatelessWidget {
   const RoundedNavBar({super.key, required this.child});
 
@@ -103,6 +103,88 @@ class RoundedNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(borderRadius: const BorderRadius.vertical(top: Radius.circular(AppTokens.radiusLg + 4)), child: child);
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(AppTokens.spaceS3, 0, AppTokens.spaceS3, AppTokens.spaceS2),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: AppTokens.navBg,
+            borderRadius: BorderRadius.circular(AppTokens.radiusLg + 12),
+            boxShadow: const [BoxShadow(color: AppTokens.shadow, blurRadius: 24, offset: Offset(0, 8))],
+          ),
+          // The pill already sits above the system inset, so the bar must not add it again.
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(AppTokens.radiusLg + 12),
+            child: MediaQuery.removePadding(context: context, removeBottom: true, child: child),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// App-bar search: a round search button that grows sideways into a full-width pill when tapped (and shrinks back on close),
+/// so the bell beside it stays visible. [reservedWidth] is the room to leave on the right (the bell is 48).
+class ExpandingSearch extends StatelessWidget {
+  const ExpandingSearch({
+    super.key,
+    required this.open,
+    required this.hint,
+    required this.controller,
+    required this.onChanged,
+    required this.onOpen,
+    required this.onClose,
+    this.onSubmitted,
+    this.reservedWidth = 48,
+  });
+
+  final bool open;
+  final String hint;
+  final TextEditingController controller;
+  final ValueChanged<String> onChanged;
+  final ValueChanged<String>? onSubmitted;
+  final VoidCallback onOpen;
+  final VoidCallback onClose;
+  final double reservedWidth;
+
+  @override
+  Widget build(BuildContext context) {
+    final fullWidth = MediaQuery.sizeOf(context).width - reservedWidth - AppTokens.spaceS3 * 2;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 280),
+      curve: Curves.easeInOutCubic,
+      width: open ? fullWidth : 40,
+      height: 40,
+      decoration: BoxDecoration(
+        color: AppTokens.brandIce,
+        borderRadius: BorderRadius.circular(20),
+        border: open ? Border.all(color: AppTokens.focus, width: 1.5) : null,
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: LayoutBuilder(
+        builder: (_, c) => Row(children: [
+          SizedBox(
+            width: 40,
+            child: IconButton(padding: EdgeInsets.zero, tooltip: hint, icon: const Icon(Icons.search_rounded, color: AppTokens.heading), onPressed: open ? null : onOpen),
+          ),
+          // The field only appears once the pill is wide enough, so it never overflows mid-animation.
+          if (open && c.maxWidth > 140) ...[
+            Expanded(
+              child: TextField(
+                controller: controller,
+                autofocus: true,
+                textInputAction: TextInputAction.search,
+                onChanged: onChanged,
+                onSubmitted: onSubmitted,
+                style: const TextStyle(fontWeight: FontWeight.w600),
+                decoration: InputDecoration(hintText: hint, isDense: true, border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none, filled: false),
+              ),
+            ),
+            SizedBox(width: 40, child: IconButton(padding: EdgeInsets.zero, icon: const Icon(Icons.close_rounded, size: 20), onPressed: onClose)),
+          ],
+        ]),
+      ),
+    );
   }
 }

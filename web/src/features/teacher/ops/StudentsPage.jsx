@@ -7,6 +7,7 @@ import { formatDate } from '../../../utils/format';
 import { useCourseModules } from '../exams/useCourseModules';
 import { StudentAttendanceCalendar } from './StudentAttendanceCalendar';
 import { FilterMenu } from '../../public/FilterMenu';
+import { Icon } from '../../../components/Icon';
 
 const initials = (name) => (name || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 
@@ -100,7 +101,7 @@ export default function StudentsPage() {
     { key: 'enrolledAt', header: t('students.enrolled'), sortValue: (s) => s.enrolledAt, render: (s) => <span className="nowrap">{formatDate(s.enrolledAt, i18n.language)}</span> },
     { key: 'endDate', header: t('subscriptions.endDate'), sortValue: (s) => s.endDate, render: (s) => <span className="nowrap">{formatDate(s.endDate, i18n.language)}</span> },
     { key: 'subscriptionStatus', header: t('students.access'), sortValue: (s) => s.subscriptionStatus, render: (s) => <StatusBadge status={s.subscriptionStatus} /> },
-    { key: 'a', header: t('common.actions'), align: 'right', render: (s) => (
+    { key: 'a', header: '', align: 'right', render: (s) => (
       <div className="row-actions">
         <Button variant="secondary" size="sm" onClick={() => setCalendarFor(s)}>{t('students.calendar')}</Button>
         <Button variant="ghost" size="sm" onClick={() => setEditing(s)}>{t('students.manage')}</Button>
@@ -110,9 +111,12 @@ export default function StudentsPage() {
   return (
     <>
       <PageHeader title={t('nav.students')} subtitle={t('students.subtitle')} />
-      <div className="req req--plain">
+      <div className="req req--plain req--students">
       <div className="req-filters">
-        <Input label={t('common.search')} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('students.searchHint')} />
+        <label className="searchbox">
+          <Icon name="search" size={18} className="searchbox__icon" />
+          <input type="search" className="searchbox__input" aria-label={t('common.search')} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('students.searchHint')} />
+        </label>
         <FilterMenu label={t('nav.courses')} value={courseId} onChange={(v) => { setCourseId(v); setBatchId(''); }}
           options={courses.map((c) => ({ value: String(c.id), label: c.title }))} />
         <FilterMenu label={t('nav.batches')} value={batchId} onChange={setBatchId} disabled={!courseId}

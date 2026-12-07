@@ -56,6 +56,7 @@ export default function CourseDetailsPage() {
   const mine = useMyEnrollments().bySlug[slug];
   const q = useQuery({ queryKey: ['public', 'course', slug], queryFn: () => api.get(`/public/courses/${slug}`) });
   const c = q.data?.data;
+  const lessonCount = (c?.curriculum || []).reduce((n, s) => n + s.modules.reduce((m, x) => m + x.contents.length, 0), 0);
 
   useEffect(() => {
     if (!c) return;
@@ -76,9 +77,23 @@ export default function CourseDetailsPage() {
         <Icon name="chevronRight" size={14} className="crumbs__sep" />
         <span className="crumbs__current" aria-current="page">{c.title}</span>
       </nav>
+      <header className="course-hero">
+        <span className="course-hero__subject">{c.subject}</span>
+        <h1 className="course-hero__title">{c.title}</h1>
+        <div className="course-hero__teacher">
+          {c.teacher.photoUrl
+            ? <img src={fileUrl(c.teacher.photoUrl)} alt="" className="course-card__avatar" />
+            : <span className="course-card__avatar course-card__avatar--initial" aria-hidden="true">{(c.teacher.name || '?').trim().charAt(0).toUpperCase()}</span>}
+          <span>{c.teacher.name}</span>
+        </div>
+        <ul className="course-hero__facts">
+          <li><Icon name="globe" size={16} /> {t(`courses.lang.${c.language}`)}</li>
+          <li><Icon name="video" size={16} /> {lessonCount} {t('courses.lessons')}</li>
+          {c.durationText && <li><Icon name="clock" size={16} /> {c.durationText}</li>}
+          <li><Icon name="check" size={16} /> {t('home.freeDemo')}</li>
+        </ul>
+      </header>
       <div className="course-details__main stack">
-        <p className="muted">{c.subject} · {t(`courses.lang.${c.language}`)}{c.durationText ? ` · ${c.durationText}` : ''}</p>
-        <h1>{c.title}</h1>
         <div className="grid grid--2">
           {c.demoVideos.map((v, i) => (
             <figure key={v.url} className="demo-video">

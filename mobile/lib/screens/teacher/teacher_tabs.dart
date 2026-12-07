@@ -13,6 +13,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../presentation/providers/teacher_providers.dart';
 import '../../presentation/viewModels/teacher_viewmodels.dart';
 import '../../widgets/app_widgets.dart';
+import '../../widgets/motion.dart';
 import '../../widgets/skeleton.dart';
 import '../live/live_room_screen.dart';
 import '../student/widgets/common.dart' show externalOpenerProvider;
@@ -128,9 +129,29 @@ class _DashboardTabState extends ConsumerState<DashboardTab> {
       return ListView(
         padding: const EdgeInsets.all(AppTokens.spaceS4),
         children: [
-          Text(DateFormat.yMMMMEEEEd(Localizations.localeOf(context).toString()).format(DateTime.now()), style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: AppTokens.spaceS3),
-          AppButton(label: l.tDScheduleClass, icon: Icons.videocam_rounded, expand: true, onPressed: () => _push(context, const LiveClassFormScreen())),
+          // Hero: today's date and the teacher's main action, on navy like the student home.
+          FadeSlideIn(
+            child: Container(
+              padding: const EdgeInsets.all(AppTokens.spaceS4),
+              decoration: BoxDecoration(
+                color: AppTokens.brandNavy,
+                borderRadius: BorderRadius.circular(AppTokens.radiusLg + 12),
+                boxShadow: const [BoxShadow(color: AppTokens.shadow, blurRadius: 24, offset: Offset(0, 10))],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(children: [
+                    const Icon(Icons.calendar_today_rounded, size: 16, color: AppTokens.brandOrange),
+                    const SizedBox(width: 6),
+                    Expanded(child: Text(DateFormat.yMMMMEEEEd(Localizations.localeOf(context).toString()).format(DateTime.now()), style: const TextStyle(color: AppTokens.navText, fontSize: AppTokens.textBase, fontWeight: FontWeight.w700))),
+                  ]),
+                  const SizedBox(height: AppTokens.spaceS3),
+                  AppButton(label: l.tDScheduleClass, icon: Icons.videocam_rounded, expand: true, onPressed: () => _push(context, const LiveClassFormScreen())),
+                ],
+              ),
+            ),
+          ),
           const SizedBox(height: AppTokens.spaceS3),
           if (d.profileDone != null && d.hasCourse != null && !(d.profileDone! && d.hasCourse!)) ...[
             _SetupCard(steps: [
@@ -404,6 +425,9 @@ class _RequestsTabState extends ConsumerState<RequestsTab> {
     final l = AppLocalizations.of(context);
     final s = ref.watch(requestsProvider);
     if (s.loading && s.demos.isEmpty && s.enrollments.isEmpty) return const Center(child: CircularProgressIndicator());
+    // App-bar search: matches name, mobile or course.
+    final needle = (ref.watch(studentSearchProvider) ?? '').trim().toLowerCase();
+    bool hit(String a, String b, String c) => needle.isEmpty || '$a $b $c'.toLowerCase().contains(needle);
     return DefaultTabController(
       length: 2,
       child: Column(
@@ -420,7 +444,7 @@ class _RequestsTabState extends ConsumerState<RequestsTab> {
                         padding: const EdgeInsets.all(AppTokens.spaceS3),
                         children: [
                           _filterRow<DemoRequest>(l, s.demos, (x) => x.status, _demoFilter, (v) => setState(() => _demoFilter = v), const ['', 'pending', 'scheduled', 'completed', 'rejected']),
-                          for (final r in s.demos.where((x) => _demoFilter.isEmpty || x.status == _demoFilter))
+                          for (final r in s.demos.where((x) => (_demoFilter.isEmpty || x.status == _demoFilter) && hit(x.name, x.mobile, x.courseTitle)))
                             _RequestCard(
                               name: r.name,
                               subtitle: r.courseTitle,
@@ -453,7 +477,7 @@ class _RequestsTabState extends ConsumerState<RequestsTab> {
                         padding: const EdgeInsets.all(AppTokens.spaceS3),
                         children: [
                           _filterRow<EnrollmentRequest>(l, s.enrollments, (x) => x.status, _enrollFilter, (v) => setState(() => _enrollFilter = v), const ['', 'pending', 'approved', 'rejected']),
-                          for (final e in s.enrollments.where((x) => _enrollFilter.isEmpty || x.status == _enrollFilter))
+                          for (final e in s.enrollments.where((x) => (_enrollFilter.isEmpty || x.status == _enrollFilter) && hit(x.studentName, x.studentMobile, x.courseTitle)))
                             _RequestCard(
                               name: e.studentName,
                               subtitle: e.courseTitle,
@@ -1020,7 +1044,8 @@ class _ClassesTabState extends ConsumerState<ClassesTab> {
         return !d.isBefore(r.start) && !d.isAfter(r.end);
       }
 
-      final list = all.where((c) => (filter == null || c.courseId == filter) && inRange(c)).toList();
+      final needle = (ref.watch(studentSearchProvider) ?? '').trim().toLowerCase(); // app-bar search: topic or course
+      final list = all.where((c) => (filter == null || c.courseId == filter) && inRange(c) && (needle.isEmpty || '${c.topic} ${c.courseTitle}'.toLowerCase().contains(needle))).toList();
       // One card for a class, shared by this list and the calendar page.
       Widget card(LiveClass c) => _ClassCard(
             c: c,
@@ -1344,7 +1369,12 @@ class _StatTile extends StatelessWidget {
                   child: Icon(icon, size: 20, color: highlight ? AppTokens.actionPrimaryText : AppTokens.text),
                 ),
                 const Spacer(),
-                Text('$value', style: const TextStyle(color: AppTokens.heading, fontSize: AppTokens.textXl, fontWeight: FontWeight.w800, height: 1.1)),
+                TweenAnimationBuilder<double>(
+                  tween: Tween(end: value.toDouble()),
+                  duration: const Duration(milliseconds: 600),
+                  curve: Curves.easeOutCubic,
+                  builder: (_, v, _) => Text('${v.round()}', style: const TextStyle(color: AppTokens.heading, fontSize: AppTokens.textXl, fontWeight: FontWeight.w800, height: 1.1)),
+                ),
               ],
             ),
             const SizedBox(height: AppTokens.spaceS3),

@@ -1,7 +1,7 @@
-import 'dart:typed_data';
 import 'dart:async';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 
 import '../session/session.dart';
 import '../storage/token_storage.dart';
@@ -98,7 +98,8 @@ class ApiClient {
           if (session.current.accessToken != null) 'Authorization': 'Bearer ${session.current.accessToken}',
         }),
       );
-    } on DioException {
+    } on DioException catch (e) {
+      if (kDebugMode) debugPrint('NETWORK ERROR ${e.type} ${e.requestOptions.uri}: ${e.error ?? e.message}');
       throw const ApiException(0, "You're offline. Check your connection and try again.", 'NETWORK');
     }
     final json = res.data is Map<String, dynamic> ? res.data as Map<String, dynamic> : <String, dynamic>{};

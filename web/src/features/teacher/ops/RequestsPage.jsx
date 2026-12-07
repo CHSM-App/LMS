@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { api } from '../../../api/client';
 import { LiveKitDialog } from '../../live/LiveKitDialog';
 import { Button, Input, Modal, PageHeader, Select, StatusBadge, Table, Textarea, useToast } from '../../../components';
+import { Icon } from '../../../components/Icon';
 import { formatDateTime, todayISO } from '../../../utils/format';
 
 const initialsOf = (name = '') => name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase() || '?';
@@ -20,6 +21,8 @@ function Person({ name, mobile, education, message }) {
     </div>
   );
 }
+
+const TILE_ICON = { pending: 'clock', scheduled: 'calendar', completed: 'checkCircle', approved: 'checkCircle', rejected: 'cancel' };
 
 const toLocalInput = (iso) => (iso ? new Date(new Date(iso).getTime() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '');
 
@@ -78,7 +81,7 @@ function StartDemoButton({ request }) {
   });
   return (
     <>
-      <Button size="sm" loading={m.isPending} onClick={() => m.mutate()}>{t('requests.startDemo')}</Button>
+      <Button size="sm" loading={m.isPending} onClick={() => m.mutate()}><Icon name="play" size={14} /> {t('requests.startDemo')}</Button>
       {error && <p className="field__error" role="alert">{error}</p>}
       <LiveKitDialog livekit={room} failed={roomFailed} host title={request.course.title}
         onClose={() => { setRoom(null); setRoomFailed(false); }} onFailed={(err) => { setRoom(null); setRoomFailed((err && err.message) || true); }} />
@@ -198,8 +201,8 @@ export default function RequestsPage() {
 
   const demoColumns = [
     { key: 'name', header: t('requests.student'), sortValue: (r) => (r.name || (r.student && r.student.name) || '').toLowerCase(), render: (r) => <Person name={r.name} mobile={r.mobile} education={r.education} message={r.message} /> },
-    { key: 'course', header: t('nav.courses'), sortValue: (r) => r.course.title, render: (r) => <span className="cell-course">{r.course.title}</span> },
-    { key: 'scheduledAt', header: t('requests.when'), sortValue: (r) => r.scheduledAt && new Date(r.scheduledAt).getTime(), render: (r) => (r.scheduledAt ? <span className="nowrap">{formatDateTime(r.scheduledAt, i18n.language)}</span> : <span className="muted">—</span>) },
+    { key: 'course', header: t('nav.courses'), sortValue: (r) => r.course.title, render: (r) => <span className="cell-course cell-ico"><Icon name="book" size={16} />{r.course.title}</span> },
+    { key: 'scheduledAt', header: t('requests.when'), sortValue: (r) => r.scheduledAt && new Date(r.scheduledAt).getTime(), render: (r) => (r.scheduledAt ? <span className="nowrap cell-ico"><Icon name="calendar" size={16} />{formatDateTime(r.scheduledAt, i18n.language)}</span> : <span className="muted">—</span>) },
     {
       key: 'status', header: t('common.status'), sortValue: (r) => r.status,
       render: (r) => (
@@ -210,13 +213,13 @@ export default function RequestsPage() {
       ),
     },
     {
-      key: 'actions', header: t('common.actions'), align: 'right',
+      key: 'actions', header: '', align: 'right',
       render: (r) => (['pending', 'scheduled'].includes(r.status) ? (
-        <div className="row-actions">
-          <Button variant="compact" size="sm" onClick={() => setDialog({ kind: 'schedule', item: r })}>{r.status === 'pending' ? t('requests.schedule') : t('requests.reschedule')}</Button>
+        <div className="row-actions row-actions--one">
+          <Button variant="compact" size="sm" onClick={() => setDialog({ kind: 'schedule', item: r })}><Icon name="clock" size={14} /> {r.status === 'pending' ? t('requests.schedule') : t('requests.reschedule')}</Button>
           {r.status === 'scheduled' && <StartDemoButton request={r} />}
           {r.status === 'scheduled' && <Button variant="ghost" size="sm" onClick={() => act.mutate({ path: `/teacher/demo-requests/${r.id}/complete` })}>{t('requests.markDone')}</Button>}
-          <Button variant="ghost" size="sm" onClick={() => setDialog({ kind: 'rejectDemo', item: r })}>{t('teacherRequests.reject')}</Button>
+          <Button variant="ghost" size="sm" onClick={() => setDialog({ kind: 'rejectDemo', item: r })}>{t('requests.markRejected')}</Button>
         </div>
       ) : '—'),
     },
@@ -244,8 +247,8 @@ export default function RequestsPage() {
       <div className="req">
         <div className="req-toolbar">
           <div className="req-tabs" role="tablist">
-            <button type="button" role="tab" className="req-tabs__tab" aria-selected={tab === 'demo'} onClick={() => { setTab('demo'); setStatus(''); }}>{t('requests.demoTab')}</button>
-            <button type="button" role="tab" className="req-tabs__tab" aria-selected={tab === 'enroll'} onClick={() => { setTab('enroll'); setStatus(''); }}>{t('requests.enrollTab')}</button>
+            <button type="button" role="tab" className="req-tabs__tab" aria-selected={tab === 'demo'} onClick={() => { setTab('demo'); setStatus(''); }}><Icon name="video" size={16} />{t('requests.demoTab')}</button>
+            <button type="button" role="tab" className="req-tabs__tab" aria-selected={tab === 'enroll'} onClick={() => { setTab('enroll'); setStatus(''); }}><Icon name="users" size={16} />{t('requests.enrollTab')}</button>
           </div>
         </div>
         <div className="req-tiles" role="group" aria-label={t('common.status')}>
@@ -254,8 +257,12 @@ export default function RequestsPage() {
             const count = all ? (s ? all.filter((r) => r.status === s).length : all.length) : null;
             return (
               <button key={s || 'all'} type="button" className={`req-tile req-tile--${s || 'all'}`} aria-pressed={status === s} onClick={() => setStatus(s)}>
-                <span className="req-tile__count">{count ?? '–'}</span>
-                <span className="req-tile__label">{s ? t(`status.${s}`) : t('common.all')}</span>
+                <span className="req-tile__icon"><Icon name={TILE_ICON[s] || 'inbox'} size={20} /></span>
+                <span className="req-tile__text">
+                  <span className="req-tile__count">{count ?? '–'}</span>
+                  <span className="req-tile__label">{s ? t(`status.${s}`) : t('common.all')}</span>
+                </span>
+                <Icon name="chevronRight" size={16} className="req-tile__go" />
               </button>
             );
           })}

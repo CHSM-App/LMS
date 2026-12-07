@@ -470,6 +470,9 @@ class AppLocalizationsMr extends AppLocalizations {
   String get sNoExams => 'अद्याप परीक्षा नाहीत';
 
   @override
+  String get sSearchExams => 'परीक्षा शोधा';
+
+  @override
   String get sExamsTodo => 'द्यायच्या';
 
   @override

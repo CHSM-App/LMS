@@ -20,8 +20,8 @@
 }
 .shell__link .icon { flex: none; opacity: .85; }
 .shell__link:hover { color: var(--color-nav-text); background: var(--color-nav-active-bg); }
-.shell__link--active { color: var(--color-nav-text); background: var(--color-nav-active-bg); font-weight: var(--font-weight-semibold); box-shadow: inset 3px 0 0 var(--color-brand-orange); }
-.shell__link--active .icon { opacity: 1; color: var(--color-brand-orange); }
+.shell__link--active { color: var(--color-brand-white); background: var(--color-brand-orange); font-weight: var(--font-weight-semibold); box-shadow: var(--shadow-raised); }
+.shell__link--active .icon { opacity: 1; color: var(--color-brand-white); }
 .shell__link:focus-visible { outline-color: var(--color-nav-active); box-shadow: none; }
 .shell__sidebar-foot { margin-top: auto; padding: var(--space-4) var(--space-3); display: flex; flex-direction: column; gap: 2px; border-top: 1px solid var(--color-nav-active-bg); }
 .shell__me { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3) var(--space-3); }
@@ -222,3 +222,12 @@
 .demo-page__card h1 { font-size: var(--text-xl); margin: var(--space-3) 0 var(--space-2); }
 .demo-page__card p { margin-bottom: var(--space-4); }
 .demo-page__badge { display: inline-block; padding: var(--space-1) var(--space-3); border-radius: 999px; font-size: var(--text-sm); font-weight: 600; background: var(--color-bg-section); color: var(--color-text-secondary); }
+/* Profile menu (top bar) */
+.umenu { position: relative; }
+.umenu__btn { background: transparent; border-top: 0; border-right: 0; border-bottom: 0; cursor: pointer; font: inherit; color: inherit; }
+.umenu__list { position: absolute; z-index: 40; top: calc(100% + var(--space-2)); right: 0; min-width: 220px; padding: var(--space-2); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-raised); }
+.umenu__head { display: flex; flex-direction: column; padding: var(--space-2) var(--space-3) var(--space-3); margin-bottom: var(--space-1); border-bottom: 1px solid var(--color-divider); font-size: var(--text-sm); }
+.umenu__head span { color: var(--color-text-secondary); font-size: var(--text-xs); }
+.umenu__item { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: var(--size-tap-target); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-md); background: transparent; font: inherit; font-size: var(--text-sm); color: var(--color-text); text-decoration: none; cursor: pointer; text-align: left; }
+.umenu__item:hover { background: var(--color-hover-bg); }
+.umenu__item--danger { color: var(--color-error-text); }

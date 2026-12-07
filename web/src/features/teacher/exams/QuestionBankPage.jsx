@@ -69,28 +69,31 @@ export default function QuestionBankPage() {
       {moduleId && q.data && q.data.data.length === 0 && <EmptyState title={t('questions.empty')} action={{ label: t('questions.add'), onClick: () => setEditing({}) }} />}
       <div className="stack">
         {q.data?.data.map((x, i) => (
-          <Card key={x.id}>
-            <div className="row row--between">
-              <span className="row">
-                <strong>{i + 1}.</strong>
-                <span className="badge badge--neutral">{t(`questions.types.${x.type}`)}</span>
-                <span className="badge badge--neutral">{t(`questions.levels.${x.difficulty}`)}</span>
-                <span className="muted">{t('questions.marksShort', { marks: x.marks, neg: x.negativeMarks })}</span>
-                {x.isArchived && <StatusBadge status="archived" />}
-              </span>
+          <article key={x.id} className="qcard">
+            <div className="qcard__head">
+              <span className="qcard__no">{i + 1}</span>
+              <span className="badge badge--info">{t(`questions.types.${x.type}`)}</span>
+              <span className="badge badge--neutral">{t(`questions.levels.${x.difficulty}`)}</span>
+              <span className="muted">{t('questions.marksShort', { marks: x.marks, neg: x.negativeMarks })}</span>
+              {x.isArchived && <StatusBadge status="archived" />}
               {!x.isArchived && (
-                <span className="row">
+                <span className="qcard__actions">
                   <Button variant="ghost" size="sm" onClick={() => setEditing(x)}>{t('common.edit')}</Button>
                   <Button variant="ghost" size="sm" onClick={() => remove.mutate(x.id)}>{t('common.delete')}</Button>
                 </span>
               )}
             </div>
-            <p>{x.text}</p>
+            <p className="qcard__text">{x.text}</p>
             {x.options.length > 0 && (
-              <ul>{x.options.map((o) => <li key={o.id}>{o.isCorrect ? <strong>✓ {o.text}</strong> : o.text}</li>)}</ul>
+              <ul className="qcard__opts">{x.options.map((o, k) => (
+                <li key={o.id} className={`qcard__opt${o.isCorrect ? ' qcard__opt--ok' : ''}`}>
+                  <span className="qcard__letter">{String.fromCharCode(65 + k)}</span>
+                  <span>{o.isCorrect ? <strong>✓ {o.text}</strong> : o.text}</span>
+                </li>
+              ))}</ul>
             )}
             {x.acceptedAnswers.length > 0 && <p className="muted">{t('questions.acceptedShort', { list: x.acceptedAnswers.join(', ') })}</p>}
-          </Card>
+          </article>
         ))}
       </div>
       <Modal open={!!editing} size="lg" title={editing && editing.id ? t('questions.edit') : t('questions.add')} onClose={() => setEditing(null)}>

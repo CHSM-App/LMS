@@ -469,6 +469,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sNoExams => 'No exams yet';
 
   @override
+  String get sSearchExams => 'Search exams';
+
+  @override
   String get sExamsTodo => 'To do';
 
   @override

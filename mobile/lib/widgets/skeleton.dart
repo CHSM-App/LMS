@@ -17,7 +17,7 @@ class SkeletonBar extends StatelessWidget {
       );
 }
 
-/// Pulses its child softly; the animation stops when the real content replaces it.
+/// Sweeps a soft highlight across its child; the animation stops when the real content replaces it.
 class Pulse extends StatefulWidget {
   const Pulse({super.key, required this.child});
 
@@ -28,7 +28,7 @@ class Pulse extends StatefulWidget {
 }
 
 class _PulseState extends State<Pulse> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))..repeat(reverse: true);
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400))..repeat();
 
   @override
   void dispose() {
@@ -37,10 +37,28 @@ class _PulseState extends State<Pulse> with SingleTickerProviderStateMixin {
   }
 
   @override
-  Widget build(BuildContext context) => FadeTransition(
-        opacity: Tween<double>(begin: 0.45, end: 1).animate(CurvedAnimation(parent: _c, curve: Curves.easeInOut)),
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: _c,
         child: widget.child,
+        builder: (_, c) => ShaderMask(
+          blendMode: BlendMode.srcATop,
+          shaderCallback: (r) => LinearGradient(
+            colors: [AppTokens.brandWhite.withValues(alpha: 0), AppTokens.brandWhite.withValues(alpha: 0.75), AppTokens.brandWhite.withValues(alpha: 0)],
+            stops: const [0.3, 0.5, 0.7],
+            transform: _Slide(_c.value),
+          ).createShader(r),
+          child: c,
+        ),
       );
+}
+
+/// Moves the highlight from fully left of the box to fully right of it.
+class _Slide extends GradientTransform {
+  const _Slide(this.t);
+  final double t;
+
+  @override
+  Matrix4? transform(Rect bounds, {TextDirection? textDirection}) => Matrix4.translationValues(bounds.width * (t * 2 - 1), 0, 0);
 }
 
 /// Placeholder rows for any list screen: a rounded square, two text lines and a short one.
@@ -59,8 +77,14 @@ class ListSkeleton extends StatelessWidget {
         child: Column(
           children: [
             for (var i = 0; i < rows; i++)
-              Padding(
-                padding: const EdgeInsets.only(bottom: AppTokens.spaceS4),
+              Container(
+                margin: const EdgeInsets.only(bottom: AppTokens.spaceS3),
+                padding: const EdgeInsets.all(AppTokens.spaceS3),
+                decoration: BoxDecoration(
+                  color: AppTokens.surface,
+                  borderRadius: BorderRadius.circular(AppTokens.radiusLg + 4),
+                  boxShadow: const [BoxShadow(color: AppTokens.shadow, blurRadius: 12, offset: Offset(0, 4))],
+                ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

@@ -180,7 +180,7 @@ test('student dashboard: continue where you left off, with the next lesson; each
     upcomingLiveClasses: [], requests: [],
   });
   wrap(<StudentDashboard />, { path: '/student', user: { role: 'student', name: 'Rohan' } });
-  const hero = await screen.findByRole('region', { name: 'Continue where you left off' });
+  const hero = await screen.findByRole('region', { name: 'Continuing Course' });
   expect(within(hero).getByRole('heading', { name: 'HTML for Beginners' })).toBeInTheDocument();
   expect(within(hero).getByText('Next: Headings and links')).toBeInTheDocument();
   expect(within(hero).getByRole('link', { name: 'Continue' })).toHaveAttribute('href', '/student/courses/7?lesson=71');

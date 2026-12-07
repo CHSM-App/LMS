@@ -5,12 +5,13 @@ import { useTranslation } from 'react-i18next';
 import { api, fileUrl } from '../../api/client';
 import { useAuth } from '../../app/AuthProvider';
 import { BackLink, Banner, Button, Card, EmptyState, FileUpload, Input, PageHeader, ProgressBar, Select, Spinner, StatusBadge, Table, Textarea, useToast } from '../../components';
-import { formatDate, formatDateTime, formatLongDay, formatRelativeDay } from '../../utils/format';
+import { formatDate, formatDateTime, formatLongDay, formatRelativeDay, formatTime } from '../../utils/format';
 import { LiveStageBadge } from '../../components/LiveStageBadge';
 import { markLanguageChosen } from '../../i18n/preference';
 import { Icon } from '../../components/Icon';
 import { CourseCard } from '../public/CourseCard';
 import { JoinLiveButton } from './JoinLiveButton';
+import heroArt from '../../assets/teacher-hero.png';
 
 // Join is shown only in the join window (10 min before start until the end); the API sends meetLink only then.
 function JoinOrWait({ c, className }) {
@@ -123,15 +124,14 @@ function LatestExamCard({ exam, t, lang }) {
   const canStart = !exam.closed && !exam.notOpen;
   const canRetry = exam.status === 'completed' && exam.attemptsLeft !== 0 && canStart;
   return (
-    <section className="card" aria-labelledby="dash-exam">
-      <div className="row row--between">
-        <h2 id="dash-exam" className="card__title">{t('studentDash.latestExam')}</h2>
-        <span className={`badge badge--${EXAM_TONE[state]}`}>{t(`studentExams.status.${state}`)}</span>
-      </div>
-      <p><strong>{exam.title}</strong></p>
+    <DashCard id="dash-exam" icon="clipboard" title={t('studentDash.latestExam')} badge={<span className={`badge badge--${EXAM_TONE[state]}`}>{t(`studentExams.status.${state}`)}</span>}>
+      <div className="exam-info">
+      <p className="exam-info__title">{exam.title}</p>
       <p className="muted">{[exam.course, exam.timeLimitMin ? t('studentExams.minutes', { n: exam.timeLimitMin }) : null].filter(Boolean).join(' · ')}</p>
-      {(exam.notOpen ? exam.startsAt : exam.endsAt) && <p className="muted">{exam.notOpen ? t('studentExams.opens', { date: formatDateTime(exam.startsAt, lang) }) : t('studentExams.due', { date: formatDateTime(exam.endsAt, lang) })}</p>}
+      {(exam.notOpen ? exam.startsAt : exam.endsAt) && <p className="muted">{exam.notOpen ? t('studentExams.opens', { date: formatDateTime(exam.startsAt, lang) }) + ' · ' + formatRelativeDay(exam.startsAt, lang) : t('studentExams.due', { date: formatDateTime(exam.endsAt, lang) })}</p>}
       {exam.best && <p className="muted">{t('studentExams.best', { pct: exam.best.pct })}</p>}
+      {exam.best && (() => { const pct = Math.round(Number(exam.best.pct)); return <div className={`score-ring score-ring--${pct >= 80 ? 'high' : pct >= 50 ? 'mid' : 'low'} exam-info__ring`} role="img" aria-label={`${pct}%`} style={{ '--pct': `${pct}%` }}><span className="score-ring__value">{pct}%</span></div>; })()}
+      </div>
       <div className="row">
         {exam.status !== 'completed' && canStart && (
           <Link className="btn btn--primary btn--sm" to={`/student/exams/${exam.id}/take`}><span className="btn__label">{t(exam.status === 'inProgress' ? 'studentExams.resume' : 'studentExams.start')}</span></Link>
@@ -142,7 +142,42 @@ function LatestExamCard({ exam, t, lang }) {
         {canRetry && <Link className="btn btn--primary btn--sm" to={`/student/exams/${exam.id}/take`}><span className="btn__label">{t('studentExams.start')}</span></Link>}
         <Link className="dash-side__all" to="/student/exams">{t('studentDash.allExams')}</Link>
       </div>
+    </DashCard>
+  );
+}
+
+// Dashboard panel: icon + title, optional badge and "View all →" link in the header.
+function DashCard({ id, icon, title, badge, to, linkLabel, children }) {
+  return (
+    <section className="card dash-card dash-card--tight" aria-labelledby={id}>
+      <header className="dash-card__head">
+        <h2 id={id} className="dash-card__title"><span className={`dash-card__icon dash-card__icon--${icon}`}><Icon name={icon} size={18} /></span>{title}</h2>
+        {badge}
+        {to && <Link to={to} className="dash-side__all">{linkLabel}<span aria-hidden="true"> →</span></Link>}
+      </header>
+      {children}
     </section>
+  );
+}
+
+// Latest few notifications as a timeline.
+function LatestActivity() {
+  const { t, i18n } = useTranslation();
+  const q = useQuery({ queryKey: ['notifications', 'latest'], queryFn: () => api.get('/notifications', { limit: 5 }) });
+  const items = Array.isArray(q.data?.data) ? q.data.data.slice(0, 4) : [];
+  return (
+    <DashCard id="dash-activity" icon="bell" title={t('studentDash.activity')} to={Array.isArray(q.data?.data) && q.data.data.length > 4 ? "/notifications" : null} linkLabel={t('teacherDash.viewAll')}>
+      {items.length === 0 ? <p className="muted">{t('studentDash.noActivity')}</p> : (
+        <ul className="activity">
+          {items.map((n) => (
+            <li key={n.id} className="activity__item">
+              <span className="activity__title">{n.title}</span>
+              <span className="activity__time">{formatRelativeDay(n.createdAt, i18n.language)}, {formatTime(n.createdAt, i18n.language)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </DashCard>
   );
 }
 
@@ -184,8 +219,15 @@ export function StudentDashboard() {
     );
   }
   return (
-    <div className="stack">
-      <PageHeader title={t('teacherDash.hello', { name: user ? user.name : '' })} subtitle={formatLongDay(new Date(), i18n.language)} />
+    <div className="stack dash">
+      <section className="dash-hero">
+        <div className="dash-hero__text">
+          <h1 className="dash-hero__title">{t('teacherDash.hello', { name: user ? user.name : '' })} <span aria-hidden="true">👋</span></h1>
+          <p className="dash-hero__sub">{t('studentDash.heroSub')}</p>
+          <p className="dash-hero__date"><Icon name="calendar" size={16} />{formatLongDay(new Date(), i18n.language)}</p>
+        </div>
+        <img className="dash-hero__art" src={heroArt} alt="" />
+      </section>
       <ul className="kpis kpis--3" aria-label={t('studentDash.summary')}>
         {stats.map((s) => (
           <li key={s.label} className="kpi">
@@ -195,54 +237,51 @@ export function StudentDashboard() {
           </li>
         ))}
       </ul>
-      {next && (
-        <section className="next-up" aria-label={next.lastStudiedAt ? t('studentDash.leftOff') : t('studentDash.nextUp')}>
-          <CourseThumb course={next} className="next-up__thumb" />
-          <div className="next-up__body">
-            <p className="next-up__eyebrow">{next.lastStudiedAt ? t('studentDash.leftOff') : t('studentDash.nextUp')}</p>
-            <h2 className="next-up__title">{next.title}</h2>
-            <p className="muted">{next.teacher}{next.batch ? ` · ${next.batch}` : ''}</p>
-            {next.nextLesson && <p className="next-up__lesson">{t('studentDash.nextLesson', { title: next.nextLesson.title })}</p>}
-            <ProgressBar value={next.progressPct} label={next.title} />
-            <Link className="btn btn--primary" to={courseLink(next)}><span className="btn__label">{t('studentDash.continue')}</span></Link>
-          </div>
-        </section>
-      )}
       <div className="dash-cols dash-cols--side">
         <div className="stack">
-        <section className="card dash-live" aria-labelledby="dash-live">
-          <div className="row row--between">
-            <h2 id="dash-live" className="card__title">{t('nav.liveClasses')}</h2>
-            {liveFirst.length > LIVE_ON_DASH && (
-              <Link to="/student/live-classes" className="dash-side__all">{t('studentDash.allClasses', { n: liveFirst.length })}</Link>
-            )}
+        {next && (
+          <DashCard id="dash-next" icon="play" title={t('studentDash.continuing')} to={d.myCourses.length > 1 ? "/student/courses" : null} linkLabel={t("studentDash.viewAllCourses")}>
+          <div className="next-up">
+            <CourseThumb course={next} className="next-up__thumb" />
+            <div className="next-up__body">
+              <h2 className="next-up__title">{next.title}</h2>
+              <p className="next-up__line"><Icon name="user" size={15} />{next.teacher}{next.batch ? ` | ${next.batch}` : ''}</p>
+              {liveFirst[0] && <p className="next-up__line"><Icon name="calendar" size={15} />{t('studentDash.nextClass', { date: formatDateTime(liveFirst[0].startsAt, i18n.language) })}</p>}
+              {next.nextLesson && <p className="next-up__lesson">{t('studentDash.nextLesson', { title: next.nextLesson.title })}</p>}
+              <ProgressBar value={next.progressPct} label={next.title} />
+              <Link className="btn btn--primary" to={courseLink(next)}><Icon name="play" size={16} /><span className="btn__label">{t('studentDash.continue')}</span></Link>
+            </div>
           </div>
+          </DashCard>
+        )}
+        <DashCard id="dash-live" icon="video" title={t('nav.liveClasses')} badge={liveFirst.some((c) => c.stage === 'live') && <span className="badge badge--approved">{t('studentDash.ongoing')}</span>}>
           {liveFirst.length === 0 ? (
             <div className="dash-empty"><Icon name="calendar" size={24} /><p className="muted">{t('studentDash.noClasses')}</p></div>
           ) : (
             <ul className="side-list">
               {liveFirst.slice(0, LIVE_ON_DASH).map((c) => (
                 <li key={c.id} className={`side-list__item${c.stage === 'live' ? ' side-list__item--live' : ''}`}>
+                  {c.stage === 'live' && <span className="live-art" aria-hidden="true"><Icon name="video" size={44} /><span className="live-art__tag">{t('studentDash.liveTag')}</span></span>}
                   {c.stage === 'live' && <LiveStageBadge stage="live" />}
                   <span className="side-list__title">{c.topic}</span>
-                  <span className="side-list__meta">{formatDateTime(c.startsAt, i18n.language)}</span>
-                  <JoinOrWait c={c} className={c.stage === 'live' ? 'btn btn--primary btn--sm btn--block' : 'btn btn--compact btn--sm'} />
+                  <span className="side-list__meta">{c.stage === 'live' && c.durationMin
+                    ? `${formatTime(c.startsAt, i18n.language)} – ${formatTime(new Date(new Date(c.startsAt).getTime() + c.durationMin * 60000), i18n.language)}`
+                    : formatDateTime(c.startsAt, i18n.language)}</span>
+                  <JoinOrWait c={c} className={c.stage === 'live' ? 'btn btn--primary btn--sm' : 'btn btn--compact btn--sm'} />
                 </li>
               ))}
             </ul>
           )}
-        </section>
+          {liveFirst.length > LIVE_ON_DASH && <Link to="/student/live-classes" className="dash-card__more">{t('studentDash.allClasses', { n: liveFirst.length })}<span aria-hidden="true"> →</span></Link>}
+        </DashCard>
         {d.latestExam && <LatestExamCard exam={d.latestExam} t={t} lang={i18n.language} />}
         </div>
-        <section className="card dash-courses" aria-labelledby="dash-courses">
-          <div className="row row--between">
-            <h2 id="dash-courses" className="card__title">{t('nav.myCourses')}</h2>
-            {d.myCourses.length > COURSES_ON_DASH && (
-              <Link to="/student/courses" className="dash-side__all">{t('studentDash.allCourses', { n: d.myCourses.length })}</Link>
-            )}
-          </div>
+        <div className="stack">
+        <DashCard id="dash-courses" icon="book" title={t('nav.myCourses')} to={d.myCourses.length > COURSES_ON_DASH ? "/student/courses" : null} linkLabel={t("studentDash.allCourses", { n: d.myCourses.length })}>
           <MyCourseCards courses={d.myCourses.slice(0, COURSES_ON_DASH)} compact />
-        </section>
+        </DashCard>
+        <LatestActivity />
+        </div>
       </div>
       {requestsCard}
     </div>

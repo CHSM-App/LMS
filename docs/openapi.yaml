@@ -1016,7 +1016,7 @@ paths:
       tags: [teacher-ops]
       security: [{ bearerAuth: [] }]
       responses:
-        '200': { description: 'pendingDemoRequests, pendingEnrollments, openDoubts, activeStudents, todaysClasses (each with id, topic, startsAt, durationMin, meetLink, status, course, batch), setup: { profileDone (bio filled), hasCourse (at least one published course) } for the Get started checklist' }
+        '200': { description: 'pendingDemoRequests, pendingEnrollments, openDoubts, activeStudents, recentRequests (latest 5 pending, newest first: type demo|enrollment, id, name, course, createdAt), todaysClasses (each with id, topic, startsAt, durationMin, meetLink, status, course, batch), setup: { profileDone (bio filled), hasCourse (at least one published course) } for the Get started checklist' }
   /teacher/demo-requests:
     get:
       tags: [teacher-ops]

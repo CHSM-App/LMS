@@ -25,6 +25,8 @@ import 'package:lms_app/screens/student/offline_player_screen.dart';
 import 'package:lms_app/screens/student/result_screen.dart';
 import 'package:lms_app/screens/student/widgets/common.dart';
 import 'package:lms_app/screens/student/student_exams_screen.dart';
+import 'package:lms_app/screens/student/student_home_screen.dart';
+import 'package:lms_app/screens/student/student_search.dart';
 import 'package:lms_app/screens/student/student_more_screens.dart';
 import 'package:lms_app/widgets/app_widgets.dart';
 
@@ -421,6 +423,90 @@ void homeAndOnboardingTests() {
     expect(find.text('See all'), findsOneWidget);
   });
 
+  testWidgets('exams tab: the app-bar search filters exams (not courses); Classes has no search icon', (tester) async {
+    tester.view.physicalSize = const Size(800, 3000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final repo = FakeStudentRepo()
+      ..examCards = const [
+        ExamCard(id: 1, title: 'Algebra Basics', category: 'unit_test_1', mode: 'mock', attemptsLeft: 2),
+        ExamCard(id: 2, title: 'Geometry Quiz', category: 'unit_test_2', mode: 'mock', attemptsLeft: 2),
+      ];
+    await tester.pumpWidget(app(const StudentHomeScreen(), overrides: [
+      studentRepositoryProvider.overrideWithValue(repo),
+      publicRepositoryProvider.overrideWithValue(FakePublicRepo()),
+      offlineSyncProvider.overrideWith((ref) => OfflineSync(network: FakeNetwork(), renew: () async => const [], syncProgress: () async => 0, onRemoved: (_) {})),
+    ]));
+    await tester.pumpAndSettle();
+    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Exams')));
+    await tester.pumpAndSettle();
+    expect(find.text('Algebra Basics'), findsOneWidget);
+    expect(find.text('Geometry Quiz'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Search exams'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextField, 'Search exams'), findsOneWidget, reason: 'the hint names what is searched');
+    expect(find.byIcon(Icons.notifications_none_rounded), findsOneWidget, reason: 'the bell stays visible while searching');
+    expect(find.byType(StudentSearchResults), findsNothing, reason: 'no course results on the Exams tab');
+
+    await tester.enterText(find.byType(TextField), 'geo');
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
+    expect(find.text('Algebra Basics'), findsNothing);
+    expect(find.text('Geometry Quiz'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'zzz');
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
+    expect(find.text('No exams yet'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.close_rounded));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
+    expect(find.text('Algebra Basics'), findsOneWidget);
+
+    // Changing tab closes the search; Classes has no search icon.
+    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Classes')));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsNothing);
+    expect(find.byTooltip('Search courses'), findsNothing);
+  });
+
+  testWidgets('Courses tab: the app-bar search icon opens the field in the app bar, typing lists matching courses, Back closes it', (tester) async {
+    Finder inResults(String t) => find.descendant(of: find.byType(StudentSearchResults), matching: find.text(t));
+    tester.view.physicalSize = const Size(800, 3000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(app(const StudentHomeScreen(), overrides: [
+      studentRepositoryProvider.overrideWithValue(FakeStudentRepo()),
+      publicRepositoryProvider.overrideWithValue(FakePublicRepo()),
+      offlineSyncProvider.overrideWith((ref) => OfflineSync(network: FakeNetwork(), renew: () async => const [], syncProgress: () async => 0, onRemoved: (_) {})),
+    ]));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Search courses'), findsNothing, reason: 'Home has no search icon');
+    await tester.tap(find.descendant(of: find.byType(NavigationBar), matching: find.text('Courses')));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Search courses'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+
+    await tester.tap(find.byTooltip('Search courses'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(TextField, 'Search courses'), findsOneWidget);
+    expect(inResults('Maths 10th'), findsOneWidget, reason: 'the catalogue is listed before anything is typed');
+    expect(inResults('Science 10th'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), 'sci');
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
+    expect(inResults('Maths 10th'), findsNothing);
+    expect(inResults('Science 10th'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.close_rounded));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsNothing);
+    expect(find.byTooltip('Search courses'), findsOneWidget);
+  });
+
   testWidgets('dashboard order matches the website: live classes, then the latest exam on its own, then my courses', (tester) async {
     tester.view.physicalSize = const Size(800, 3000);
     tester.view.devicePixelRatio = 1;
@@ -442,9 +528,10 @@ void homeAndOnboardingTests() {
     ]));
     await tester.pumpAndSettle();
 
-    final liveY = tester.getTopLeft(find.text('Live classes')).dy;
+    // The stat tiles above reuse these two labels, so the section headers are the last match.
+    final liveY = tester.getTopLeft(find.text('Live classes').last).dy;
     final examY = tester.getTopLeft(find.text('Latest exam')).dy;
-    final coursesY = tester.getTopLeft(find.text('My courses')).dy;
+    final coursesY = tester.getTopLeft(find.text('My courses').last).dy;
     expect(liveY < examY && examY < coursesY, isTrue, reason: 'live < exam < courses');
     // The class that is running now is listed first.
     expect(tester.getTopLeft(find.text('Doubt class')).dy < tester.getTopLeft(find.text('Fractions revision')).dy, isTrue);

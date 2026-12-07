@@ -3,7 +3,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../../api/client';
 import { Button, Input, Modal, PageHeader, Select, StatusBadge, Table, useToast } from '../../../components';
+import { Pager } from '../../../components/Pager';
 import { formatDateTime } from '../../../utils/format';
+
+const PAGE_SIZE = 10;
 import { useCourseModules } from '../exams/useCourseModules';
 import { AttendanceSheet } from './AttendanceSheet';
 import { MeetLinkAction } from './MeetLinkAction';
@@ -61,6 +64,7 @@ export default function LiveClassesPage() {
   const qc = useQueryClient();
   const toast = useToast();
   const [courseId, setCourseId] = useState('');
+  const [page, setPage] = useState(1);
   const [dialog, setDialog] = useState(null);
   const { courses } = useCourseModules('');
   const list = useQuery({ queryKey: ['teacher', 'live', courseId], queryFn: () => api.get('/teacher/live-classes', { course: courseId || undefined }) });
@@ -75,9 +79,9 @@ export default function LiveClassesPage() {
     { key: 'batch', header: t('nav.batches'), sortValue: (r) => (r.batch ? r.batch.name : ''), render: (r) => <span className="req-batch">{r.batch ? r.batch.name : t('liveClasses.allBatches')}</span> },
     { key: 'startsAt', header: t('requests.when'), sortValue: (r) => new Date(r.startsAt).getTime(), render: (r) => <span className="nowrap">{formatDateTime(r.startsAt, i18n.language)}</span> },
     { key: 'status', header: t('common.status'), sortValue: (r) => r.status, render: (r) => <StatusBadge status={r.status} /> },
-    { key: 'meet', header: 'Meet', render: (r) => <MeetLinkAction liveClass={r} onSaved={refresh} /> },
+    { key: 'meet', header: '', label: 'Meet', render: (r) => <MeetLinkAction liveClass={r} onSaved={refresh} /> },
     {
-      key: 'a', header: t('common.actions'), align: 'right',
+      key: 'a', header: '', align: 'right',
       render: (r) => (
         <div className="row-actions">
           <Button variant="compact" size="sm" onClick={() => setDialog({ kind: 'attendance', item: r })}>{t('nav.attendance')}</Button>
@@ -92,9 +96,11 @@ export default function LiveClassesPage() {
       <PageHeader title={t('nav.liveClasses')} subtitle={t('liveClasses.subtitle')} actions={<Button onClick={() => setDialog({ kind: 'edit' })}>{t('liveClasses.add')}</Button>} />
       <div className="req req--plain req--live">
         <div className="req-filters">
-          <FilterMenu label={t('nav.courses')} value={courseId} onChange={setCourseId} options={courses.map((c) => ({ value: String(c.id), label: c.title }))} />
+          <FilterMenu label={t('nav.courses')} value={courseId} onChange={(v) => { setCourseId(v); setPage(1); }} options={courses.map((c) => ({ value: String(c.id), label: c.title }))} />
         </div>
-        <Table columns={columns} rows={list.data?.data} loading={list.isLoading} error={list.error?.message} onRetry={list.refetch} empty={t('liveClasses.empty')} />
+        {/* shortcut: client-side paging of the full list, move to API paging if a teacher has hundreds of classes */}
+        <Table columns={columns} rows={list.data?.data?.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)} loading={list.isLoading} error={list.error?.message} onRetry={list.refetch} empty={t('liveClasses.empty')} />
+        <Pager pagination={{ page, limit: PAGE_SIZE, total: list.data?.data?.length || 0 }} onPage={setPage} />
       </div>
       {dialog?.kind === 'edit' && <ClassDialog item={dialog.item} courses={courses} onClose={() => setDialog(null)} onDone={refresh} />}
       <Modal open={dialog?.kind === 'attendance'} size="lg" title={dialog?.item ? t('attendance.title', { topic: dialog.item.topic }) : ''} onClose={() => setDialog(null)}>

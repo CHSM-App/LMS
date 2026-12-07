@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../core/theme/app_tokens.g.dart';
 
-enum AppButtonVariant { primary, compact, secondary, danger, ghost }
+enum AppButtonVariant { primary, compact, secondary, danger, ghost, dark }
 
 /// Primary = orange + white bold label >= 19px (AA large text). Same rules as the web Button.
 class AppButton extends StatelessWidget {
@@ -37,6 +37,8 @@ class AppButton extends StatelessWidget {
       AppButtonVariant.secondary => (AppTokens.surface, AppTokens.text, const BorderSide(color: AppTokens.inputBorder, width: 1.5), AppTokens.textBase),
       AppButtonVariant.danger => (AppTokens.error, AppTokens.textOnError, BorderSide.none, AppTokens.textBase),
       AppButtonVariant.ghost => (AppTokens.surface.withValues(alpha: 0), AppTokens.text, BorderSide.none, AppTokens.textBase),
+      // Solid navy: the premium secondary action (View result), strong but calmer than orange.
+      AppButtonVariant.dark => (AppTokens.brandNavy, AppTokens.brandWhite, BorderSide.none, AppTokens.textBase),
     };
     final child = Row(
       mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
@@ -62,7 +64,9 @@ class AppButton extends StatelessWidget {
     return Semantics(
       button: true,
       enabled: enabled,
-      child: SizedBox(
+      child: _PressScale(
+        enabled: enabled,
+        child: SizedBox(
         width: expand ? double.infinity : null,
         child: TextButton(
           onPressed: enabled ? onPressed : null,
@@ -76,7 +80,39 @@ class AppButton extends StatelessWidget {
           ),
           child: child,
         ),
+        ),
       ),
+    );
+  }
+}
+
+/// Presses in slightly and gives a light tap, so buttons feel physical.
+class _PressScale extends StatefulWidget {
+  const _PressScale({required this.enabled, required this.child});
+  final bool enabled;
+  final Widget child;
+
+  @override
+  State<_PressScale> createState() => _PressScaleState();
+}
+
+class _PressScaleState extends State<_PressScale> {
+  bool _down = false;
+
+  void _set(bool v) {
+    if (widget.enabled && _down != v) setState(() => _down = v);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Listener(
+      onPointerDown: (_) {
+        if (widget.enabled) HapticFeedback.selectionClick();
+        _set(true);
+      },
+      onPointerUp: (_) => _set(false),
+      onPointerCancel: (_) => _set(false),
+      child: AnimatedScale(scale: _down ? 0.97 : 1, duration: const Duration(milliseconds: 90), curve: Curves.easeOut, child: widget.child),
     );
   }
 }
@@ -353,16 +389,29 @@ class EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0.92, end: 1),
+      duration: const Duration(milliseconds: 350),
+      curve: Curves.easeOutBack,
+      builder: (_, t, c) => Opacity(opacity: t.clamp(0, 1).toDouble(), child: Transform.scale(scale: t, child: c)),
+      child: Padding(
       padding: const EdgeInsets.all(AppTokens.spaceS6),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          // A soft orange halo around the icon makes an empty screen look intended.
           Container(
-            width: 72,
-            height: 72,
-            decoration: const BoxDecoration(color: AppTokens.brandIce, shape: BoxShape.circle),
-            child: Icon(icon, size: 34, color: AppTokens.textSecondary),
+            width: 88,
+            height: 88,
+            decoration: const BoxDecoration(color: AppTokens.accentSoft, shape: BoxShape.circle),
+            child: Center(
+              child: Container(
+                width: 60,
+                height: 60,
+                decoration: const BoxDecoration(color: AppTokens.surface, shape: BoxShape.circle, boxShadow: [BoxShadow(color: AppTokens.shadow, blurRadius: 12, offset: Offset(0, 4))]),
+                child: Icon(icon, size: 30, color: AppTokens.brandOrange),
+              ),
+            ),
           ),
           const SizedBox(height: AppTokens.spaceS4),
           Text(title, textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
@@ -375,6 +424,7 @@ class EmptyState extends StatelessWidget {
             AppButton(label: actionLabel!, onPressed: onAction, variant: AppButtonVariant.compact),
           ],
         ],
+      ),
       ),
     );
   }
@@ -413,6 +463,53 @@ class AppBanner extends StatelessWidget {
               Container(width: 6, color: edge),
               Expanded(child: Padding(padding: const EdgeInsets.all(AppTokens.spaceS3), child: Text(message))),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The app's search box: a white pill with a thin border and a soft shadow, a navy search icon and a clear button.
+class AppSearchField extends StatelessWidget {
+  const AppSearchField({super.key, required this.controller, required this.hint, required this.onChanged, this.onSubmitted, this.onClear, this.autofocus = false, this.clearTooltip});
+
+  final TextEditingController controller;
+  final String hint;
+  final ValueChanged<String> onChanged;
+  final ValueChanged<String>? onSubmitted;
+  final VoidCallback? onClear;
+  final bool autofocus;
+  final String? clearTooltip;
+
+  static OutlineInputBorder _pill(Color color, double width) => OutlineInputBorder(borderRadius: BorderRadius.circular(AppTokens.radiusPill), borderSide: BorderSide(color: color, width: width));
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppTokens.radiusPill),
+        boxShadow: const [BoxShadow(color: AppTokens.shadow, blurRadius: 10, offset: Offset(0, 3))],
+      ),
+      child: ValueListenableBuilder<TextEditingValue>(
+        valueListenable: controller,
+        builder: (_, v, _) => TextField(
+          controller: controller,
+          autofocus: autofocus,
+          textInputAction: TextInputAction.search,
+          style: const TextStyle(fontWeight: FontWeight.w600),
+          onChanged: onChanged,
+          onSubmitted: onSubmitted,
+          decoration: InputDecoration(
+            hintText: hint,
+            filled: true,
+            fillColor: AppTokens.surface,
+            contentPadding: const EdgeInsets.symmetric(vertical: AppTokens.spaceS3),
+            prefixIcon: const Icon(Icons.search_rounded, color: AppTokens.brandNavy, size: 24),
+            suffixIcon: v.text.isEmpty || onClear == null ? null : IconButton(tooltip: clearTooltip, icon: const Icon(Icons.close_rounded), onPressed: onClear),
+            border: _pill(AppTokens.border, 1),
+            enabledBorder: _pill(AppTokens.border, 1),
+            focusedBorder: _pill(AppTokens.interactive, 2),
           ),
         ),
       ),

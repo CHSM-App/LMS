@@ -44,7 +44,7 @@ test('public profile page lets the teacher set each course fee', async () => {
   expect(fee).toHaveValue('₹3000 / year');
   await userEvent.clear(fee);
   await userEvent.type(fee, '₹4000 / year');
-  await userEvent.click(screen.getByRole('button', { name: /save fees/i }));
+  await userEvent.click(screen.getByRole('button', { name: /save changes/i }));
   await waitFor(() => expect(put).toHaveBeenCalledWith('/teacher/courses/3', {
     title: 'Class 10 Maths', subject: 'Maths', language: 'mr', description: 'Full SSC syllabus.', durationText: '10 months',
     feeDisplay: '₹4000 / year', thumbnailKey: 'thumbnail/a.png',
@@ -57,7 +57,7 @@ test('unchanged course fees are not saved again', async () => {
   const put = mockApi();
   wrap(<ProfilePage />);
   await screen.findByLabelText(/Class 10 Maths/);
-  await userEvent.click(screen.getByRole('button', { name: /save fees/i }));
-  await waitFor(() => expect(screen.getByRole('button', { name: /save fees/i })).toBeEnabled());
-  expect(put).not.toHaveBeenCalled();
+  await userEvent.click(screen.getByRole('button', { name: /save changes/i }));
+  await waitFor(() => expect(screen.getByRole('button', { name: /save changes/i })).toBeEnabled());
+  expect(put).not.toHaveBeenCalledWith('/teacher/courses/3', expect.anything());
 });

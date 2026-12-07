@@ -9,6 +9,7 @@ import '../../presentation/providers/core_providers.dart';
 import '../../presentation/providers/locale_provider.dart';
 import '../../presentation/viewModels/login_viewmodel.dart';
 import '../../widgets/app_widgets.dart';
+import '../../widgets/motion.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
@@ -136,7 +137,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   // The form sits on a card that overlaps the header, so the page reads in layers.
                   child: Transform.translate(
                     offset: const Offset(0, -AppTokens.spaceS6),
-                    child: Container(
+                    child: FadeSlideIn(child: Container(
                     margin: const EdgeInsets.symmetric(horizontal: AppTokens.spaceS4),
                     padding: const EdgeInsets.all(AppTokens.spaceS5),
                     decoration: BoxDecoration(
@@ -170,7 +171,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         Text(l.loginTerms, textAlign: TextAlign.center, style: text.bodySmall),
                       ],
                     ),
-                  ),
+                  )),
                   ),
                 ),
               ),

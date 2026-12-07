@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../../api/client';
 import { Button, Input, Modal } from '../../../components';
+import { Icon } from '../../../components/Icon';
 import { isZoomLink } from '../../../utils/zoom';
 import { isLiveKitLink, canStartClass } from '../../../utils/livekit';
 import { LiveKitDialog } from '../../live/LiveKitDialog';
@@ -49,7 +50,7 @@ export function RecordingButton({ id, size = 'sm' }) {
   });
   return (
     <>
-      <Button size={size} variant="secondary" loading={m.isPending} onClick={() => m.mutate()}>{t('liveClasses.recordingDownload')}</Button>
+      <Button size={size} variant="secondary" loading={m.isPending} onClick={() => m.mutate()} aria-label={t('liveClasses.recordingDownload')} title={t('liveClasses.recordingDownload')}><Icon name="download" size={18} /></Button>
       {note && <p className="muted" role="status">{note}</p>}
     </>
   );

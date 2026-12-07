@@ -2,13 +2,16 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { api } from '../../../api/client';
-import { Card, EmptyState, PageHeader, Spinner } from '../../../components';
+import { Card, EmptyState, Spinner } from '../../../components';
 import { Icon } from '../../../components/Icon';
-import { formatLongDay, formatTime } from '../../../utils/format';
+import { formatLongDay, formatRelativeDay, formatTime } from '../../../utils/format';
 import { useAuth } from '../../../app/AuthProvider';
 import { isZoomLink } from '../../../utils/zoom';
 import { isLiveKitLink, canStartClass } from '../../../utils/livekit';
+import heroArt from '../../../assets/teacher-hero.png';
 import { StartClassButton } from './MeetLinkAction';
+
+const greetKey = () => { const h = new Date().getHours(); return h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening'; };
 
 const SHORTCUTS = [
   { to: '/teacher/question-bank', label: 'teacherDash.shortcutQuestions', icon: 'list' },
@@ -68,17 +71,19 @@ export default function TeacherDashboard() {
     { value: d.activeStudents, label: t('teacherDash.students'), to: '/teacher/students', icon: 'users', action: false },
   ];
   return (
-    <div className="stack">
-      <PageHeader
-        title={t('teacherDash.hello', { name: user ? user.name : '' })}
-        subtitle={formatLongDay(new Date(), i18n.language)}
-        actions={(
-          <>
-            <Link to="/teacher/courses" className="btn btn--secondary"><Icon name="plus" size={18} /><span className="btn__label">{t('teacherDash.newCourse')}</span></Link>
-            <Link to="/teacher/live-classes" className="btn btn--primary"><Icon name="video" size={18} /><span className="btn__label">{t('teacherDash.scheduleClass')}</span></Link>
-          </>
-        )}
-      />
+    <div className="stack dash">
+      <section className="dash-hero">
+        <div className="dash-hero__text">
+          <h1 className="dash-hero__title">{t('teacherDash.hello', { name: user ? user.name : '' })} <span aria-hidden="true">👋</span></h1>
+          <p className="dash-hero__sub">{t(`teacherDash.greet.${greetKey()}`)}! {t('teacherDash.heroSub')}</p>
+          <p className="dash-hero__date"><Icon name="calendar" size={16} />{formatLongDay(new Date(), i18n.language)}</p>
+        </div>
+        <img className="dash-hero__art" src={heroArt} alt="" />
+        <div className="dash-hero__actions">
+          <Link to="/teacher/courses" className="btn btn--secondary"><Icon name="plus" size={18} /><span className="btn__label">{t('teacherDash.newCourse')}</span></Link>
+          <Link to="/teacher/live-classes" className="btn btn--primary"><Icon name="video" size={18} /><span className="btn__label">{t('teacherDash.scheduleClass')}</span></Link>
+        </div>
+      </section>
       <SetupChecklist setup={d.setup} />
       <div className="kpis">
         {tiles.map((tile) => {
@@ -94,9 +99,15 @@ export default function TeacherDashboard() {
         })}
       </div>
       <div className="dash-cols">
+        <div className="stack">
         <Card title={t('teacherDash.today')}>
           {d.todaysClasses.length === 0 ? (
-            <div className="dash-empty"><Icon name="calendar" size={28} /><p className="muted">{t('teacherDash.noClasses')}</p></div>
+            <div className="dash-empty dash-empty--cta">
+              <span className="dash-empty__art"><Icon name="calendar" size={40} /></span>
+              <p className="dash-empty__title">{t('teacherDash.noClasses')}</p>
+              <p className="muted">{t('teacherDash.noClassesHint')}</p>
+              <Link to="/teacher/live-classes" className="btn btn--primary"><Icon name="calendar" size={18} /><span className="btn__label">{t('teacherDash.scheduleClass')}</span></Link>
+            </div>
           ) : (
             <ul className="agenda">
               {d.todaysClasses.map((c) => (
@@ -120,6 +131,22 @@ export default function TeacherDashboard() {
             </ul>
           )}
         </Card>
+        {d.recentRequests?.length > 0 && (
+          <Card title={t('teacherDash.latest')} actions={<Link to="/teacher/requests" className="dash-side__all">{t('teacherDash.viewAll')} →</Link>}>
+            <ul className="dash-req">
+              {d.recentRequests.map((r) => (
+                <li key={`${r.type}-${r.id}`}>
+                  <span className="dash-req__body">
+                    <span className="dash-req__name">{r.name}</span>
+                    <span className="dash-req__meta">{r.course} · {formatRelativeDay(r.createdAt, i18n.language)}</span>
+                  </span>
+                  <span className={`dash-req__type dash-req__type--${r.type}`}>{t(r.type === 'demo' ? 'teacherDash.typeDemo' : 'teacherDash.typeEnrollment')}</span>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        )}
+        </div>
         <Card title={t('teacherDash.shortcuts')}>
           <ul className="shortcuts">
             {SHORTCUTS.map((s) => (

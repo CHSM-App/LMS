@@ -26,13 +26,14 @@ class _TeacherHomeScreenState extends ConsumerState<TeacherHomeScreen> {
     final titles = [l.dashboard, l.tRequests, l.tStudents, l.tClasses, l.sMore];
     const tabs = [DashboardTab(), RequestsTab(), StudentsTab(), ClassesTab(), TeacherMoreScreen()];
     final search = ref.watch(studentSearchProvider);
-    final searching = tab == 2 && search != null;
+    final searchable = tab >= 1 && tab <= 3; // Requests, Students and Classes
+    final searching = searchable && search != null;
     return Scaffold(
       appBar: AppBar(
         // Home shows the teacher's avatar and name (like the student app); the other tabs name themselves.
         title: tab == 0 ? AvatarTitle(name: ref.watch(sessionProvider).user?.name ?? l.appName) : Text(titles[tab]),
         actions: [
-          if (tab == 2) _ExpandingSearch(open: searching, hint: l.tSearchHint),
+          if (searchable) _ExpandingSearch(open: searching, hint: l.tSearchHint),
           NotificationBell(tooltip: l.sNotifications, onPressed: () => context.push('/teacher/notifications')),
           const SizedBox(width: AppTokens.spaceS1),
         ],
@@ -40,7 +41,10 @@ class _TeacherHomeScreenState extends ConsumerState<TeacherHomeScreen> {
       body: tabs[tab],
       bottomNavigationBar: RoundedNavBar(child: NavigationBar(
         selectedIndex: tab,
-        onDestinationSelected: (i) => ref.read(teacherTabProvider.notifier).state = i,
+        onDestinationSelected: (i) {
+          ref.read(studentSearchProvider.notifier).state = null; // the search is shared by three tabs, so close it on switch
+          ref.read(teacherTabProvider.notifier).state = i;
+        },
         destinations: [
           NavigationDestination(icon: const Icon(Icons.home_outlined), selectedIcon: const Icon(Icons.home_rounded), label: l.sHome),
           NavigationDestination(icon: const Icon(Icons.inbox_outlined), selectedIcon: const Icon(Icons.inbox_rounded), label: l.tRequests),

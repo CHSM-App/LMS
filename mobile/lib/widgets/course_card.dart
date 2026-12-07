@@ -132,7 +132,12 @@ class CourseCarouselCard extends StatelessWidget {
         width: width,
         height: height,
         clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(color: AppTokens.surface, borderRadius: BorderRadius.circular(AppTokens.radiusLg), border: Border.all(color: AppTokens.border)),
+        decoration: BoxDecoration(
+          color: AppTokens.surface,
+          borderRadius: BorderRadius.circular(AppTokens.radiusLg + 4),
+          border: Border.all(color: AppTokens.divider),
+          boxShadow: const [BoxShadow(color: AppTokens.shadow, blurRadius: 16, offset: Offset(0, 6))],
+        ),
         child: Material(
           color: AppTokens.surface,
           child: InkWell(

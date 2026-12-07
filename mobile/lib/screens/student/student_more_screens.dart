@@ -719,10 +719,22 @@ class StudentMoreScreen extends ConsumerWidget {
               padding: const EdgeInsets.only(top: AppTokens.spaceS4, bottom: AppTokens.spaceS1),
               child: Text(title.toUpperCase(), style: const TextStyle(color: AppTokens.textSecondary, fontSize: AppTokens.textXs, fontWeight: FontWeight.w800, letterSpacing: 0.8)),
             ),
-            for (var i = 0; i < items.length; i++) ...[
-              if (i > 0) const Divider(height: 1, indent: 54),
-              items[i],
-            ],
+            // The rows sit together in one white card instead of floating on the page.
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: AppTokens.spaceS3, vertical: 2),
+              decoration: BoxDecoration(
+                color: AppTokens.surface,
+                borderRadius: BorderRadius.circular(AppTokens.radiusLg + 4),
+                border: Border.all(color: AppTokens.divider),
+                boxShadow: const [BoxShadow(color: AppTokens.shadow, blurRadius: 12, offset: Offset(0, 4))],
+              ),
+              child: Column(children: [
+                for (var i = 0; i < items.length; i++) ...[
+                  if (i > 0) const Divider(height: 1, indent: 54),
+                  items[i],
+                ],
+              ]),
+            ),
           ],
         );
     return Scaffold(

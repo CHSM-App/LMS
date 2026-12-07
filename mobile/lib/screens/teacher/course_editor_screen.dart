@@ -92,6 +92,29 @@ class _CourseEditorScreenState extends ConsumerState<CourseEditorScreen> {
     }
   }
 
+  /// Drafts with no students only; the server answers 409 (with a clear message) for a published course or one that has students.
+  Future<void> _delete() async {
+    final l = AppLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(l.tDelete),
+        content: Text(l.tDeleteAsk),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l.cancel)),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text(l.tDelete)),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    try {
+      await ref.read(teacherRepositoryProvider).call('delete', '/teacher/courses/${widget.courseId}');
+      if (mounted) Navigator.of(context).pop(); // the course list reloads when the editor closes
+    } on ApiException catch (e) {
+      if (mounted) _snack(e.message);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -108,10 +131,15 @@ class _CourseEditorScreenState extends ConsumerState<CourseEditorScreen> {
           title: Text('${c['title']}', overflow: TextOverflow.ellipsis),
           actions: [
             PopupMenuButton<String>(
-              onSelected: (v) => v == 'copy' ? _duplicate() : _setStatus(published ? 'draft' : 'published'),
+              onSelected: (v) => switch (v) {
+                'copy' => _duplicate(),
+                'delete' => _delete(),
+                _ => _setStatus(published ? 'draft' : 'published'),
+              },
               itemBuilder: (_) => [
                 PopupMenuItem(value: 'status', child: Text(published ? l.tCUnpublish : l.tCPublish)),
                 PopupMenuItem(value: 'copy', child: Text(l.tCDuplicate)),
+                PopupMenuItem(value: 'delete', child: Text(l.tDelete)),
               ],
             ),
           ],
@@ -121,6 +149,12 @@ class _CourseEditorScreenState extends ConsumerState<CourseEditorScreen> {
           children: [
             if (_busy) const LinearProgressIndicator(),
             if (published) AppBanner(kind: 'success', message: l.tCLiveNote),
+            // Draft: the main action is always in view. If something is missing, the list below says what.
+            if (!published)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(AppTokens.spaceS3, AppTokens.spaceS2, AppTokens.spaceS3, AppTokens.spaceS1),
+                child: AppButton(label: l.tCPublish, icon: Icons.rocket_launch_rounded, expand: true, loading: _busy, onPressed: () => _setStatus('published')),
+              ),
             if (_missing != null)
               AppBanner(kind: 'warning', message: '${l.tCNotReady}\n${_missing!.where(missingText.containsKey).map((m) => '• ${missingText[m]}').join('\n')}'),
             Expanded(
