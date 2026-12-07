@@ -1,4 +1,5 @@
-import { Link, NavLink, Outlet } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth, homeFor } from '../AuthProvider';
 import { LanguageSwitcher } from './LanguageSwitcher';
@@ -7,8 +8,18 @@ import { SubjectsMenu } from './SubjectsMenu';
 import { SupportLink } from '../../features/auth/SupportLink';
 import '../../design/shell.css';
 
+// Static public routes get their own title + meta description (home/course/teacher pages set their own title).
+const SEO_KEY = { '/login': 'login', '/register': 'register', '/become-teacher': 'becomeTeacher', '/terms': 'terms', '/privacy': 'privacy', '/account/delete-info': 'deleteInfo' };
+
 export function PublicLayout() {
   const { t } = useTranslation();
+  const { pathname } = useLocation();
+  const seo = SEO_KEY[pathname];
+  useEffect(() => {
+    if (!seo) return;
+    document.title = `${t(`seo.${seo}.title`)} — ${t('app.name')}`;
+    document.querySelector('meta[name="description"]')?.setAttribute('content', t(`seo.${seo}.description`));
+  }, [seo, t]);
   const { user } = useAuth();
   const canApplyAsTeacher = !user || user.role === 'student';
   return (

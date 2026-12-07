@@ -3,6 +3,32 @@
     "name": "LMS",
     "tagline": "Learn from teachers you trust"
   },
+  "seo": {
+    "login": {
+      "title": "Log in",
+      "description": "Log in to your account with your mobile number and a one-time code."
+    },
+    "register": {
+      "title": "Create a student account",
+      "description": "Join as a student in a minute and start learning from independent teachers."
+    },
+    "becomeTeacher": {
+      "title": "Become a teacher",
+      "description": "Apply to teach online, list your courses and reach students."
+    },
+    "terms": {
+      "title": "Terms of use",
+      "description": "Read the terms for using the learning platform."
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "description": "How we collect, use and protect your personal information."
+    },
+    "deleteInfo": {
+      "title": "Delete your account",
+      "description": "How to request deletion of your account and what happens to your data."
+    }
+  },
   "common": {
     "loading": "Loading…",
     "retry": "Try again",
