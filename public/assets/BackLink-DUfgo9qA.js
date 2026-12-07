@@ -1,0 +1,1 @@
+import{j as s,L as r,n as e}from"./index-C_SNbrdm.js";function o({to:n,children:a}){return s.jsxs(r,{to:n,className:"back-link",children:[s.jsx(e,{name:"arrowLeft",size:16}),s.jsx("span",{children:a})]})}export{o as B};
