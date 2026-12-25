@@ -47,13 +47,13 @@ test('valid registration is auto-approved: teacher account created, admins notif
   expect(login.status).toBe(200);
 });
 
-test('the Google email is required (it makes the teacher co-host of their Meet classes) and is saved on the account', async () => {
-  const missing = await submit({ email: undefined });
-  expect(missing.status).toBe(400);
-  expect(missing.body.details).toMatchObject({ field: 'email' });
+test('the email is optional: a wrong one is rejected, a good one is saved lowercased, none is fine', async () => {
   expect((await submit({ email: 'not-an-email' })).status).toBe(400);
-  expect((await submit()).status).toBe(201);
-  expect((await one("SELECT email FROM dbo.users WHERE mobile = '+919822222221'")).email).toBe('suresh@gmail.com');
+  expect((await submit({ email: undefined })).status).toBe(201);
+  expect((await one("SELECT email FROM dbo.users WHERE mobile = '+919822222221'")).email).toBeNull();
+  const withEmail = await submit({ mobile: '+919822222229' });
+  expect(withEmail.status).toBe(201);
+  expect((await one("SELECT email FROM dbo.users WHERE mobile = '+919822222229'")).email).toBe('suresh@gmail.com');
 });
 
 test('missing subject -> 400', async () => {

@@ -275,7 +275,7 @@ paths:
           multipart/form-data:
             schema:
               type: object
-              required: [name, mobile, otp, courseName, subject, experienceYears, email, acceptTerms]
+              required: [name, mobile, otp, courseName, subject, experienceYears, acceptTerms]
               properties:
                 name: { type: string, maxLength: 120 }
                 mobile: { type: string }
@@ -283,7 +283,7 @@ paths:
                 courseName: { type: string, maxLength: 200 }
                 subject: { type: string, maxLength: 120 }
                 experienceYears: { type: integer, minimum: 0, maximum: 60 }
-                email: { type: string, description: "The teacher's Google email. Required: it makes the teacher co-host of their Meet classes." }
+                email: { type: string, description: "Optional. Needed only to make the teacher co-host of automatic Google Meet classes (MEET_PROVIDER=google); can be added later in the profile. A wrong format gives 400 with details.field = email." }
                 city: { type: string }
                 qualification: { type: string }
                 acceptTerms: { type: boolean }

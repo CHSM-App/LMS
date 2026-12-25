@@ -36,3 +36,10 @@ test('a malformed LIVEKIT_URL adds nothing and does not crash', async () => {
   const policy = await csp();
   expect(policy.split(';').some((d) => d.startsWith('connect-src'))).toBe(false);
 });
+
+// Course and lesson videos are YouTube / Vimeo / Bunny iframes (web/src/components/VideoFrame.jsx). With default-src 'self' and
+// no frame-src, the browser blocks them on the deployed site (it works on the Vite dev server, which sends no CSP).
+test('the page may embed YouTube, Vimeo and Bunny video players, and nothing else', async () => {
+  const directive = (await csp()).split(';').find((d) => d.startsWith('frame-src'));
+  expect(directive).toBe("frame-src 'self' https://www.youtube-nocookie.com https://player.vimeo.com https://iframe.mediadelivery.net");
+});

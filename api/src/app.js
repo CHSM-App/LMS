@@ -14,6 +14,8 @@ function cspDirectives() {
   // the scripts over https (which the dev server does not speak), leaving a white page. Production keeps it.
   // (null, not delete: helmet adds a missing default back.)
   if (process.env.NODE_ENV === 'development') directives['upgrade-insecure-requests'] = null;
+  // Video players the teacher can pick (see VideoFrame.jsx). Without this the default-src rule blocks every video iframe.
+  directives['frame-src'] = ["'self'", 'https://www.youtube-nocookie.com', 'https://player.vimeo.com', 'https://iframe.mediadelivery.net'];
   try {
     const host = new URL(process.env.LIVEKIT_URL).host;
     if (process.env.LIVEKIT_URL && host) directives['connect-src'] = ["'self'", `https://${host}`, `wss://${host}`];
@@ -31,7 +33,7 @@ function createApp({ getPool, extraRoutes } = {}) {
   app.use(helmet({ crossOriginResourcePolicy: { policy: 'same-site' }, contentSecurityPolicy: { directives: cspDirectives() } }));
   const webOrigin = process.env.WEB_ORIGIN || 'http://localhost:5173';
   // Dev only: `flutter run -d chrome` serves on a random localhost port.
-  const devLocal = /^http:\/\/(localhost|127\.0\.0\.1):\d+$/;
+  const devLocal = /^http:\/\/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+):\d+$/;
   app.use(cors({ origin: (o, cb) => cb(null, o === webOrigin || (process.env.NODE_ENV === 'development' && devLocal.test(o || '')) ? o || true : false), credentials: true }));
   app.use(express.json({ limit: '1mb' }));
   app.use(cookieParser());

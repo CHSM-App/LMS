@@ -60,6 +60,13 @@ test('delete account anonymises data, revokes tokens and frees the number', asyn
   await createUser({ mobile: '+919833333339' });
 });
 
+test('legal pages come in English, Marathi and Hindi', async () => {
+  const get = (doc, lang) => request(app).get(`/api/v1/public/legal/${doc}?lang=${lang}`).then((r) => r.body.data.markdown);
+  expect(await get('terms', 'mr')).toMatch(/^# वापराच्या अटी/);
+  expect(await get('privacy', 'hi')).toMatch(/^# गोपनीयता नीति/);
+  expect(await get('terms', 'en')).toMatch(/^# Terms of Use/);
+});
+
 test('legal pages are public and versioned', async () => {
   const res = await request(app).get('/api/v1/public/legal/privacy');
   expect(res.status).toBe(200);
