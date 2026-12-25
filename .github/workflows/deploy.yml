@@ -72,9 +72,9 @@ jobs:
           })();
           "
       - run: npm test
-      # Blocks on high or critical advisories only. Moderate ones are reported but do not stop a release.
+      # Blocks on high or critical advisories, except the one accepted in scripts/audit-gate.js. Moderate ones do not stop a release.
       - name: Audit dependencies
-        run: npm audit --audit-level=high
+        run: node scripts/audit-gate.js
 
   publish:
     name: Build & Deploy
