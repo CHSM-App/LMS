@@ -73,7 +73,7 @@ test('import shows the per-row error table and a download link', async () => {
   expect(await screen.findByText('3 questions imported. 1 row needs fixing.')).toBeInTheDocument();
   const table = screen.getByRole('table');
   expect(within(table).getByText('MCQ needs exactly one correct option')).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: /download error report/i })).toHaveAttribute('href', '/api/v1/files/import_errors/x.xlsx?exp=1&sig=a');
+  expect(screen.getByRole('link', { name: /download error report/i })).toHaveAttribute('href', expect.stringMatching(/\/api\/v1\/files\/import_errors\/x\.xlsx\?exp=1&sig=a$/)); // base URL comes from .env.local
 });
 
 const exam = {

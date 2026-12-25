@@ -17,7 +17,9 @@ function inline(text, keyPrefix) {
   return parts;
 }
 
-export function Markdown({ source = '' }) {
+export const slug = (text) => text.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
+
+export function Markdown({ source = '', anchors = false }) {
   const blocks = [];
   let list = null;
   const lines = source.replace(/\r/g, '').split('\n');
@@ -35,7 +37,7 @@ export function Markdown({ source = '' }) {
     if (h) {
       flush();
       const Tag = `h${h[1].length}`;
-      blocks.push(<Tag key={idx}>{inline(h[2], `h${idx}`)}</Tag>);
+      blocks.push(<Tag key={idx} id={anchors && h[1].length === 2 ? slug(h[2]) : undefined}>{inline(h[2], `h${idx}`)}</Tag>);
     } else if (ul || ol) {
       const ordered = !!ol;
       if (!list || list.ordered !== ordered) {

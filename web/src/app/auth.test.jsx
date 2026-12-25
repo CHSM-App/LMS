@@ -83,15 +83,12 @@ test('become a teacher: form is grouped into sections, with a side panel', () =>
   expect(screen.getByText('Step 1 of 2')).toBeInTheDocument();
 });
 
-test('become a teacher: the Google email is required (it makes the teacher host of their Meet classes)', async () => {
+test('become a teacher: the email is optional and says why a Google email helps', () => {
   render(withAuth(<MemoryRouter><BecomeTeacherPage /></MemoryRouter>, {}));
   const email = screen.getByLabelText(/email/i);
-  expect(email).toBeRequired();
-  await userEvent.click(screen.getByRole('button', { name: 'Verify mobile number' }));
-  await userEvent.type(screen.getByLabelText(/full name|^name/i), 'Suresh');
-  await userEvent.type(screen.getByLabelText(/mobile number/i), '9876543210');
-  await userEvent.click(screen.getByRole('button', { name: 'Verify mobile number' }));
-  expect(email).toHaveAccessibleDescription(/required/i);
+  expect(email).not.toBeRequired();
+  expect(screen.getByLabelText(/email \(optional\)/i)).toBe(email);
+  expect(email).toHaveAccessibleDescription(/google/i);
 });
 
 test('student registration: the email is required, and the OTP step does not start without it', async () => {

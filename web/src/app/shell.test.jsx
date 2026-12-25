@@ -111,7 +111,8 @@ test('teacher dashboard: quick actions and tiles that flag what needs action', a
   mockGet({ pendingDemoRequests: 2, pendingEnrollments: 0, openDoubts: 1, activeStudents: 4, todaysClasses: [] });
   wrap(<TeacherDashboard />, { path: '/teacher', user: { role: 'teacher', name: 'Priya' } });
   expect(await screen.findByRole('link', { name: 'New course' })).toHaveAttribute('href', '/teacher/courses');
-  expect(screen.getByRole('link', { name: 'Schedule live class' })).toHaveAttribute('href', '/teacher/live-classes');
+  // the quick action and the empty "today" card both offer it
+  for (const l of screen.getAllByRole('link', { name: 'Schedule live class' })) expect(l).toHaveAttribute('href', '/teacher/live-classes');
   expect(screen.getAllByText('Needs action')).toHaveLength(2);
 });
 

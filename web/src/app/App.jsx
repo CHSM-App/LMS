@@ -13,6 +13,9 @@ const LoginPage = lazy(() => import('../features/auth/LoginPage'));
 const BecomeTeacherPage = lazy(() => import('../features/auth/BecomeTeacherPage'));
 const LegalPage = lazy(() => import('../features/public/LegalPage'));
 const DeleteInfoPage = lazy(() => import('../features/public/DeleteInfoPage'));
+const AboutPage = lazy(() => import('../features/public/InfoPages').then((m) => ({ default: m.AboutPage })));
+const ContactPage = lazy(() => import('../features/public/InfoPages').then((m) => ({ default: m.ContactPage })));
+const FaqPage = lazy(() => import('../features/public/InfoPages').then((m) => ({ default: m.FaqPage })));
 const DemoJoinPage = lazy(() => import('../features/public/DemoJoinPage'));
 const LiveRoomPage = lazy(() => import('../features/public/LiveRoomPage'));
 const AccountPage = lazy(() => import('../features/account/AccountPage'));
@@ -88,6 +91,9 @@ export default function App() {
                   <Route path="terms" element={<LegalPage doc="terms" />} />
                   <Route path="privacy" element={<LegalPage doc="privacy" />} />
                   <Route path="account/delete-info" element={<DeleteInfoPage />} />
+                  <Route path="about" element={<AboutPage />} />
+                  <Route path="contact" element={<ContactPage />} />
+                  <Route path="faq" element={<FaqPage />} />
                   {import.meta.env.DEV && <Route path="_styleguide" element={<StyleGuide />} />}
                 </Route>
 

@@ -27,6 +27,18 @@
     "deleteInfo": {
       "title": "Delete your account",
       "description": "How to request deletion of your account and what happens to your data."
+    },
+    "about": {
+      "title": "About us",
+      "description": "Learn who we are: a platform that connects students with independent teachers."
+    },
+    "contact": {
+      "title": "Contact us",
+      "description": "Get in touch with support for help with your account, a course or a class."
+    },
+    "faq": {
+      "title": "Frequently asked questions",
+      "description": "Answers about logging in, joining a course, live classes, offline videos and your account."
     }
   },
   "common": {
@@ -154,6 +166,7 @@
     "auditLog": "Audit log",
     "courses": "Courses",
     "home": "Home",
+    "backHome": "← Back to home",
     "myCourses": "My courses",
     "browse": "Browse courses",
     "becomeTeacher": "Become a Teacher",
@@ -226,8 +239,8 @@
     "groupAbout": "About you",
     "groupTeaching": "Your teaching",
     "groupMore": "More details (optional)",
-    "googleEmail": "Google email",
-    "googleEmailHint": "Use your Google (Gmail) email. You join your Meet classes directly with it and admit students."
+    "googleEmail": "Email (optional)",
+    "googleEmailHint": "Add your Google (Gmail) email if you want automatic Google Meet links for your classes. You can add it later in your profile."
   },
   "teacherRequests": {
     "title": "Teacher requests",
@@ -269,7 +282,9 @@
     "language": "App language"
   },
   "legal": {
-    "version": "Version {{v}}"
+    "version": "Version {{v}}",
+    "contents": "Contents",
+    "documents": "Legal documents"
   },
   "teachers": {
     "subtitle": "Every approved and blocked teacher, with their current students.",
@@ -744,7 +759,22 @@
     "sendReply": "Send reply",
     "replied": "Reply sent"
   },
-  "datePicker": { "month": "Month", "year": "Year", "clock": "Clock", "pickTime": "Pick time", "done": "Done", "back": "Back to calendar", "pickDate": "Pick a date", "pickDateTime": "Pick date and time", "prev": "Previous month", "next": "Next month", "hour": "Hour", "minute": "Minute", "clear": "Clear", "today": "Today" },
+  "datePicker": {
+    "month": "Month",
+    "year": "Year",
+    "clock": "Clock",
+    "pickTime": "Pick time",
+    "done": "Done",
+    "back": "Back to calendar",
+    "pickDate": "Pick a date",
+    "pickDateTime": "Pick date and time",
+    "prev": "Previous month",
+    "next": "Next month",
+    "hour": "Hour",
+    "minute": "Minute",
+    "clear": "Clear",
+    "today": "Today"
+  },
   "programs": {
     "course": "Course (optional)",
     "deleteTitle": "Delete this program?",
@@ -791,7 +821,11 @@
     "noClasses": "No live classes today",
     "noClassesHint": "Plan your next session and keep your students engaged.",
     "heroSub": "Have a productive teaching day ahead.",
-    "greet": { "morning": "Good morning", "afternoon": "Good afternoon", "evening": "Good evening" },
+    "greet": {
+      "morning": "Good morning",
+      "afternoon": "Good afternoon",
+      "evening": "Good evening"
+    },
     "latest": "Latest requests",
     "typeDemo": "Live demo",
     "typeEnrollment": "Enrollment",
@@ -1168,5 +1202,53 @@
     "title": "Live class",
     "invalid": "This live class link is not valid. Go back to the app and tap Join again.",
     "left": "You left the class. Go back to the app and tap Join to enter again."
+  },
+  "info": {
+    "linkAbout": "About us",
+    "linkContact": "Contact us",
+    "linkFaq": "FAQ",
+    "about": {
+      "title": "About us",
+      "intro": "We connect students with independent teachers. Teachers publish courses with recorded lessons, notes, live classes and tests. Students learn on the website or in the mobile app.",
+      "studentsTitle": "For students",
+      "student1": "Browse courses and watch free demo videos.",
+      "student2": "Book a free live demo with a teacher.",
+      "student3": "Send an enroll request, then learn with live classes, notes, tests and doubts.",
+      "teachersTitle": "For teachers",
+      "teacher1": "Build your course with video lessons, PDFs and links.",
+      "teacher2": "Run live classes and take attendance.",
+      "teacher3": "Set tests with automatic marks and track your students.",
+      "languages": "The website and app work in English, Marathi and Hindi.",
+      "apply": "Want to teach with us?"
+    },
+    "contact": {
+      "title": "Contact us",
+      "intro": "Questions about your account, a course or a class? Write to us and we will reply as soon as we can.",
+      "reachTitle": "Reach us at",
+      "none": "Support contact details will be added here soon.",
+      "teacherNote": "Have a question about a lesson? After you enroll, ask your teacher from the Doubts section.",
+      "faq": "Looking for a quick answer?"
+    },
+    "faq": {
+      "title": "Frequently asked questions",
+      "q1": "How do I log in?",
+      "a1": "Enter your mobile number and the one-time code (OTP) we send you. There is no password to remember.",
+      "q2": "How do I join a course?",
+      "a2": "Open the course and send an enroll request. The teacher approves it and gives you a batch. You then see the lessons in My Courses.",
+      "q3": "Can I try a course before I enroll?",
+      "a3": "Yes. Many courses have free demo videos, and you can book a free live demo with the teacher.",
+      "q4": "Does this website take payments?",
+      "a4": "No. Payments are not taken on this website.",
+      "q5": "Which languages are supported?",
+      "a5": "English, Marathi and Hindi. Use the language menu at the top of the page.",
+      "q6": "Can I watch videos offline?",
+      "a6": "Yes, in the mobile app. Download a lesson video on Wi-Fi and watch it later without internet. Downloaded videos are stored encrypted on your phone.",
+      "q7": "How do I delete my account?",
+      "a7": "You can delete it yourself from the app or the website. See the steps here:",
+      "q8": "How do I become a teacher?",
+      "a8": "Apply on the Become a Teacher page. After the admin accepts your request, you can build and publish your courses.",
+      "q9": "I still need help.",
+      "a9": "Write to us from the Contact us page."
+    }
   }
 }

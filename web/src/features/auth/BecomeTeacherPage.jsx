@@ -33,8 +33,7 @@ export default function BecomeTeacherPage() {
     if (!f.subject.trim()) e.subject = t('validation.required');
     const y = Number(f.experienceYears);
     if (f.experienceYears === '' || !Number.isInteger(y) || y < 0 || y > 60) e.experienceYears = t('validation.years');
-    if (!f.email.trim()) e.email = t('validation.required');
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) e.email = t('validation.email');
+    if (f.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) e.email = t('validation.email');
     if (!accept) e.accept = t('consent.required');
     setErrors(e);
     return Object.keys(e).length === 0;
@@ -90,7 +89,7 @@ export default function BecomeTeacherPage() {
                 <Input label={t('common.name')} value={f.name} onChange={set('name')} error={errors.name} required autoComplete="name" />
                 <Input label={t('common.mobile')} type="tel" inputMode="numeric" prefix="+91" value={f.mobile} onChange={(e) => setF((x) => ({ ...x, mobile: cleanMobileInput(e.target.value) }))} error={errors.mobile} required />
                 <div className="reg-cols__full">
-                <Input label={t('teacherReg.googleEmail')} hint={t('teacherReg.googleEmailHint')} type="email" value={f.email} onChange={set('email')} error={errors.email} required autoComplete="email" />
+                <Input label={t('teacherReg.googleEmail')} hint={t('teacherReg.googleEmailHint')} type="email" value={f.email} onChange={set('email')} error={errors.email} autoComplete="email" />
                 </div>
               </div>
             </fieldset>

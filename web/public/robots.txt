@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /teacher
+Disallow: /student
+Disallow: /account
+Disallow: /notifications
+Disallow: /demo/
+Disallow: /live-room
+Disallow: /enroll/
