@@ -136,6 +136,18 @@ abstract class AppLocalizations {
   /// **'By continuing, you agree to the Terms and Privacy Policy.'**
   String get loginTerms;
 
+  /// No description provided for @legalTermsLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of Use'**
+  String get legalTermsLink;
+
+  /// No description provided for @legalPrivacyLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get legalPrivacyLink;
+
   /// No description provided for @loginStep.
   ///
   /// In en, this message translates to:

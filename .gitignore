@@ -19,3 +19,7 @@ test-results/
 # Firebase service-account key (never commit)
 /api/secrets/
 *firebase-adminsdk*.json
+
+# Local dev only: LAN IP for the phone (flutter run --dart-define-from-file=env.local.json), stray empty file
+mobile/env.local.json
+/flutter

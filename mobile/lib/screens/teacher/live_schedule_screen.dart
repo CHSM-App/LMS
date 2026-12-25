@@ -39,8 +39,11 @@ Future<DateTime?> pickLiveDateTime(BuildContext context) async {
           confirmButtonStyle: FilledButton.styleFrom(backgroundColor: AppTokens.actionPrimary, foregroundColor: AppTokens.actionPrimaryText),
         ),
       ),
-      // Scale the whole picker down a little so it takes less of the screen.
-      child: MediaQuery(data: MediaQuery.of(ctx).copyWith(textScaler: const TextScaler.linear(0.9)), child: child!),
+      // Shrink the picker a little at normal text size, but never below the person's own larger-text setting.
+      child: MediaQuery(
+        data: MediaQuery.of(ctx).copyWith(textScaler: TextScaler.linear(MediaQuery.textScalerOf(ctx).scale(1) <= 1 ? 0.9 : MediaQuery.textScalerOf(ctx).scale(1))),
+        child: child!,
+      ),
     ),
   );
   if (time == null) return null;

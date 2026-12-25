@@ -5,6 +5,7 @@ import '../../core/theme/app_tokens.g.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../presentation/viewModels/login_viewmodel.dart';
 import '../../widgets/app_widgets.dart';
+import '../../widgets/legal_links.dart';
 
 /// Details → consent → OTP → submit. Used by the live demo request and student registration.
 /// [extraFields] are optional text fields ('classStandard', 'city', 'email', 'preferredTime', 'message').
@@ -146,6 +147,7 @@ class _OtpFormState extends State<OtpForm> {
             keyboardType: k == 'email' ? TextInputType.emailAddress : null,
           ),
         CheckboxListTile(contentPadding: EdgeInsets.zero, controlAffinity: ListTileControlAffinity.leading, value: _terms, title: Text(l.pAcceptTerms), onChanged: (v) => setState(() => _terms = v ?? false)),
+        const LegalLinks(),
         CheckboxListTile(contentPadding: EdgeInsets.zero, controlAffinity: ListTileControlAffinity.leading, value: _whatsapp, title: Text(l.pWhatsAppOk), onChanged: (v) => setState(() => _whatsapp = v ?? false)),
         if (_banner != null) Padding(padding: const EdgeInsets.symmetric(vertical: AppTokens.spaceS3), child: AppBanner(kind: 'error', message: _banner!)),
         AppButton(label: l.pContinue, expand: true, loading: _busy, onPressed: () => _continue(l)),

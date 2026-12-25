@@ -29,6 +29,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'By continuing, you agree to the Terms and Privacy Policy.';
 
   @override
+  String get legalTermsLink => 'Terms of Use';
+
+  @override
+  String get legalPrivacyLink => 'Privacy Policy';
+
+  @override
   String loginStep(int n, int total) {
     return 'Step $n of $total';
   }

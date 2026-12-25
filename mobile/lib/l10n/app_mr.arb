@@ -6,6 +6,8 @@
   "loginIntro": "तुमचा मोबाईल नंबर वापरा. आम्ही एक-वेळ पासवर्ड पाठवू.",
   "loginWelcome": "पुन्हा स्वागत आहे",
   "loginTerms": "पुढे गेल्यास तुम्ही अटी आणि गोपनीयता धोरणाशी सहमत आहात.",
+  "legalTermsLink": "वापराच्या अटी",
+  "legalPrivacyLink": "गोपनीयता धोरण",
   "loginStep": "पायरी {n} / {total}",
   "loginStepMobile": "मोबाईल नंबर",
   "loginStepVerify": "OTP तपासा",

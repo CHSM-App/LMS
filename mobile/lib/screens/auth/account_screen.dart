@@ -7,6 +7,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../presentation/providers/core_providers.dart';
 import '../../presentation/viewModels/login_viewmodel.dart';
 import '../../widgets/app_widgets.dart';
+import '../../widgets/legal_links.dart';
 import '../../widgets/logout_dialog.dart';
 
 /// Change mobile number and delete account (DECISIONS.md; required by Google Play).
@@ -120,6 +121,7 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
             ),
           ],
           const SizedBox(height: AppTokens.spaceS6),
+          const LegalLinks(),
           AppButton(label: l.logout, variant: AppButtonVariant.secondary, onPressed: () => confirmLogout(context, ref)),
         ],
       ),

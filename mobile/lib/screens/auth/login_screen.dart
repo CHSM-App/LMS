@@ -9,6 +9,7 @@ import '../../presentation/providers/core_providers.dart';
 import '../../presentation/providers/locale_provider.dart';
 import '../../presentation/viewModels/login_viewmodel.dart';
 import '../../widgets/app_widgets.dart';
+import '../../widgets/legal_links.dart';
 import '../../widgets/motion.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -169,6 +170,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                         const SizedBox(height: AppTokens.spaceS4),
                         Text(l.loginTerms, textAlign: TextAlign.center, style: text.bodySmall),
+                        const LegalLinks(),
                       ],
                     ),
                   )),

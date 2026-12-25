@@ -29,6 +29,12 @@ class AppLocalizationsMr extends AppLocalizations {
       'पुढे गेल्यास तुम्ही अटी आणि गोपनीयता धोरणाशी सहमत आहात.';
 
   @override
+  String get legalTermsLink => 'वापराच्या अटी';
+
+  @override
+  String get legalPrivacyLink => 'गोपनीयता धोरण';
+
+  @override
   String loginStep(int n, int total) {
     return 'पायरी $n / $total';
   }

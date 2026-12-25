@@ -29,6 +29,12 @@ class AppLocalizationsHi extends AppLocalizations {
       'आगे बढ़ने पर आप शर्तों और गोपनीयता नीति से सहमत हैं।';
 
   @override
+  String get legalTermsLink => 'उपयोग की शर्तें';
+
+  @override
+  String get legalPrivacyLink => 'गोपनीयता नीति';
+
+  @override
   String loginStep(int n, int total) {
     return 'चरण $n / $total';
   }
